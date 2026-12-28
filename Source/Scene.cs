@@ -20,6 +20,7 @@ namespace Patriot {
 
     [HarmonyPatch(typeof(Root_Play),"Update")]
     static class FrameHook {
+        static void Prefix()=>Scene.ReleaseRetiredFlights();
         static void Postfix()=>Scene.Frame();
     }
     [HarmonyPatch(typeof(TickManager),nameof(TickManager.DoSingleTick))]
@@ -47,6 +48,7 @@ namespace Patriot {
     }
     [HarmonyPatch(typeof(Root_Entry),"Update")]
     static class MenuHook {
+        static void Prefix()=>Scene.ReleaseRetiredFlights();
         static void Postfix(){
             if(Scene.Active&&!LongEventHandler.AnyEventNowOrWaiting)Scene.Detach();
         }

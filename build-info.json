@@ -1,21 +1,21 @@
 {
-  "version": "0.1.14",
+  "version": "0.1.15",
   "packageId": "mow.seafvehicles.patriot",
-  "archive": "mow.seafvehicles.patriot-0.1.14-RW1.7.zip",
-  "archiveSha256": "d8c579504fc4a966e3dc3d899d33ef1ecc1acfd62ccbab47037c45dedfeb903c",
+  "archive": "mow.seafvehicles.patriot-0.1.15-RW1.7.zip",
+  "archiveSha256": "a102be4ec4b1923f09acff4385c03c5c0c31af55432329aeac0de1061a9d42fd",
   "rimworld": "1.7.5041 rev1065",
   "sdk": "6.0.202",
   "compilerSha256": "33b1337b694dc86af59e2a5c0ea8fd52c98da3a0fc06b84c1da098f9c52b612d",
-  "sourceSha256": "d23c1f718447ea399a94bc2ca89e9c756ec9f67727a371adec75a9a2691b6772",
-  "modTextSha256": "3c4370309b3fa00f2fd6c4f312c1578f0243c653d8caed569bb5f27c83dd7991",
+  "sourceSha256": "a6f323179b6830aef0df900fd5f3c79f21d7975b2fa91d7b8e25e05f07777e56",
+  "modTextSha256": "cc04244b40f9120fd69869229ec00446bdc94127e60ee87413e5772e269206e4",
   "symbolDirectory": "Build/{backend}",
   "backends": {
     "Vanilla": {
       "superDestroyer": "0.4.93",
       "superDestroyerSha256": "ab7297ff4a0e7a55aa365b5176dc16e4b478c10ebb0317f3264b702d5abf4f22",
       "referenceCount": 195,
-      "referencesSha256": "ae763e8b9a592b4ebecea183857cc8b46846baed3672e88e14c4c5edebbddbe2",
-      "dllSha256": "b8268e57e09ca2110854f0141dcc3ebb55d41dd8b75a3a0cd0f8ff60eefffc9f"
+      "referencesSha256": "ea528078da6099cdf33ae00a8e8f54d9847ec0051dc2cfc794454efb6b45c757",
+      "dllSha256": "e6f285d15ddec92c495cad0a25465fbefe8feaeaa1000f4643dd498cbf1cfe61"
     },
     "CE": {
       "superDestroyer": "0.4.93",
@@ -23,8 +23,10 @@
       "combatExtended": "17.8",
       "combatExtendedSha256": "7c2b02aaadba7b26ff6020a0ae2eee6e3d12d58dc8815625f91ccce8f4f2eb46",
       "referenceCount": 196,
-      "referencesSha256": "02e342965f735f61f4c7c036666093e433048b592a7a7782dc037657f33d83cb",
-      "dllSha256": "3ccbe9e247b4fecca254db9786a78b346e3758392b1c184b41f3dcf14013d21e"
+      "referencesSha256": "1c1a90a157be461390742233997faa3f29d6386d37d09c7ae8f4a275a541d558",
+      "dllSha256": "d11333fb2997fe8bfd948ba442f4d37789ea7eb8ec0c094ada7a8c5cc5925e0a"
     }
-  }
+  },
+  "vehiclePhysics": "1.3.4",
+  "vehiclePhysicsSha256": "450f458700c5544772ea17ddf2fe8392c64af7ae9bee843ae22b260dfce66c78"
 }

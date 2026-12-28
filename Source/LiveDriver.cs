@@ -38,12 +38,16 @@ namespace Patriot
         public readonly VehicleInput Input;
         PaintedPose frame;
         internal PaintedPose Frame=>frame;
-        internal bool Visible{get;private set;}
+        // VF draws newly spawned pawns later in the same frame as the map pass.
+        // Only suppress its fallback if the incoming suit actually drew this frame.
+        internal int AirborneFrame=-1;
+        bool groundDrawn;
+        internal bool Visible=>groundDrawn||AirborneFrame==Time.frameCount;
         internal void TakeControl(){current=Input.Vehicle;}
         internal void Dispose(){
             SilenceMotors();
             if(layers!=null)foreach(var layer in layers)layer?.Dispose();
-            Visible=false;
+            groundDrawn=false;
             if(Owns(Input.Vehicle))current=null;
             PaintedPose.Release(ref frame);
         }
@@ -59,7 +63,7 @@ namespace Patriot
         int warnings;
         int Rejected;
         internal void DrawError(Exception e){
-            Visible=false;
+            groundDrawn=false;
             if(warnings++==0)Log.Warning("[SEAF Vehicles] Showing the VF hull while retrying the articulated draw. "+e);
         }
         public float GoalError;
@@ -70,7 +74,6 @@ namespace Patriot
             var rig=Rig(files);
             Pose=new Stride(rig,0,0,input.Heading);
             PainterFor(rig);
-            Visible=false;
         }
         Vector3 previousTarget;
         bool transfer;
@@ -185,7 +188,7 @@ namespace Patriot
             var pos=(Input.Center+frame.offset).WithY(y);
             Graphics.DrawMesh(MeshPool.plane10,Matrix4x4.TRS(pos,Quaternion.identity,new Vector3(frame.width,1,frame.width)),frame.sprite,0);
             DrawEffects(y);
-            Visible=true;
+            groundDrawn=true;
         }
     }
 }

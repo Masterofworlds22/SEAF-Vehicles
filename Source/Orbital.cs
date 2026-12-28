@@ -69,7 +69,7 @@ namespace Patriot {
             }
             if(age<PatriotCall.Descent)return;
             c.emissionCursor=2;
-            RetireFlight(c);
+            int airborneFrame=RetireFlight(c);
             if(!ClearDrop(map,c.beacon,c.id,out var why)){DeclineDelivery(c,why);return;}
             var hull=CrushAndLand(c,map,new Rot4(PathFor(c).Facing));
             if(hull==null||!hull.Spawned)throw new InvalidOperationException("Patriot creation failed.");
@@ -79,6 +79,7 @@ namespace Patriot {
             m.impacts.Add(new GroundImpact{cell=c.beacon,id=c.id,tick=SDService.Tick});
             if(map==Map){
                 var d=RegisterParked(hull);
+                d.AirborneFrame=airborneFrame;
                 d.Cab.Begin(CabMotion.Land,-1);d.Advance();
                 if(!Playing)RecoverHull();
                 Play("Impact",c.beacon);
@@ -98,10 +99,20 @@ namespace Patriot {
             if(suit.Drafted!=pilot)suit.ignition.Drafted=pilot;
             return suit;
         }
-        // One retained texture per visible flight. It is never shared with
-        // a grounded chassis, and is released on impact, abort or map load.
+        // Map drawing queues the last airborne mesh before the landing tick.
+        // Its material and texture must survive the rest of that render frame,
+        // even if several simulation ticks run before the screen is presented.
+        static readonly Queue<(int frame,Material sprite,Texture2D texture)> retiredFlights=new();
+        internal static void ReleaseRetiredFlights(){
+            while(retiredFlights.TryPeek(out var pair)&&pair.frame!=Time.frameCount){
+                retiredFlights.Dequeue();
+                if(pair.sprite!=null)UnityEngine.Object.Destroy(pair.sprite);
+                if(pair.texture!=null)UnityEngine.Object.Destroy(pair.texture);
+            }
+        }
+        // Each visible flight owns one pair, independent of the grounded chassis.
         sealed class Airframe {
-            internal int age=-1,side;
+            internal int age=-1,side,lastDraw=-1;
             internal System.Numerics.Vector3 soles;
             internal float heat;
             internal Material sprite;
@@ -109,9 +120,8 @@ namespace Patriot {
             internal float width;
             internal Vector3 offset;
             internal void Release(){
-                if(sprite!=null)UnityEngine.Object.Destroy(sprite);
-                if(texture!=null)UnityEngine.Object.Destroy(texture);
-                age=-1;
+                if(sprite!=null||texture!=null)retiredFlights.Enqueue((Time.frameCount,sprite,texture));
+                sprite=null;texture=null;age=-1;
             }
             internal void Draw(Raster r,int tick){
                 if(r.BorderPixels!=0||r.LastTriangles==0)throw new InvalidOperationException("Invalid Patriot descent pose");
@@ -190,8 +200,10 @@ namespace Patriot {
                 for(int i=0;i<n;i++)slots[i].body=null;
             }
         }
-        static void RetireFlight(CallRecord c){
-            if(airborne.Remove(c,out var frame))frame.Release();
+        static int RetireFlight(CallRecord c){
+            if(!airborne.Remove(c,out var frame))return -1;
+            frame.Release();
+            return frame.lastDraw;
         }
         static void ClearAirframes(){
             foreach(var f in airborne.Values)f.Release();
@@ -213,6 +225,7 @@ namespace Patriot {
             float size=body.width*scale;
             var loc=(pos+body.offset*scale).WithY(Effects.SignalDrawAltitude);
             Graphics.DrawMesh(MeshPool.plane10,Matrix4x4.TRS(loc,Quaternion.identity,new Vector3(size,1,size)),body.sprite,0);
+            body.lastDraw=Time.frameCount;
             var tangent=arc.Tangent(t);
             var vel=new Vector3(tangent.X,0,tangent.Y);
             float unprojected=arc.Velocity(t).Length();

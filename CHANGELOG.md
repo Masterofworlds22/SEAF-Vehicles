@@ -1,5 +1,11 @@
 # SEAF Vehicles version history
 
+## 0.1.15 · Patriot touchdown
+
+- Fixed a white square that could replace the last airborne pose at touchdown. The renderer now keeps the flight texture and material alive until the next frame.
+- Suppressed the extra Vehicle Framework hull when the descending suit is already visible on the landing frame. The normal fallback remains available if no airborne mesh was submitted.
+- Kept the existing drop trajectory, impact tick, damage, ammunition and save data. Both backends were built against Vehicle Physics 1.3.4.
+
 ## 0.1.14 · SEAF Vehicles: Patriot
 
 - Updated the display name and package ID to `mow.seafvehicles.patriot`. This package requires `mow.superdestroyer`. It excludes the earlier Patriot package and practice range from the same load order.
