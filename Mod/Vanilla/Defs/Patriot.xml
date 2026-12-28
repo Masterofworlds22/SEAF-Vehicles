@@ -1,0 +1,365 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Defs>
+  <ThingDef ParentName="BaseBullet">
+    <defName>SEAF_EXO45_Round</defName>
+    <label>Patriot minigun round</label>
+    <thingClass>Patriot.PatriotRound</thingClass>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Small</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>14</damageAmountBase>
+      <armorPenetrationBase>0.32</armorPenetrationBase>
+      <speed>145</speed>
+    </projectile>
+  </ThingDef>
+  <ThingDef ParentName="BaseBullet">
+    <defName>SEAF_EXO45_Rocket</defName>
+    <label>Patriot rocket</label>
+    <thingClass>Patriot.PatriotRocket</thingClass>
+    <graphicData>
+      <texPath>Things/Projectile/Rocket_Big</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <projectile>
+      <damageDef>Bomb</damageDef>
+      <damageAmountBase>110</damageAmountBase>
+      <armorPenetrationBase>0.8</armorPenetrationBase>
+      <speed>82</speed>
+      <explosionRadius>1.85</explosionRadius>
+      <explosionDamageFalloff>true</explosionDamageFalloff>
+      <soundExplode>Explosion_Rocket</soundExplode>
+      <screenShakeFactor>0.15</screenShakeFactor>
+    </projectile>
+  </ThingDef>
+  <Vehicles.VehicleTurretDef Name="SEAF_PatriotMount" ParentName="VehicleTurretBase" Abstract="True">
+    <turretType>Rotatable</turretType>
+    <reloadTimer>5</reloadTimer>
+    <warmUpTimer>0</warmUpTimer>
+    <chargePerAmmoCount>1</chargePerAmmoCount>
+    <genericAmmo>true</genericAmmo>
+    <autoSnapTargeting>false</autoSnapTargeting>
+    <targetScanFlags>NeedLOSToAll</targetScanFlags>
+    <rotationSpeed>1.4</rotationSpeed>
+    <minRange>1</minRange>
+    <maxRange>48</maxRange>
+    <gizmoIconTexPath>Things/Vehicle/EXO45/Patriot_south</gizmoIconTexPath>
+    <autoRefuelProportion>0</autoRefuelProportion>
+  </Vehicles.VehicleTurretDef>
+  <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
+    <defName>SEAF_EXO45_Gun</defName>
+    <label>Patriot minigun</label>
+    <description>Rotary cannon. The pilot can fire a short burst from the right arm.</description>
+    <projectile>SEAF_EXO45_Round</projectile>
+    <shotSound>SEAF_Patriot_Rotary</shotSound>
+    <magazineCapacity>1000</magazineCapacity>
+    <fireModes>
+      <li>
+        <shotsPerBurst>8</shotsPerBurst>
+        <ticksBetweenShots>3</ticksBetweenShots>
+        <ticksBetweenBursts>30</ticksBetweenBursts>
+        <canMiss>false</canMiss>
+        <applyShooterAccuracy>false</applyShooterAccuracy>
+        <label>burst</label>
+        <texPath>UI/Gizmos/FireRate_Single</texPath>
+      </li>
+    </fireModes>
+    <ammunition>
+      <thingDefs>
+        <li>Ammo_SEAF_EXO45_AP</li>
+      </thingDefs>
+    </ammunition>
+  </Vehicles.VehicleTurretDef>
+  <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
+    <defName>SEAF_EXO45_Pod</defName>
+    <label>Patriot rocket pod</label>
+    <description>Left arm rack with fourteen launch tubes. Fires one explosive rocket per trigger.</description>
+    <projectile>SEAF_EXO45_Rocket</projectile>
+    <shotSound>SEAF_Patriot_Rocket</shotSound>
+    <magazineCapacity>14</magazineCapacity>
+    <fireModes>
+      <li>
+        <shotsPerBurst>1</shotsPerBurst>
+        <ticksBetweenShots>1</ticksBetweenShots>
+        <ticksBetweenBursts>40</ticksBetweenBursts>
+        <canMiss>false</canMiss>
+        <applyShooterAccuracy>false</applyShooterAccuracy>
+        <label>single</label>
+        <texPath>UI/Gizmos/FireRate_Single</texPath>
+      </li>
+    </fireModes>
+    <ammunition>
+      <thingDefs>
+        <li>Ammo_SEAF_EXO45_HEAT</li>
+      </thingDefs>
+    </ammunition>
+  </Vehicles.VehicleTurretDef>
+  <Vehicles.VehicleBuildDef ParentName="VehicleBaseBuildable">
+    <defName>SEAF_EXO45_Frame</defName>
+    <!-- VF needs a build definition for the chassis. Delivery is orbital. -->
+    <designationCategory IsNull="True" />
+    <label>EXO-45 Patriot frame</label>
+    <description>Structural frame for the EXO-45 Patriot exosuit.</description>
+    <graphicData>
+      <texPath>Things/Vehicle/EXO45/Patriot</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(6.552,6.552)</drawSize>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>280</MaxHitPoints>
+      <WorkToBuild>15000</WorkToBuild>
+    </statBases>
+    <size>(3,3)</size>
+    <costList>
+      <Steel>300</Steel>
+      <ComponentIndustrial>10</ComponentIndustrial>
+    </costList>
+    <thingToSpawn>SEAF_EXO45_Patriot</thingToSpawn>
+  </Vehicles.VehicleBuildDef>
+  <Vehicles.VehicleDef ParentName="BaseVehiclePawn">
+    <defName>SEAF_EXO45_Patriot</defName>
+    <label>EXO-45 Patriot</label>
+    <description>Single-pilot exosuit delivered by Super Destroyer. Carries a rotary cannon, fourteen rockets and a beacon launcher. Its footsteps can crush buildings and living creatures. Losing an arm disables that weapon. Losing one or both legs slows the suit to 65% speed. A limping Patriot cannot breach walls or closed doors. It can still crush furniture, barricades and sandbags.\n\nThe power unit and cockpit are part of the chassis. It runs on E-710, a Super Earth trade secret. The colony cannot refill its sealed tank, repair the armor or reload either arm. Turn the suit off to conserve fuel. The tank holds about two days of steady walking. Click Self-destruct once to arm for 30 seconds and again to start a 10-second countdown. Destruction while armed triggers an immediate blast. The pilot stays aboard.</description>
+    <graphicData>
+      <texPath>Things/Vehicle/EXO45/Patriot</texPath>
+      <graphicClass>Vehicles.Graphic_Vehicle</graphicClass>
+      <shaderType>Cutout</shaderType>
+      <drawSize>(6.552,6.552)</drawSize>
+    </graphicData>
+    <buildDef>SEAF_EXO45_Frame</buildDef>
+    <size>(3,3)</size>
+    <fillPercent>1</fillPercent>
+    <vehicleCategory>Combat</vehicleCategory>
+    <techLevel>Spacer</techLevel>
+    <vehicleType>Land</vehicleType>
+    <statBases>
+      <ArmorRating_Blunt>0.45</ArmorRating_Blunt>
+      <ArmorRating_Sharp>1.25</ArmorRating_Sharp>
+      <ArmorRating_Heat>0.60</ArmorRating_Heat>
+      <MarketValue>5000</MarketValue>
+    </statBases>
+    <vehicleStats>
+      <Mass>2200</Mass>
+      <MoveSpeed>
+        <value>3.70</value>
+        <parts>
+          <li Class="Patriot.GaitSpeed" />
+        </parts>
+      </MoveSpeed>
+      <CargoCapacity>80</CargoCapacity>
+      <RepairRate>0</RepairRate>
+    </vehicleStats>
+    <properties>
+      <customWeatherCosts AssignDefaults="1" />
+      <customRoadCosts AssignDefaults="0.5" />
+      <worldSpeedMultiplier>1</worldSpeedMultiplier>
+      <offRoadMultiplier>1</offRoadMultiplier>
+      <visibilityWeight>4</visibilityWeight>
+      <roles>
+        <li>
+          <key>pilot</key>
+          <label>pilot</label>
+          <!-- Keep incoming hits on the hull while the pilot is seated. -->
+          <exposed>false</exposed>
+          <chanceToHit>0</chanceToHit>
+          <slots>1</slots>
+          <slotsToOperate>1</slotsToOperate>
+          <handlingTypes>
+            <li>Movement</li>
+            <li>Turret</li>
+          </handlingTypes>
+          <turretIds>
+            <li>rotary</li>
+            <li>rockets</li>
+          </turretIds>
+          <hitbox>
+            <cells>
+              <li>(0,0)</li>
+            </cells>
+          </hitbox>
+        </li>
+      </roles>
+    </properties>
+    <components>
+      <!-- VF saves these six exterior zones by position. Movement damage comes only from the gait. -->
+      <li>
+        <key>Hull</key>
+        <label>chassis</label>
+        <health>1080</health>
+        <depth>External</depth>
+        <armor>
+          <ArmorRating_Sharp>1.25</ArmorRating_Sharp>
+        </armor>
+        <hitbox>
+          <cells>
+            <li>(0,0)</li>
+            <li>(0,1)</li>
+          </cells>
+        </hitbox>
+      </li>
+      <li>
+        <key>Hips</key>
+        <label>hip assembly</label>
+        <health>240</health>
+        <depth>External</depth>
+        <armor>
+          <ArmorRating_Sharp>1.25</ArmorRating_Sharp>
+        </armor>
+        <hitbox>
+          <cells>
+            <li>(0,-1)</li>
+          </cells>
+        </hitbox>
+      </li>
+      <li>
+        <key>ArmLeft</key>
+        <label>left arm (rockets)</label>
+        <health>480</health>
+        <depth>External</depth>
+        <armor>
+          <ArmorRating_Sharp>0.75</ArmorRating_Sharp>
+        </armor>
+        <hitbox>
+          <cells>
+            <li>(-1,0)</li>
+            <li>(-1,1)</li>
+          </cells>
+        </hitbox>
+      </li>
+      <li>
+        <key>ArmRight</key>
+        <label>right arm (minigun)</label>
+        <health>480</health>
+        <depth>External</depth>
+        <armor>
+          <ArmorRating_Sharp>0.75</ArmorRating_Sharp>
+        </armor>
+        <hitbox>
+          <cells>
+            <li>(1,0)</li>
+            <li>(1,1)</li>
+          </cells>
+        </hitbox>
+      </li>
+      <li>
+        <key>LegLeft</key>
+        <label>left leg</label>
+        <health>330</health>
+        <depth>External</depth>
+        <armor>
+          <ArmorRating_Sharp>0.75</ArmorRating_Sharp>
+        </armor>
+        <hitbox>
+          <cells>
+            <li>(-1,-1)</li>
+          </cells>
+        </hitbox>
+      </li>
+      <li>
+        <key>LegRight</key>
+        <label>right leg</label>
+        <health>330</health>
+        <depth>External</depth>
+        <armor>
+          <ArmorRating_Sharp>0.75</ArmorRating_Sharp>
+        </armor>
+        <hitbox>
+          <cells>
+            <li>(1,-1)</li>
+          </cells>
+        </hitbox>
+      </li>
+    </components>
+    <comps>
+      <li Class="Vehicles.CompProperties_FueledTravel">
+        <compClass>Patriot.SealedTank</compClass>
+        <fuelType>SEAF_E710Fuel</fuelType>
+        <gizmoLabel>E-710</gizmoLabel>
+        <fuelCapacity>600</fuelCapacity>
+        <fuelConsumptionRate>300</fuelConsumptionRate>
+        <fuelConsumptionWorldMultiplier>0.1</fuelConsumptionWorldMultiplier>
+        <autoRefuelPercent>0</autoRefuelPercent>
+        <targetFuelLevelConfigurable>false</targetFuelLevelConfigurable>
+        <fuelConsumptionCondition>Drafted, Moving</fuelConsumptionCondition>
+      </li>
+      <li Class="Vehicles.CompProperties_VehicleTurrets">
+        <turrets>
+          <li>
+            <turretDef>SEAF_EXO45_Gun</turretDef>
+            <gizmoLabel>minigun</gizmoLabel>
+            <key>rotary</key>
+            <component>
+              <key>ArmRight</key>
+              <healthPercent>0</healthPercent>
+              <comparison>GreaterThan</comparison>
+            </component>
+            <targetPersists>true</targetPersists>
+            <angleRestricted />
+            <aimPieOffset>(0,0)</aimPieOffset>
+            <drawLayer>2</drawLayer>
+          </li>
+          <li>
+            <turretDef>SEAF_EXO45_Pod</turretDef>
+            <gizmoLabel>rocket pod</gizmoLabel>
+            <key>rockets</key>
+            <component>
+              <key>ArmLeft</key>
+              <healthPercent>0</healthPercent>
+              <comparison>GreaterThan</comparison>
+            </component>
+            <targetPersists>true</targetPersists>
+            <angleRestricted />
+            <aimPieOffset>(0,0)</aimPieOffset>
+            <drawLayer>3</drawLayer>
+          </li>
+        </turrets>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="CH4AcKO3.VehicleTurretStabilizer.SmoothVehicleExtension">
+        <driveTypeOverride>Tracked</driveTypeOverride>
+        <accelerationOverride>7.5</accelerationOverride>
+        <brakeDecelOverride>10</brakeDecelOverride>
+      </li>
+    </modExtensions>
+  </Vehicles.VehicleDef>
+  <ThingDef Name="SEAF_PatriotAmmo" ParentName="ResourceBase" Abstract="True">
+    <thingCategories>
+      <li>Manufactured</li>
+    </thingCategories>
+    <tradeability>None</tradeability>
+    <resourceReadoutPriority>Uncounted</resourceReadoutPriority>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <MarketValue>0</MarketValue>
+    </statBases>
+  </ThingDef>
+  <ThingDef ParentName="SEAF_PatriotAmmo">
+    <defName>Ammo_SEAF_EXO45_AP</defName>
+    <label>Patriot rotary round</label>
+    <description>An armor-piercing round for the EXO-45's right arm.</description>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Small</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>250</stackLimit>
+    <statBases>
+      <Mass>0.025</Mass>
+    </statBases>
+  </ThingDef>
+  <ThingDef ParentName="SEAF_PatriotAmmo">
+    <defName>Ammo_SEAF_EXO45_HEAT</defName>
+    <label>Patriot rocket</label>
+    <description>An explosive rocket for the EXO-45's left arm.</description>
+    <graphicData>
+      <texPath>Things/Projectile/Rocket_Big</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>14</stackLimit>
+    <statBases>
+      <Mass>2</Mass>
+    </statBases>
+  </ThingDef>
+</Defs>

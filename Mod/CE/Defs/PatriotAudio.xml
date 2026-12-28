@@ -1,0 +1,667 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Defs>
+  <SoundDef>
+    <defName>SEAF_Patriot_Rotary</defName>
+    <context>MapOnly</context>
+    <maxVoices>10</maxVoices>
+    <maxSimultaneous>10</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rotary01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rotary02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rotary03</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rotary04</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rotary05</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rotary06</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rotary07</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rotary08</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rotary09</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rotary10</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rotary11</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rotary12</clipPath>
+          </li>
+        </grains>
+        <volumeRange>44</volumeRange>
+        <pitchRange>.98~1.02</pitchRange>
+        <distRange>12~100</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Report</defName>
+    <context>MapOnly</context>
+    <maxVoices>4</maxVoices>
+    <maxSimultaneous>4</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Report01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Report02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Report03</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Report04</clipPath>
+          </li>
+        </grains>
+        <volumeRange>32</volumeRange>
+        <pitchRange>.98~1.02</pitchRange>
+        <distRange>12~100</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_SpinUp</defName>
+    <context>MapOnly</context>
+    <maxVoices>3</maxVoices>
+    <maxSimultaneous>3</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <muteWhenPaused>true</muteWhenPaused>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_SpinUp01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_SpinUp02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_SpinUp03</clipPath>
+          </li>
+        </grains>
+        <volumeRange>28</volumeRange>
+        <pitchRange>.99~1.01</pitchRange>
+        <distRange>9~75</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_SpinDown</defName>
+    <context>MapOnly</context>
+    <maxVoices>3</maxVoices>
+    <maxSimultaneous>3</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <muteWhenPaused>true</muteWhenPaused>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_SpinDown01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_SpinDown02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_SpinDown03</clipPath>
+          </li>
+        </grains>
+        <volumeRange>24</volumeRange>
+        <pitchRange>.98~1.02</pitchRange>
+        <distRange>9~75</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Rocket</defName>
+    <context>MapOnly</context>
+    <maxVoices>5</maxVoices>
+    <maxSimultaneous>5</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rocket01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rocket02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rocket03</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rocket04</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rocket05</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Rocket06</clipPath>
+          </li>
+        </grains>
+        <volumeRange>64</volumeRange>
+        <pitchRange>.98~1.02</pitchRange>
+        <distRange>12~100</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Launcher</defName>
+    <context>MapOnly</context>
+    <maxVoices>4</maxVoices>
+    <maxSimultaneous>4</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Launcher01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Launcher02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Launcher03</clipPath>
+          </li>
+        </grains>
+        <volumeRange>42</volumeRange>
+        <pitchRange>1</pitchRange>
+        <distRange>9~70</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Fall</defName>
+    <context>MapOnly</context>
+    <maxVoices>4</maxVoices>
+    <maxSimultaneous>4</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <muteWhenPaused>true</muteWhenPaused>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Fall01</clipPath>
+          </li>
+        </grains>
+        <volumeRange>21</volumeRange>
+        <pitchRange>1</pitchRange>
+        <distRange>10~76</distRange>
+        <repeatMode>Any</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Impact</defName>
+    <context>MapOnly</context>
+    <maxVoices>5</maxVoices>
+    <maxSimultaneous>5</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Impact01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Impact02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Impact03</clipPath>
+          </li>
+        </grains>
+        <volumeRange>48</volumeRange>
+        <pitchRange>.97~1.02</pitchRange>
+        <distRange>12~90</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Startup</defName>
+    <context>MapOnly</context>
+    <maxVoices>3</maxVoices>
+    <maxSimultaneous>3</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <muteWhenPaused>true</muteWhenPaused>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Startup01</clipPath>
+          </li>
+        </grains>
+        <volumeRange>35</volumeRange>
+        <pitchRange>1</pitchRange>
+        <distRange>8~60</distRange>
+        <repeatMode>Any</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Shutdown</defName>
+    <context>MapOnly</context>
+    <maxVoices>3</maxVoices>
+    <maxSimultaneous>3</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <muteWhenPaused>true</muteWhenPaused>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Shutdown01</clipPath>
+          </li>
+        </grains>
+        <volumeRange>32</volumeRange>
+        <pitchRange>1</pitchRange>
+        <distRange>8~60</distRange>
+        <repeatMode>Any</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Plant</defName>
+    <context>MapOnly</context>
+    <maxVoices>5</maxVoices>
+    <maxSimultaneous>5</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant03</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant04</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant05</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant06</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant07</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant08</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant09</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant10</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant11</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant12</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant13</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant14</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant15</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant16</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant17</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Plant18</clipPath>
+          </li>
+        </grains>
+        <volumeRange>28</volumeRange>
+        <pitchRange>.985~1.015</pitchRange>
+        <distRange>6~48</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Lift</defName>
+    <context>MapOnly</context>
+    <maxVoices>4</maxVoices>
+    <maxSimultaneous>4</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Lift01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Lift02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Lift03</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Lift04</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Lift05</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Lift06</clipPath>
+          </li>
+        </grains>
+        <volumeRange>8</volumeRange>
+        <pitchRange>.98~1.02</pitchRange>
+        <distRange>5~34</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Earth</defName>
+    <context>MapOnly</context>
+    <maxVoices>4</maxVoices>
+    <maxSimultaneous>4</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Earth01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Earth02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Earth03</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Earth04</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Earth05</clipPath>
+          </li>
+        </grains>
+        <volumeRange>14</volumeRange>
+        <pitchRange>.98~1.02</pitchRange>
+        <distRange>5~43</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Paving</defName>
+    <context>MapOnly</context>
+    <maxVoices>4</maxVoices>
+    <maxSimultaneous>4</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Paving01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Paving02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Paving03</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Paving04</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Paving05</clipPath>
+          </li>
+        </grains>
+        <volumeRange>14</volumeRange>
+        <pitchRange>.98~1.02</pitchRange>
+        <distRange>5~43</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Metal</defName>
+    <context>MapOnly</context>
+    <maxVoices>4</maxVoices>
+    <maxSimultaneous>4</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Metal01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Metal02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Metal03</clipPath>
+          </li>
+        </grains>
+        <volumeRange>14</volumeRange>
+        <pitchRange>.98~1.02</pitchRange>
+        <distRange>5~43</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Ice</defName>
+    <context>MapOnly</context>
+    <maxVoices>4</maxVoices>
+    <maxSimultaneous>4</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Ice01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Ice02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Ice03</clipPath>
+          </li>
+        </grains>
+        <volumeRange>14</volumeRange>
+        <pitchRange>.98~1.02</pitchRange>
+        <distRange>5~43</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Mud</defName>
+    <context>MapOnly</context>
+    <maxVoices>4</maxVoices>
+    <maxSimultaneous>4</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Mud01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Mud02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Mud03</clipPath>
+          </li>
+        </grains>
+        <volumeRange>14</volumeRange>
+        <pitchRange>.98~1.02</pitchRange>
+        <distRange>5~43</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Water</defName>
+    <context>MapOnly</context>
+    <maxVoices>4</maxVoices>
+    <maxSimultaneous>4</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Water01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Water02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Water03</clipPath>
+          </li>
+        </grains>
+        <volumeRange>14</volumeRange>
+        <pitchRange>.98~1.02</pitchRange>
+        <distRange>5~43</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Sand</defName>
+    <context>MapOnly</context>
+    <maxVoices>4</maxVoices>
+    <maxSimultaneous>4</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Sand01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Sand02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Sand03</clipPath>
+          </li>
+        </grains>
+        <volumeRange>14</volumeRange>
+        <pitchRange>.98~1.02</pitchRange>
+        <distRange>5~43</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Snow</defName>
+    <context>MapOnly</context>
+    <maxVoices>4</maxVoices>
+    <maxSimultaneous>4</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Snow01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Snow02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Snow03</clipPath>
+          </li>
+        </grains>
+        <volumeRange>14</volumeRange>
+        <pitchRange>.98~1.02</pitchRange>
+        <distRange>5~43</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Gravel</defName>
+    <context>MapOnly</context>
+    <maxVoices>4</maxVoices>
+    <maxSimultaneous>4</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Gravel01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Gravel02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Gravel03</clipPath>
+          </li>
+        </grains>
+        <volumeRange>14</volumeRange>
+        <pitchRange>.98~1.02</pitchRange>
+        <distRange>5~43</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Soft</defName>
+    <context>MapOnly</context>
+    <maxVoices>4</maxVoices>
+    <maxSimultaneous>4</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Soft01</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Soft02</clipPath>
+          </li>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Soft03</clipPath>
+          </li>
+        </grains>
+        <volumeRange>14</volumeRange>
+        <pitchRange>.98~1.02</pitchRange>
+        <distRange>5~43</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+</Defs>

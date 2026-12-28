@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Shared Patriot contact recordings, separate from the footstep voices.
+       RimWorld retains each building's normal destruction sound. -->
+  <SoundDef>
+    <defName>SEAF_Patriot_BreachStone</defName>
+    <context>MapOnly</context>
+    <maxVoices>3</maxVoices>
+    <maxSimultaneous>3</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_Paving01</clipPath></li>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_Paving02</clipPath></li>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_Paving03</clipPath></li>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_Paving04</clipPath></li>
+        </grains>
+        <volumeRange>25</volumeRange>
+        <pitchRange>.83~.96</pitchRange>
+        <distRange>6~48</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_BreachMetal</defName>
+    <context>MapOnly</context>
+    <maxVoices>3</maxVoices>
+    <maxSimultaneous>3</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_Metal01</clipPath></li>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_Metal02</clipPath></li>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_Metal03</clipPath></li>
+        </grains>
+        <volumeRange>24</volumeRange>
+        <pitchRange>.92~1.08</pitchRange>
+        <distRange>6~48</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_BreachSand</defName>
+    <context>MapOnly</context>
+    <maxVoices>3</maxVoices>
+    <maxSimultaneous>3</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_Sand01</clipPath></li>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_Sand02</clipPath></li>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_Sand03</clipPath></li>
+        </grains>
+        <volumeRange>23</volumeRange>
+        <pitchRange>.85~.96</pitchRange>
+        <distRange>6~48</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_BreachWood</defName>
+    <context>MapOnly</context>
+    <maxVoices>3</maxVoices>
+    <maxSimultaneous>3</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <grains>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_Plant01</clipPath></li>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_Plant02</clipPath></li>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_Plant03</clipPath></li>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_Plant04</clipPath></li>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_Plant05</clipPath></li>
+        </grains>
+        <volumeRange>15</volumeRange>
+        <pitchRange>1.04~1.16</pitchRange>
+        <distRange>6~48</distRange>
+        <repeatMode>NeverLastHalf</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+</Defs>

@@ -1,0 +1,30 @@
+{
+  "version": "0.1.14",
+  "packageId": "seaf.vehicles.patriot",
+  "archive": "SEAFVehicles-0.1.14-RW1.7.zip",
+  "archiveSha256": "5038738a72ff0c441f2a9f073ac0272c2ed132daae97e47fb1d953706293202e",
+  "rimworld": "1.7.5041 rev1065",
+  "sdk": "6.0.202",
+  "compilerSha256": "33b1337b694dc86af59e2a5c0ea8fd52c98da3a0fc06b84c1da098f9c52b612d",
+  "sourceSha256": "1d79be47d2649ad7acb864690abd0935f35648b36277b381abc34918c333fff5",
+  "modTextSha256": "feb8816e0ae4a53ed9610d02f7b26c5347e23706b20b4abd4de8f951d138e14e",
+  "symbolDirectory": "Mod/{backend}/Assemblies",
+  "backends": {
+    "Vanilla": {
+      "superDestroyer": "0.4.90",
+      "superDestroyerSha256": "69bf8956f2670090077d9961a4e10b2ff3b17600186b8875993a07e9a2bde2d1",
+      "referenceCount": 195,
+      "referencesSha256": "cbb6e1edb91d02ffaf142c8b00f6a6592ff7fde50a43887eabed185c61f1f67f",
+      "dllSha256": "ac56ec18dc973a84a279238fbcd28fb22b2b172b54d6f7f873f6444a356ff96b"
+    },
+    "CE": {
+      "superDestroyer": "0.4.90.2",
+      "superDestroyerSha256": "d5ccf9b2e32090d0db22d4eae2ef2a766f7d250786e14c6e29b90bdb7936eb8a",
+      "combatExtended": "17.0",
+      "combatExtendedSha256": "4d0b5c3d35841d7dab65b8ad8ef688a5ea2fd4aea1f9d72cd3bee916dba625a8",
+      "referenceCount": 196,
+      "referencesSha256": "9f8c04ec178946e13d34ad28364ff7e3786af1b8950133550441e13b556af177",
+      "dllSha256": "b83291fae6ab5a5eeb2c61bec28e421b7b96d100a6db58705ba74f665ed0caec"
+    }
+  }
+}

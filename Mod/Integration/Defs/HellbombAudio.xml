@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <SoundDef>
+    <defName>SEAF_Patriot_HellbombFuse</defName>
+    <context>MapOnly</context>
+    <maxVoices>8</maxVoices>
+    <maxSimultaneous>8</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <tempoAffectedByGameSpeed>true</tempoAffectedByGameSpeed>
+        <filters><li Class="Patriot.HellbombSeek" /></filters>
+        <grains>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_HellbombFuse</clipPath></li>
+        </grains>
+        <volumeRange>36</volumeRange>
+        <pitchRange>1</pitchRange>
+        <distRange>24~125</distRange>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_HellbombBlast</defName>
+    <context>MapOnly</context>
+    <maxVoices>8</maxVoices>
+    <maxSimultaneous>8</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <tempoAffectedByGameSpeed>true</tempoAffectedByGameSpeed>
+        <grains>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_HellbombBlast01</clipPath></li>
+          <li Class="AudioGrain_Clip"><clipPath>Patriot/P45_HellbombBlast02</clipPath></li>
+        </grains>
+        <volumeRange>65</volumeRange>
+        <pitchRange>1</pitchRange>
+        <distRange>24~300</distRange>
+        <repeatMode>Any</repeatMode>
+      </li>
+    </subSounds>
+  </SoundDef>
+</Defs>

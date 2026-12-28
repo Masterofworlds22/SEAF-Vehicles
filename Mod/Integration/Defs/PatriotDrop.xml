@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <SuperDestroyer.StratagemDef>
+    <defName>SEAF_EXO45_Deployment</defName>
+    <label>EXO-45 Patriot Exosuit</label>
+    <kind>45</kind>
+    <inclusionCost>2500</inclusionCost>
+    <category>Vehicles</category>
+    <role>One Patriot per hire with 1,000 rounds and 14 rockets. The 3 × 3 drop crushes friendlies too.\nIt runs on E-710, a Super Earth trade secret. You cannot refuel, repair or rearm the suit.\nHellbomb (24 cells). Click once to arm for 30 seconds, again for a 10-second countdown. Destroying an armed suit detonates it immediately.</role>
+    <catalogueDetails>One delivery per hire. Throwing the beacon spends the charge. Crushes everyone and everything in the 3 × 3 landing zone, including friendlies. Overhead mountains block the drop. Carries 1,000 rounds and 14 rockets. E-710 is a Super Earth trade secret. No refueling, repairs or rearming.</catalogueDetails>
+    <code>LDRULDD</code>
+    <authoredCode>true</authoredCode>
+    <iconPath>UI/Patriot45</iconPath>
+    <cooldownTicks>0</cooldownTicks>
+    <callInTicks>96</callInTicks>
+    <effectTicks>144</effectTicks>
+    <footprintRadius>1.5</footprintRadius>
+  </SuperDestroyer.StratagemDef>
+</Defs>

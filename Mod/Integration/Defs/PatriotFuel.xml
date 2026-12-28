@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Fuel identity for Vehicle Framework. No recipe, vendor stock or salvage. -->
+  <ThingDef ParentName="ResourceBase">
+    <defName>SEAF_E710Fuel</defName>
+    <label>E-710</label>
+    <description>The fuel inside a factory-sealed Patriot. The refining process is a Super Earth trade secret. Local chemfuel cannot substitute for E-710.</description>
+    <tradeability>None</tradeability>
+    <generateCommonality>0</generateCommonality>
+    <resourceReadoutPriority>Uncounted</resourceReadoutPriority>
+    <graphicData>
+      <texPath>Things/Item/Resource/Chemfuel</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MarketValue>0</MarketValue>
+      <Mass>0.05</Mass>
+    </statBases>
+  </ThingDef>
+</Defs>

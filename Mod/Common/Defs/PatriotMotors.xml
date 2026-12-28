@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <SoundDef>
+    <defName>SEAF_Patriot_Idle</defName>
+    <sustain>true</sustain>
+    <context>MapOnly</context>
+    <priorityMode>PrioritizeNearest</priorityMode>
+    <maxVoices>4</maxVoices>
+    <sustainFadeoutTime>0.26</sustainFadeoutTime>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <muteWhenPaused>true</muteWhenPaused>
+        <randomStartPoint>true</randomStartPoint>
+        <sustainLoop>true</sustainLoop>
+        <sustainSkipFirstAttack>false</sustainSkipFirstAttack>
+        <sustainAttack>0.23</sustainAttack>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Idle</clipPath>
+          </li>
+        </grains>
+        <volumeRange>19</volumeRange>
+        <pitchRange>0.98~1.01</pitchRange>
+        <distRange>7~40</distRange>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>SEAF_Patriot_Traverse</defName>
+    <sustain>true</sustain>
+    <context>MapOnly</context>
+    <priorityMode>PrioritizeNearest</priorityMode>
+    <maxVoices>4</maxVoices>
+    <sustainFadeoutTime>0.13</sustainFadeoutTime>
+    <subSounds>
+      <li>
+        <onCamera>false</onCamera>
+        <muteWhenPaused>true</muteWhenPaused>
+        <randomStartPoint>true</randomStartPoint>
+        <sustainLoop>true</sustainLoop>
+        <sustainSkipFirstAttack>false</sustainSkipFirstAttack>
+        <sustainAttack>0.045</sustainAttack>
+        <grains>
+          <li Class="AudioGrain_Clip">
+            <clipPath>Patriot/P45_Traverse</clipPath>
+          </li>
+        </grains>
+        <volumeRange>7</volumeRange>
+        <pitchRange>0.98~1.04</pitchRange>
+        <distRange>8~49</distRange>
+      </li>
+    </subSounds>
+  </SoundDef>
+</Defs>

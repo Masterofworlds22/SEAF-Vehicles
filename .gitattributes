@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# The package mixes LF and CRLF. Roslyn hashes the original source bytes.
+*.cs -text whitespace=cr-at-eol
+*.xml -text whitespace=cr-at-eol
+Mod/README.txt -text whitespace=cr-at-eol
