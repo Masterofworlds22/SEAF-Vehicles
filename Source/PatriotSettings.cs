@@ -19,8 +19,25 @@ namespace Patriot {
     public sealed partial class PatriotMod {
         internal static PatriotSettings Options;
         string buffer;
-        public override string SettingsCategory()=>Options==null?null:"SEAF Vehicles • Patriot";
+        public override string SettingsCategory()=>Options==null?null:Content.ModMetaData.Name;
         public override void DoSettingsWindowContents(Rect inRect){
+            // Dialog_ModSettings has a title and a wide body. Dialog_Options embeds
+            // the same controls in a narrower, untitled pane.
+            var icon=Content.ModMetaData.Icon;
+            float side=Mathf.Min(150f,Mathf.Min(inRect.width-592f,inRect.height));
+            if(icon!=null && side>=96f)
+                GUI.DrawTexture(new Rect(inRect.x+560f+(inRect.width-560f-side)/2f,inRect.y,side,side),icon);
+            else if(icon!=null && inRect.width>=300f){
+                GUI.DrawTexture(new Rect(inRect.x,inRect.y,44f,44f),icon);
+                var font=Text.Font;
+                var anchor=Text.Anchor;
+                try {
+                    Text.Font=inRect.width>=390f?GameFont.Medium:GameFont.Small;
+                    Text.Anchor=TextAnchor.MiddleLeft;
+                    Widgets.Label(new Rect(inRect.x+50f,inRect.y,inRect.width-50f,44f),SettingsCategory());
+                } finally { Text.Font=font; Text.Anchor=anchor; }
+                inRect.yMin+=58f;
+            }
             var listing=new Listing_Standard();
             listing.Begin(new Rect(inRect.x,inRect.y,Mathf.Min(560,inRect.width),inRect.height));
             listing.CheckboxLabeled("Limit Patriots per map",ref Options.enabled);

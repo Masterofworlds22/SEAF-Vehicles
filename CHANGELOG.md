@@ -1,5 +1,12 @@
 # SEAF Vehicles version history
 
+## 0.1.14 · SEAF Vehicles: Patriot
+
+- Updated the display name and package ID to `mow.seafvehicles.patriot`. This package requires `mow.superdestroyer`. It excludes the earlier Patriot package and practice range from the same load order.
+- Updated the population limit settings panel to use the package name and icon in both the full settings dialog and the narrower options pane.
+- Rebuilt both combat backends against Super Destroyer 0.4.93, with Combat Extended 17.8 for CE.
+- Preserved the same version number as the original package. Use the package ID and the [archive checksum](build-info.json) to distinguish them. The settings icon and other runtime media remain outside this repository.
+
 ## 0.1.14 · Original player package
 
 - Kept the front light bars and rear lamps visible at night. The illuminated faces follow their own panels and leave the terrain and armor under normal map lighting.

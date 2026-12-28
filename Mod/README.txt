@@ -1,15 +1,15 @@
-SEAF Vehicles 0.1.14
+SEAF Vehicles: Patriot 0.1.14
 EXO-45 Patriot for RimWorld 1.7
 
 Install
-Extract the SEAFVehicles folder into RimWorld/Mods. The path should end in
-Mods/SEAFVehicles/About/About.xml. Enable SEAF Vehicles after Super Destroyer,
+Extract the SEAFVehiclesPatriot folder into RimWorld/Mods. The path should end in
+Mods/SEAFVehiclesPatriot/About/About.xml. Enable SEAF Vehicles: Patriot after Super Destroyer,
 Vehicle Framework and Vehicle Physics. Harmony must be active. Leave the
 Patriot practice range disabled.
 
 The same folder works with vanilla combat and Combat Extended. Use the
 RimWorld 1.7 build of each dependency. For CE, enable Combat Extended before
-Super Destroyer and SEAF Vehicles. Keep the combat setup unchanged for that save.
+Super Destroyer and SEAF Vehicles: Patriot. Keep the combat setup unchanged for that save.
 SEAF Weapons Lite is optional. No range launcher or starter save is needed.
 
 First delivery
@@ -161,13 +161,13 @@ supports can cause cave-ins. Move everyone beyond 24 cells before
 detonation. Self-destruct never refunds the delivery.
 
 Settings
-Options > Mod settings > SEAF Vehicles â€¢ Patriot has an optional limit per
+Options > Mod settings > SEAF Vehicles: Patriot has an optional limit per
 map. It starts disabled. Try 8 or 4 suits if movement becomes slow. Parked,
 piloted and inbound suits count. Lowering a limit can cancel an incoming
 drop without refunding the charge. Existing suits stay in place.
 
 Compatibility
 Built for RimWorld 1.7.5041, Harmony 3.0.5.0, Vehicle Framework 1.7.2537,
-Vehicle Physics 1.3.3 and Super Destroyer 0.4.90 (0.4.90.2 for CE).
-Combat Extended is optional (17.0).
-Keep SEAF Vehicles enabled in saves containing its contracts or vehicles.
+Vehicle Physics 1.3.3 and Super Destroyer 0.4.93.
+Combat Extended is optional (tested with 17.8).
+Keep SEAF Vehicles: Patriot enabled in saves containing its contracts or vehicles.

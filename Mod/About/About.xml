@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>SEAF Vehicles</name>
-  <author>SEAF Vehicles project</author>
-  <packageId>seaf.vehicles.patriot</packageId>
+  <name>SEAF Vehicles: Patriot</name>
+  <author>Masterofworlds22</author>
+  <packageId>mow.seafvehicles.patriot</packageId>
   <modVersion>0.1.14</modVersion>
   <supportedVersions><li>1.7</li></supportedVersions>
   <modDependencies>
@@ -22,7 +22,7 @@
       <steamWorkshopUrl>steam://url/CommunityFilePage/3857279032</steamWorkshopUrl>
     </li>
     <li>
-      <packageId>superdestroyer.prototype</packageId>
+      <packageId>mow.superdestroyer</packageId>
       <displayName>Super Destroyer</displayName>
     </li>
   </modDependencies>
@@ -31,9 +31,12 @@
     <li>ceteam.combatextended</li>
     <li>SmashPhil.VehicleFramework</li>
     <li>CH4AcKO3.VehiclePhysics</li>
-    <li>seaf.helldivers2.lite</li>
-    <li>superdestroyer.prototype</li>
+    <li>mow.seafweapons.lite</li>
+    <li>mow.superdestroyer</li>
   </loadAfter>
-  <incompatibleWith><li>seaf.patriot.range17</li></incompatibleWith>
-  <description>Add the EXO-45 Patriot to a colonist's prepaid loadout at the Galactic War Table. Call in a single-seat exosuit with a minigun, a rocket pod and a mounted stratagem launcher. Super Earth guards the E-710 formula as a trade secret. The delivered suit cannot be refueled, repaired or rearmed. Click Self-destruct once to arm and again to start the ten-second Hellbomb countdown. Destroying an armed suit detonates it immediately. Keep the landing site and the Patriot's path clear of friendlies. Combat Extended is optional. Keep the same combat backend when continuing a save.</description>
+  <incompatibleWith>
+    <li>seaf.vehicles.patriot</li>
+    <li>seaf.patriot.range17</li>
+  </incompatibleWith>
+  <description>Pilot the EXO-45 Patriot, a single-seat exosuit armed with a minigun and rockets.</description>
 </ModMetaData>

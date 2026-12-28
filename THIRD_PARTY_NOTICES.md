@@ -1,6 +1,6 @@
 # Third-party notices
 
-The [SEAF Vehicles Attribution License](LICENSE) applies only to original material the project has the right to license. The original player package credits the SEAF Vehicles project. Masterofworlds22 maintains this source repository. Preserve applicable author credits, copyright notices and license terms when reusing material.
+The [SEAF Vehicles Attribution License](LICENSE) applies only to original material the project has the right to license. The original player package credits the SEAF Vehicles project. Its current package is titled **SEAF Vehicles: Patriot** and credits **Masterofworlds22**. Preserve applicable author credits, copyright notices and license terms when reusing material.
 
 ## RimWorld and Helldivers 2
 

@@ -3,8 +3,8 @@
   <v1.7>
     <!-- Avoid loading unresolvable classes if a required mod is disabled. -->
     <li IfModNotActive="seaf.patriot.range17">Common</li>
-    <li IfModActiveAll="brrainz.harmony,smashphil.vehicleframework,ch4acko3.vehiclephysics,superdestroyer.prototype" IfModNotActive="seaf.patriot.range17">Integration</li>
-    <li IfModActiveAll="brrainz.harmony,smashphil.vehicleframework,ch4acko3.vehiclephysics,superdestroyer.prototype,ceteam.combatextended" IfModNotActive="seaf.patriot.range17">CE</li>
-    <li IfModActiveAll="brrainz.harmony,smashphil.vehicleframework,ch4acko3.vehiclephysics,superdestroyer.prototype" IfModNotActive="seaf.patriot.range17,ceteam.combatextended">Vanilla</li>
+    <li IfModActiveAll="brrainz.harmony,smashphil.vehicleframework,ch4acko3.vehiclephysics,mow.superdestroyer" IfModNotActive="seaf.patriot.range17">Integration</li>
+    <li IfModActiveAll="brrainz.harmony,smashphil.vehicleframework,ch4acko3.vehiclephysics,mow.superdestroyer,ceteam.combatextended" IfModNotActive="seaf.patriot.range17">CE</li>
+    <li IfModActiveAll="brrainz.harmony,smashphil.vehicleframework,ch4acko3.vehiclephysics,mow.superdestroyer" IfModNotActive="seaf.patriot.range17,ceteam.combatextended">Vanilla</li>
   </v1.7>
 </loadFolders>
