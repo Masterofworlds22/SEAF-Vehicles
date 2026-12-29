@@ -1,5 +1,12 @@
 # SEAF Vehicles version history
 
+## IsoRim bridge 0.1.0 · Experimental · 2026-12-29
+
+- Added a separate RimWorld 1.7 add-on, `mow.seafvehicles.patriot.isorim`, for IsoRim Waylith and Patriot 0.1.15. It shares one articulated model and paint atlas across active, parked and descending Patriots.
+- Pilot movement follows camera yaw. The visible pawn or wall under the pointer takes precedence over the projected ground. Upper-body selection tests the posed triangles.
+- Projected the suit's lamps, weapon effects, damaged mounts, delivery beacon, re-entry, landing and Hellbomb into the 3D view. The original mods continue to own the simulation, saves and 2D presentation.
+- Added the [build and test instructions](IsoRim/README.md) and a separate [add-on receipt](IsoRim/build-info.json).
+
 ## 0.1.15 · Patriot touchdown
 
 - Fixed a white square that could replace the last airborne pose at touchdown. The renderer now keeps the flight texture and material alive until the next frame.

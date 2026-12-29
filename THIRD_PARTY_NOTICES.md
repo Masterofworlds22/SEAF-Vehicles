@@ -18,6 +18,7 @@ Helldivers 2 names, insignia, vehicle designs, models, animations, textures, rec
 | [Super Destroyer](https://github.com/Masterofworlds22/Super-Destroyer) by Masterofworlds22 | Contracts, delivery and mounted stratagems. A matching separately built assembly is required for each combat backend. |
 | [Combat Extended](https://github.com/CombatExtended-Continued/CombatExtended) | Optional combat backend through `CombatExtended.dll` |
 | SEAF Weapons Lite | Optional companion mod referenced in load ordering |
+| [IsoRim Waylith](https://github.com/peren717/IsoRim-1.7) by Lin, based on [IsoRim](https://github.com/kndzio/IsoRim) by Connor (kndzio) | Separate dependency for the experimental bridge. The bridge calls its public API. The original project and the Waylith port have their own MIT license notices. |
 
 These projects have their own terms. This repository includes SEAF Vehicles integration code and XML. It does not bundle dependency source or assemblies.
 

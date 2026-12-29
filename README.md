@@ -2,6 +2,8 @@
 
 **RimWorld 1.7** · **0.1.15** · **Vanilla and Combat Extended**
 
+> **IsoRim experiment** · This branch adds an optional [IsoRim Waylith bridge 0.1.0](IsoRim/README.md) for the production Patriot. Use `IsoRim/build.py` to build the add-on. The base mod, its build and its package ID stay at 0.1.15. The steel refit lives on a separate branch.
+
 [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22** adds the EXO-45 Patriot to Super Destroyer's Galactic War Table. Hire a destroyer, reserve a Patriot in a colonist's loadout and mark an outdoor landing site. One beacon delivers one single-seat exosuit. Keep the entire 3 × 3 landing area clear.
 
 - Give vehicle orders or take direct control. In Pilot mode, use WASD to walk, Shift for full speed and the mouse to aim. Left click fires a rocket. Right click fires the minigun in bursts with vanilla combat or continuously after spin-up with CE.

@@ -9,6 +9,19 @@
 !/build.py
 !/build-info.json
 
+!/IsoRim/
+/IsoRim/*
+!/IsoRim/README.md
+!/IsoRim/build.py
+!/IsoRim/build-info.json
+!/IsoRim/LoadFolders.xml
+!/IsoRim/About/
+/IsoRim/About/*
+!/IsoRim/About/About.xml
+!/IsoRim/Source/
+/IsoRim/Source/*
+!/IsoRim/Source/*.cs
+
 !/.github/
 /.github/*
 !/.github/ISSUE_TEMPLATE/

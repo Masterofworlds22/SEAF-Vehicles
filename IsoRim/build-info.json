@@ -1,0 +1,21 @@
+{
+  "packageId": "mow.seafvehicles.patriot.isorim",
+  "version": "0.1.0",
+  "channel": "experimental",
+  "rimworld": "1.7.5041 rev1065",
+  "patriot": "0.1.15",
+  "patriotArchiveSha256": "a102be4ec4b1923f09acff4385c03c5c0c31af55432329aeac0de1061a9d42fd",
+  "sdk": "6.0.202",
+  "compilerSha256": "33b1337b694dc86af59e2a5c0ea8fd52c98da3a0fc06b84c1da098f9c52b612d",
+  "referencesSha256": "7fc3a4a22e5ba4dc25a4c84111d3fd95f615d7e0d8c66d9406703cb75ad53a1c",
+  "isoRimSha256": "11d114d4dd89f02c079d1f69540d47daa2bfbc4a3ecd658033d527165b750eef",
+  "harmonySha256": "14f05294c3d35ea3e45b15e73de5ada2e5ffe61c6a867dcefd07dadcea517981",
+  "superDestroyerSha256": {
+    "Vanilla": "6e76f5149831f4b225ba3c6157d685939e712120d9c030452d42bb2d5722634a",
+    "CE": "eaea88f50fee8a424c2e277b207a8b4b2147edf840cdafd087482c1dd6c7ccec"
+  },
+  "sourceSha256": "1bece20414936d42d940356960dc411b6256bd937f4cb06478c2a5b1c47e1427",
+  "dllSha256": "d929a751f4be32ac1f074c9a8b2c460e8231f564888bb4fb3c5f8c04e0b57f6b",
+  "archive": "mow.seafvehicles.patriot.isorim-0.1.0-experimental-RW1.7.zip",
+  "archiveSha256": "24c4ccc744dd8856b8d162cafadc8cc190a934feacb09df7dd8c81719e6a55a1"
+}
