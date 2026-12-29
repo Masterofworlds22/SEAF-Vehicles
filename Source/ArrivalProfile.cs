@@ -1,0 +1,485 @@
+namespace Patriot {
+    // Optional first-use compilation hints from factory EXO-45 arrivals in RimWorld 1.7.
+    // Each line names one runtime type and only the methods used during impact or
+    // the first grounded update. Missing symbols are skipped. Keep this list separate
+    // from the gameplay logic. Do not add assembly versions or metadata tokens.
+    internal static partial class ArrivalWarmup {
+        const string ArrivalMethods = @"
+CH4AcKO3.ImmersionCore.Vfx.VfxPrimitives SampleAtmosphere
+CH4AcKO3.ImmersionCore.Vfx.WeatherAtmosphere .ctor
+CH4AcKO3.VehicleTurretStabilizer.Bootstrap CanAimEvenWithoutAmmo GetContinuousHullHeading GetState HasActiveAttachedRestrictedOrCoaxialChild
+CH4AcKO3.VehicleTurretStabilizer.Bootstrap IsActivelyAiming IsDeployRotating SetTarget_Postfix SetTarget_Prefix StepTurretAutoCenter SyncHullCache
+CH4AcKO3.VehicleTurretStabilizer.Bootstrap SyncTurretsToContinuousHullMainThread TryGetContinuousHullHeading TryMemorizeDroppedTarget TrySyncRotationLock
+CH4AcKO3.VehicleTurretStabilizer.Bootstrap TurretRotation_Getter_Prefix UpdateRotationLock_Prefix get_StabilizerEnabled
+CH4AcKO3.VehicleTurretStabilizer.Bootstrap+TurretStabilizerState .ctor
+CH4AcKO3.VehicleTurretStabilizer.DirectDriving Controls Release
+CH4AcKO3.VehicleTurretStabilizer.DrivePreview get_Vehicle
+CH4AcKO3.VehicleTurretStabilizer.DrivingCompatibility FpsOwns
+CH4AcKO3.VehicleTurretStabilizer.HullHeadingState .ctor
+CH4AcKO3.VehicleTurretStabilizer.MultiplayerOrders get_HostAuthoritative get_Networked get_SimulatesDrivers
+CH4AcKO3.VehicleTurretStabilizer.RealtimeAffineGeometry .ctor
+CH4AcKO3.VehicleTurretStabilizer.SmoothVehicleSettings DriveSetting HullMode get_CrewEffects get_EntityCollisionActive get_TerrainGripActive
+CH4AcKO3.VehicleTurretStabilizer.TerrainPhysicsSample .ctor
+CH4AcKO3.VehicleTurretStabilizer.VehicleCrewEffects Active CheckGunner TickCrewStuns
+CH4AcKO3.VehicleTurretStabilizer.VehicleEntityCollision DueForIdleCheck StepEntityCollisions TickActiveKnockbacks
+CH4AcKO3.VehicleTurretStabilizer.VehicleEnvironmentPhysics GetTerrainClassInfo SampleTerrainPhysics
+CH4AcKO3.VehicleTurretStabilizer.VehicleEnvironmentPhysics+TerrainClassInfo .ctor
+CH4AcKO3.VehicleTurretStabilizer.VehicleHeadingEngine CanConfigureHull ClampAngle360 ComputeRotationInvariantPos GetState InExternalFlight IsAirborneHover
+CH4AcKO3.VehicleTurretStabilizer.VehicleHeadingEngine IsFlying PublishSnapshot ResolveRenderMode StepVehicleMainThread UsesExternalPose
+CH4AcKO3.VehicleTurretStabilizer.VehicleMaterials Dominant Raw
+CH4AcKO3.VehicleTurretStabilizer.VehicleOBBCollision ComputeObbAxes
+CH4AcKO3.VehicleTurretStabilizer.VehiclePartRole .ctor For get_RunningGear
+CH4AcKO3.VehicleTurretStabilizer.VehiclePhysicsBody .ctor DropPlan ResetTransientNavigationState get_InMotion get_IsActiveOrCoasting
+CH4AcKO3.VehicleTurretStabilizer.VehiclePhysicsEngine AwaitOrders_TryGiveJob_Postfix AwaitOrders_TryGiveJob_Prefix EnsureEnabledEpochSynced
+CH4AcKO3.VehicleTurretStabilizer.VehiclePhysicsEngine EnsureInitialized Fuel_ShouldConsumeNow_Postfix GetBody IsPhysicsMoving IsPointCoveredByAnyVehicle
+CH4AcKO3.VehicleTurretStabilizer.VehiclePhysicsEngine IsVanillaVfMoving NotifyMoving OrderBrakeStop PatherMoving_Postfix PatherTick_Prefix
+CH4AcKO3.VehicleTurretStabilizer.VehiclePhysicsEngine RefreshProfileIfNeeded StopDead_Prefix SupportsPhysics TryGetContinuousBody TryGetContinuousPose
+CH4AcKO3.VehicleTurretStabilizer.VehiclePhysicsEngine Tweener_PreDrawPosCalculation_Prefix Tweener_TweenedPosRoot_Prefix
+CH4AcKO3.VehicleTurretStabilizer.VehiclePhysicsProfile .ctor get_MobilityAsymmetry get_MobilityHealth
+CH4AcKO3.VehicleTurretStabilizer.VehicleRoute .ctor Clear set_Index set_LocalDetour
+CH4AcKO3.VehicleTurretStabilizer.VehicleStatConverter ClassifyDriveType ClassifyInternal ComputeLiveProfile GetHullHalfExtents IsAircraft IsTwoWheeler
+CH4AcKO3.VehicleTurretStabilizer.VehicleStatConverter Layout NativeDriveType ProfileDriveType ResolveDrive SampleComponentHealth
+CH4AcKO3.VehicleTurretStabilizer.VehicleVfxAndAudio+AtmosphereFrame .ctor Emit EmitEngineDamage PlayMovementAudio
+CH4AcKO3.VehicleTurretStabilizer.VehicleVfxAndAudio+EffectRandom .ctor Dispose
+CoreLib.EntityRect .ctor GetEnumerator
+CoreLib.EntityRect+Enumerator .ctor Dispose MoveCardinal MoveNext get_Current
+CoreLib.MathUtils IsEven
+CoreLib.Orientation .ctor get_IsCardinal get_IsHorizontal
+CoreLib.Performance.AsyncLongOperationAction .ctor add_OnInvoke add_OnValidate get_IsValid
+CoreLib.Performance.UnityThread ExecuteOnMainThread
+Patriot.ArmorState .ctor Read get_Failed get_Worn set_Failed set_Worn
+Patriot.ArticulatedBody Prefix
+Patriot.AtmosphereOwner Postfix Prefix
+Patriot.CabState .ctor Begin get_Age get_Online get_Pose
+Patriot.Exhaust Postfix Prefix ShouldDraw
+Patriot.GaitSpeed Attach Rate TransformValue Update
+Patriot.GaitSpeed+Factor .ctor
+Patriot.GroundImpact .ctor
+Patriot.GroundLayers Draw Height get_Ground get_LandingTicks
+Patriot.Gunnery .ctor get_Automatic
+Patriot.LandingFlags Capture Resolve
+Patriot.Launcher Bind Cancel Follow LandingFor Poll get_Preparing get_Seated
+Patriot.LiveDriver Commit End GroundAt Motors NeedsPaint NewFailures Owns SetZoom SilenceMotors TakeControl get_Painter get_SpritePixels get_Visible
+Patriot.MapComponent_Patriot InvalidateFleet
+Patriot.NoRepairJobs Prefix
+Patriot.PaintedPose Active Limit Prune Release Share UploadLevels get_HasLamps get_Identity
+Patriot.PaintedPose+Key .ctor GetHashCode
+Patriot.PaintedPose+Lens Publish
+Patriot.Scene ActivateSuit AdvanceParked AimKey AutoTick CabinFor CanOperateCab CancelBeacon CancelPicker CancelPulls CheckArms CheckBreaks
+Patriot.Scene ClearFootContacts CrewUpdate DrawBreaches DrawContactEffects Drawn DriveCockpit ExpireBreaches ExpireContactEffects ExpireDust Fit
+Patriot.Scene FleetSelection Glow InFleet LampsPowered LeavePilot Magazine Occupant PilotFrame Register ReleaseGun ReleasePoint RemoveNativeGun
+Patriot.Scene ResetFiringOnLoad ResetInput RetireFlight Segment SpinTick Surface SuspendWeapons TD TrackOrders get_Busy get_Spooling get_SupportBusy
+Patriot.SealedTank .ctor Commission Orbital PostGeneration Refuel
+Patriot.SkipFallbackContour Prefix
+Patriot.TreadEffects Prefix
+Patriot.VehicleArrival Postfix
+Patriot.VehicleInput ReadDamage ReadTarget Sample get_Armed get_Damage get_Failed get_GunOK get_Lead get_PodOK get_Worn set_Damage
+Patriot.WalkInput Prefix
+Patriot.Walker.BarrelHeat At
+Patriot.Walker.CabPose At Duration Mix
+Patriot.Walker.Raster MaskEffects get_Mips
+Patriot.Walker.Rotor .ctor At
+Patriot.Walker.Stride LightsFor get_Appearance get_Body get_Scale set_Elevation set_GunSetback set_PodSetback set_RocketPort set_Spin
+Patriot.WalkerFuelRate Postfix
+Patriot.WalkerPedestrians Postfix
+RimWorld.MassUtility InventoryMass
+RimWorld.MemoryThoughtHandler RemoveMemoriesOfDefWhereOtherPawnIs
+RimWorld.PawnDiedOrDownedThoughtsUtility RemoveDiedThoughts
+RimWorld.PawnRelationDef GetGenderSpecificDiedThought
+RimWorld.Pawn_NeedsTracker SetInitialLevels
+RimWorld.PawnsFinder get_AllMapsWorldAndTemporary_Alive get_Temporary get_Temporary_Alive
+RimWorld.Planet.GlobalTargetInfo get_HasThing get_Pawn get_Thing
+RimWorld.SituationalThoughtHandler UpdateAllMoodThoughts
+RimWorld.StatPart_AddedBodyPartsMass TransformValue TryGetValue
+RimWorld.StatPart_GearAndInventoryMass TransformValue TryGetValue
+RimWorld.StatPart_UnfinishedThingIngredientsMass TransformValue TryGetValue
+SmashTools.EventManager`1[Vehicles.VehicleEventDef] .ctor SmashTools.IEventControl.get_Enabled get_Count get_Enabled get_Item set_Item
+SmashTools.EventTrigger .ctor Add ExecuteEvents Remove get_Enabled
+SmashTools.EventTrigger+Trigger .ctor
+SmashTools.Ext_Array Populate
+SmashTools.Ext_Enum Max
+SmashTools.Ext_EventManager AddEvent FillEventsDef Initialized RegisterEventType RemoveEvent
+SmashTools.Ext_IEnumerable NullOrEmpty ToRotatingList
+SmashTools.Ext_Math RoundTo
+SmashTools.Ext_Numeric Clamp
+SmashTools.Ext_Pawn PawnOccupiedCells
+SmashTools.LinearCurve Evaluate Function get_LeftBound
+SmashTools.MathOp Apply Compare
+SmashTools.Performance.LongEventUtils get_InMainOrEventThread
+SmashTools.RandStateBlock .ctor System.IDisposable.Dispose
+SmashTools.Rendering.ParallelRenderer SetDirty
+SmashTools.Rot8 .ctor Equals FromAngle ToRot4 get_AsAngle get_AsByte get_AsInt get_Invalid get_IsDiagonal get_IsHorizontal get_North get_NorthEast
+SmashTools.Rot8 get_NorthWest get_South get_SouthEast get_SouthWest op_Equality op_Implicit op_Inequality
+SmashTools.RotatingList`1[System.Object] .ctor
+SmashTools.SelfOrderingList`1[System.Object] Bump Clear Touch get_Count get_Item
+SuperDestroyer.EagleBlastRenderer Dir Growth PodDust Sheet VisiblePodCell
+SuperDestroyer.Effects EagleInFlight HasLiveProjectiles
+SuperDestroyer.OneTrueFlagSupport CaptureImpact get_ProtectionAvailable
+SuperDestroyer.OneTrueFlagSupport+ImpactContext .ctor
+SuperDestroyer.SentryPresentation DrawPersonnelLanding get_PersonnelLandingTicks
+SuperDestroyer.StratagemPhases ImpactVisible
+System.Collections.Concurrent.ConcurrentDictionary`2+Node[System.Object,CoreLib.EntityRect] .ctor
+System.Collections.Concurrent.ConcurrentDictionary`2+Node[Verse.IntVec3,System.Object] .ctor
+System.Collections.Concurrent.ConcurrentDictionary`2[System.Object,CoreLib.EntityRect] GetBucket GetBucketAndLock GetHashCode TryAddInternal TryGetValue
+System.Collections.Concurrent.ConcurrentDictionary`2[System.Object,CoreLib.EntityRect] TryRemove TryRemoveInternal set_Item
+System.Collections.Concurrent.ConcurrentDictionary`2[Verse.IntVec3,System.Byte] get_Count
+System.Collections.Concurrent.ConcurrentDictionary`2[Verse.IntVec3,System.Object] GetBucketAndLock GetHashCode TryAdd TryAddInternal
+System.Collections.Generic.Comparer`1[Vehicles.DeferredGridGeneration+Urgency] .ctor get_Default
+System.Collections.Generic.Dictionary`2+Enumerator[Vehicles.HandlingType,System.Object] .ctor Dispose MoveNext get_Current
+System.Collections.Generic.Dictionary`2[Patriot.PaintedPose+Key,System.Object] .ctor Add FindValue GetBucket Initialize TryGetValue TryInsert
+System.Collections.Generic.Dictionary`2[System.Object,CH4AcKO3.VehicleTurretStabilizer.DriveMode] get_Count
+System.Collections.Generic.Dictionary`2[System.Object,CH4AcKO3.VehicleTurretStabilizer.HullRenderMode] get_Count
+System.Collections.Generic.Dictionary`2[System.Object,CH4AcKO3.VehicleTurretStabilizer.VehicleEnvironmentPhysics+TerrainClassInfo] FindValue GetBucket
+System.Collections.Generic.Dictionary`2[System.Object,CH4AcKO3.VehicleTurretStabilizer.VehicleEnvironmentPhysics+TerrainClassInfo] Initialize TryGetValue
+System.Collections.Generic.Dictionary`2[System.Object,CH4AcKO3.VehicleTurretStabilizer.VehicleEnvironmentPhysics+TerrainClassInfo] TryInsert get_Count
+System.Collections.Generic.Dictionary`2[System.Object,CH4AcKO3.VehicleTurretStabilizer.VehicleEnvironmentPhysics+TerrainClassInfo] set_Item
+System.Collections.Generic.Dictionary`2[System.Object,CH4AcKO3.VehicleTurretStabilizer.VehiclePartRole] .ctor Add FindValue GetBucket Initialize Resize
+System.Collections.Generic.Dictionary`2[System.Object,CH4AcKO3.VehicleTurretStabilizer.VehiclePartRole] TryGetValue TryInsert
+System.Collections.Generic.Dictionary`2[System.Object,System.ValueTuple`2[CH4AcKO3.VehicleTurretStabilizer.VehicleDriveType,System.Boolean]] .ctor FindValue
+System.Collections.Generic.Dictionary`2[System.Object,System.ValueTuple`2[CH4AcKO3.VehicleTurretStabilizer.VehicleDriveType,System.Boolean]] GetBucket
+System.Collections.Generic.Dictionary`2[System.Object,System.ValueTuple`2[CH4AcKO3.VehicleTurretStabilizer.VehicleDriveType,System.Boolean]] Initialize
+System.Collections.Generic.Dictionary`2[System.Object,System.ValueTuple`2[CH4AcKO3.VehicleTurretStabilizer.VehicleDriveType,System.Boolean]] TryGetValue
+System.Collections.Generic.Dictionary`2[System.Object,System.ValueTuple`2[CH4AcKO3.VehicleTurretStabilizer.VehicleDriveType,System.Boolean]] TryInsert
+System.Collections.Generic.Dictionary`2[System.Object,System.ValueTuple`2[CH4AcKO3.VehicleTurretStabilizer.VehicleDriveType,System.Boolean]] set_Item
+System.Collections.Generic.Dictionary`2[System.Object,Verse.IntVec3] .ctor
+System.Collections.Generic.Dictionary`2[Vehicles.HandlingType,System.Object] .ctor GetBucket GetEnumerator Initialize TryInsert set_Item
+System.Collections.Generic.Dictionary`2[Verse.IntVec2,System.Object] .ctor Add Clear FindValue GetBucket Initialize Resize TryGetValue TryInsert
+System.Collections.Generic.Dictionary`2[Verse.Pair`2[System.Object,System.Object],System.Object] Resize
+System.Collections.Generic.EnumComparer`1[Vehicles.DeferredGridGeneration+Urgency] .ctor Compare
+System.Collections.Generic.EqualityComparer`1[Verse.IntVec2] .ctor get_Default
+System.Collections.Generic.GenericEqualityComparer`1[Verse.IntVec2] .ctor Equals GetHashCode
+System.Collections.Generic.GenericEqualityComparer`1[Verse.Pair`2[System.Object,System.Object]] Equals
+System.Collections.Generic.HashSet`1[Verse.IntVec3] .ctor
+System.Collections.Generic.KeyValuePair`2[Vehicles.HandlingType,System.Object] .ctor get_Value
+System.Collections.Generic.List`1+Enumerator[SmashTools.EventTrigger+Trigger] .ctor Dispose MoveNext get_Current
+System.Collections.Generic.List`1+Enumerator[Verse.IntVec2] .ctor Dispose MoveNext get_Current
+System.Collections.Generic.List`1+Enumerator[Verse.PathFinder+ScheduledGridJob] get_Current
+System.Collections.Generic.List`1[CH4AcKO3.VehicleTurretStabilizer.ActiveKnockback] get_Count
+System.Collections.Generic.List`1[CH4AcKO3.VehicleTurretStabilizer.VehicleRoute+Point] .ctor Clear
+System.Collections.Generic.List`1[RimWorld.Planet.GlobalTargetInfo] Add AddWithResize GetNewCapacity Grow get_Item set_Capacity
+System.Collections.Generic.List`1[SmashTools.EventTrigger+Trigger] .ctor Add AddWithResize GetEnumerator GetNewCapacity Grow get_Count get_Item set_Capacity
+System.Collections.Generic.List`1[System.ValueTuple`3[UnityEngine.Color,UnityEngine.Color,UnityEngine.Color]] get_Item
+System.Collections.Generic.List`1[Vehicles.CompVehicleTurrets+BackupTurretQuota] .ctor get_Count
+System.Collections.Generic.List`1[Verse.IntVec2] GetEnumerator
+System.Collections.Generic.List`1[Verse.Pair`2[Verse.IntVec2,System.Int32]] .ctor
+System.Collections.Generic.Queue`1+Enumerator[Patriot.Breakage] .ctor Dispose MoveNext
+System.Collections.Generic.Queue`1+Enumerator[Patriot.ContactBurst] .ctor Dispose MoveNext
+System.Collections.Generic.Queue`1+Enumerator[Patriot.Scene+StepMark] .ctor Dispose MoveNext
+System.Collections.Generic.Queue`1+Enumerator[Patriot.Scene+Wake] .ctor Dispose MoveNext
+System.Collections.Generic.Queue`1[Patriot.Breakage] GetEnumerator get_Count
+System.Collections.Generic.Queue`1[Patriot.ContactBurst] GetEnumerator get_Count
+System.Collections.Generic.Queue`1[Patriot.Scene+StepMark] GetEnumerator get_Count
+System.Collections.Generic.Queue`1[Patriot.Scene+Wake] GetEnumerator get_Count
+System.Collections.Generic.Queue`1[System.ValueTuple`3[System.Int32,System.Object,System.Object]] Enqueue Grow MoveNext SetCapacity
+System.Collections.Generic.Queue`1[Vehicles.PathOrderData] .ctor Clear
+System.Collections.Generic.Queue`1[Verse.PathFinder+GridJobOutput] Enqueue Grow MoveNext SetCapacity
+System.Nullable`1[CH4AcKO3.VehicleTurretStabilizer.HullRenderMode] get_HasValue
+System.Nullable`1[Patriot.Walker.Loss] .ctor GetValueOrDefault get_HasValue
+System.Nullable`1[Vehicles.VehicleComponentPosition] .ctor GetValueOrDefault get_HasValue
+Vehicles.AccelerationController .ctor RegisterEvents
+Vehicles.AsyncRebuildRegionsAction .ctor Set
+Vehicles.AutoLoadConfig .ctor RecacheSettings get_QuotaLookup
+Vehicles.AutoLoadConfig+Quota .ctor get_ThingDef set_ThingDef
+Vehicles.ColorStorage GetRandomPalette
+Vehicles.CompFueledTravel PostGeneration Refuel RevalidateConsumptionStatus get_Charging get_ConsumeAlways get_ConsumeWhenDrafted get_ConsumeWhenMoving
+Vehicles.CompFueledTravel get_EmptyTank get_Fuel get_FuelCapacity get_FuelCondition get_FuelLeaking get_Props get_TickByRequest set_FuelComponents
+Vehicles.CompProperties_FueledTravel get_ElectricPowered
+Vehicles.CompVehicleTurrets CacheBoundaries CompTick CopyAndAddTurret GetQuotaLevel GetRotatableTurretGizmo GetTurret RegisterEventsFor
+Vehicles.CompVehicleTurrets ResolveAllTurretChildren RevalidateTurrets SetDefaults SetQuotaLevel TryDeregisterRenderer TryRegisterRenderer get_CanDeploy
+Vehicles.CompVehicleTurrets get_Deploying get_Props get_ShouldStopTicking get_Turrets set_CanDeploy set_MaxRange set_MinRange
+Vehicles.Compatibility.FishingCompatibility EnabledFor get_Active
+Vehicles.ComponentRequirement CopyFrom Init OnHealthChanged RecacheComponent get_Component get_MeetsRequirements set_Component set_MeetsRequirements
+Vehicles.DeferredGridGeneration FinalizeAndSendLongOp RequestGridsFor TryAddPathGridRequest TryAddRegionGridRequest UrgencyFor
+Vehicles.Ext_Vehicles AdjustForVehicleOccupiedRect AdjustPosition DefaultTraverseMode IsBoat TrueCenter VehicleRect
+Vehicles.GenGridVehicles Walkable
+Vehicles.GraphicDataLayered CopyFrom RecacheLayerOffsets
+Vehicles.GraphicDataRGB CopyFrom
+Vehicles.GraphicOverlayRenderer .ctor Init
+Vehicles.Graphic_Rgb MeshAt MeshAtFull TexAt get_EastDiagonalRotated get_EastFlipped get_EastRotated get_MatEast get_MatSouth get_MatWest
+Vehicles.Graphic_Rgb get_ShouldDrawRotated get_SouthRotated get_WestDiagonalRotated get_WestFlipped
+Vehicles.JobDriver_IdleVehicle .ctor MakeNewToils TryMakePreToilReservations get_Vehicle
+Vehicles.ListerVehiclesRepairable NotifyVehicleRepaired NotifyVehicleSpawned NotifyVehicleTookDamage
+Vehicles.Patch_Components CreateInitialVehicleComponents
+Vehicles.Patch_WorldHandling GameEnderWithVehicles
+Vehicles.Patch_WorldObjects GetAdjustedTargetForAerialVehicle
+Vehicles.PathData get_VehicleReachability get_VehicleRegionDirtyer
+Vehicles.PatternData .ctor op_Implicit
+Vehicles.Rendering.Command_CooldownAction .ctor
+Vehicles.Rendering.Command_TargeterCooldownAction .ctor
+Vehicles.Rendering.Command_Turret .ctor
+Vehicles.Rendering.Gizmo_RefuelableFuelTravel .ctor
+Vehicles.Rendering.VehicleDrawTracker .ctor AddRenderer Notify_Spawned ProcessPostTickVisuals RemoveRenderer get_DrawPos
+Vehicles.Rendering.VehicleRenderer .ctor SmashTools.Rendering.IParallelRenderer.set_IsDirty
+Vehicles.SettingsCache TryGetValue
+Vehicles.SharedJob .ctor
+Vehicles.StatCache .ctor MarkDirty RecacheFor Reset get_Item
+Vehicles.TurretTargeter get_Turret
+Vehicles.VehicleAI .ctor
+Vehicles.VehicleAIComp .ctor
+Vehicles.VehicleComp .ctor PostGeneration StopTicking get_TickByRequest get_Vehicle
+Vehicles.VehicleComponent PostCreate get_AddHealthModifiers get_Health get_HealthPercent get_MaxHealth get_SetHealthModifier
+Vehicles.VehicleComponentProperties GetReactor HasReactor
+Vehicles.VehicleGenerationRequest AssignForBackCompatibility get_ColorOne get_ColorThree get_ColorTwo get_Displacement get_RandomizeMask get_Tiling
+Vehicles.VehicleIdManager GetNextHandlerId GetNextId get_Instance
+Vehicles.VehicleIgnitionController get_Drafted
+Vehicles.VehiclePathFollower ConfigureSearchSettings ResetToCurrentPosition get_CollisionsLookAheadStartingIndex get_LookAheadStartingIndex
+Vehicles.VehiclePathFollower set_CollisionsLookAheadDistance set_CollisionsLookAheadStartingIndex set_LookAheadDistance set_LookAheadStartingIndex
+Vehicles.VehiclePathFollower set_PathGrid set_PositionManager set_Reachability set_RequestStatus
+Vehicles.VehiclePathGrid Walkable WalkableFast
+Vehicles.VehiclePathingSystem RequestGridsFor
+Vehicles.VehiclePawn BaseTickOptimized CalculateOffset DrawGUIOverlay GetCachedComp GetStatValue PostGenerationSetup ProcessPostTickVisuals
+Vehicles.VehiclePawn RecalculateFollowerCell ReclaimPosition RegenerateUnsavedComponents ReleaseSustainerTarget RemoveRoleRenderers RequestTickStop
+Vehicles.VehiclePawn ResetRenderStatus Tick TickAllComps TickExplosives TickHandlers TickInterval TrueCenter UpdateAngle UpdateDraftController
+Vehicles.VehiclePawn UpdateRotation UpdateRotationAndAngle Verse.IThingHolder.GetChildHolders Verse.IThingHolderTickable.get_ShouldTickContents
+Vehicles.VehiclePawn get_AllColonistsAboard get_AllPawnsAboard get_Angle get_CompFueledTravel get_CompVehicleTurrets get_Drafted get_DrawPos get_DrawTracker
+Vehicles.VehiclePawn get_EventRegistry get_FollowerCell get_FullRotation get_Hitbox get_MaxTickIntervalRate get_MovementPermissions get_OccupiedHandlers
+Vehicles.VehiclePawn get_PawnsByHandlingType get_PropertyBlock get_Reverse get_Suspended get_UpdateRateTicks get_VehicleDef get_VehicleGraphic
+Vehicles.VehiclePawn set_Displacement set_DrawColor set_DrawColorThree set_DrawColorTwo set_EventRegistry set_FollowerCell set_Hitbox
+Vehicles.VehiclePawn set_MovementPermissions set_PropertyBlock set_SustainerTarget set_Tiles
+Vehicles.VehiclePositionManager ClaimPosition ReleaseClaimed
+Vehicles.VehicleRegionDirtyer get_AnyDirty
+Vehicles.VehicleReservationManager RemoveLister
+Vehicles.VehicleRole .ctor CopyFrom get_PawnRenderer get_SlotsToOperate get_TurretIds
+Vehicles.VehicleRoleHandler GetChildHolders GetDirectlyHeldThings get_RoleFulfilled
+Vehicles.VehicleStatDef get_DefIndex
+Vehicles.VehicleStatHandler GetComponent GetStatOffset GetStatValue MarkAllDirty MarkStatDirty RecalculateHealthPercent StatEfficiency get_CanDirty
+Vehicles.VehicleStatHandler set_HealthPercent
+Vehicles.VehicleStatPart_WeightUsage Modifier TransformValue
+Vehicles.VehicleStatWorker GetValue StatEfficiency TransformValue
+Vehicles.VehicleSustainers .ctor EndAll Tick
+Vehicles.VehicleTrackMaker .ctor ProcessPostTickVisuals
+Vehicles.VehicleTurret PostSpawnSetup RegisterEvents ResetAngle ResolveGraphics UpdateScanEvent get_CanAutoTarget get_ComponentDisabled get_EventRegistry
+Vehicles.VehicleTurret get_GizmoIcon get_GraphicData get_HasAmmo get_IsTargetable get_MaxRange get_MinRange get_OverheatIcons get_PropertyBlock
+Vehicles.VehicleTurret get_TurretDisabled get_TurretRestricted get_TurretRotationTargeted set_AutoTarget set_CachedPawnTargetStatus set_EventRegistry
+Vehicles.VehicleTurret set_IsManned set_PropertyBlock set_TargetLocked set_TurretRotation
+Vehicles.VehicleTurretRender .ctor
+Vehicles.VehicleTweener .ctor MovedPercent ResetTweenedPosToRoot get_TweenedPos
+Vehicles.Vehicle_RecoilTracker .ctor ProcessPostTickVisuals get_Recoil
+Verse.AI.Pawn_PathFollower ResetToCurrentPosition
+Verse.CameraJumper CanJump
+Verse.CellConnectionEnumerator .ctor Dispose MoveNext get_Current
+Verse.CellConnectionExtensions BitIndex GetEnumerator Offset
+Verse.CellRect FromCell get_Cells2D
+Verse.ConnectivitySource ComputeCellConnectivity
+Verse.CurvePoint op_Implicit
+Verse.GenCollection RandomElement RandomElementWithFallback TryGetValue TryRandomElement
+Verse.GenDictionary NullOrEmpty
+Verse.GenList ClearValueLists NullOrEmpty
+Verse.GenUI ExpandedBy
+Verse.Gizmo_Slider .ctor set_Order
+Verse.IntVec2 Equals GetHashCode
+Verse.LocalTargetInfo get_Pawn
+Verse.LookTargets .ctor get_PrimaryTarget op_Implicit
+Verse.LookTargetsUtility TryGetPrimaryTarget
+Verse.Map get_ParentFaction
+Verse.MapPawns PlayerEjectablePodHolder get_FreeColonistsSpawnedOrInPlayerEjectablePodsCount
+Verse.Message .ctor CalculateRect Draw ResetTimer get_Age get_Alpha get_Expired get_ShouldDrawBackground get_TimeLeft
+Verse.Messages AcceptsMessage Message
+Verse.Pair`2[System.Object,System.Object] Equals
+Verse.Pawn PostMake get_IsEntity
+Verse.Pawn_AgeTracker CalculateInitialGrowth set_AgeBiologicalTicks set_AgeChronologicalTicks set_BirthAbsTicks
+Verse.Rand ByCurve
+Verse.SimpleCurve get_Item get_PointsCount
+Verse.TerrainDef get_IsCarpet get_IsIce get_IsRoad get_IsRock get_IsSoil
+Verse.Thing SetFactionDirect
+Verse.ThingComp PostPostMake
+Verse.ThingDef get_BaseMass get_CanHaveFaction
+Verse.ThingFilter get_AllowedThingDefs
+Verse.ThingOwner add_OnContentsChanged
+";
+
+        // Pawn collision and death notifications, only after a real release.
+        const string ImpactMethods = @"
+Patriot.Scene FlagAtRisk OnGround
+RimWorld.Apparel Notify_PawnKilled
+RimWorld.Archive Add CheckCullArchivables Contains IsPinned
+RimWorld.BackstoryDef TitleFor
+RimWorld.BillStack Clear GetEnumerator
+RimWorld.BillUtility GlobalBillGivers GlobalBills MapBillGivers Notify_ColonistUnavailable
+RimWorld.CompStudiable PostDeSpawn
+RimWorld.Faction Notify_MemberDied get_Color get_Name
+RimWorld.FactionIdeosTracker Notify_MemberGainedOrLost RecalculateIdeosBasedOnPlayerPawns
+RimWorld.FactionManager FactionCanBeRemoved Notify_PawnKilled TryQueuePawnFactionForRemoval
+RimWorld.ForbidUtility SetForbiddenIfOutsideHomeArea
+RimWorld.GameComponent_Anomaly Notify_PawnDied
+RimWorld.GameComponent_Bossgroup GetBossForKind Notify_PawnKilled get_AllBosses
+RimWorld.GameComponent_PawnDuplicator RemoveDuplicate
+RimWorld.GenConstruct NotBlockingAnyInteractionCells
+RimWorld.GenDate DayOfQuadrum QuadrumDateStringAt ToStringTicksToPeriod ToStringTicksToPeriodVague
+RimWorld.GenHostility Notify_PawnLostForTutor
+RimWorld.GenLabel BestKindLabel LabelExtras NewThingLabel ThingLabel
+RimWorld.GenLabel+LabelRequest Equals
+RimWorld.GenLeaving DropFilthDueToDamage
+RimWorld.GeneUtility IsBloodfeeder
+RimWorld.HuntJobUtility WasKilledByHunter
+RimWorld.Ideo Notify_MemberDied Notify_MemberLost get_MemberNamePlural get_ObligationsActive get_TextColor
+RimWorld.IdeoManager CanRemoveIdeo Notify_PawnKilled TryQueueIdeoRemoval
+RimWorld.IndividualThoughtToAdd .ctor Add
+RimWorld.InspirationHandler Reset
+RimWorld.KidnapUtility IsKidnapped
+RimWorld.KidnappedPawnsTracker get_KidnappedPawnsListForReading
+RimWorld.MeditationFocusTypeAvailabilityCache Notify_PawnDiedOrDestroyed
+RimWorld.MemoryThoughtHandler NumMemoriesInGroup
+RimWorld.MoteMaker MakeMoodThoughtBubble
+RimWorld.PawnComponentsUtility HasSpawnedComponents RemoveComponentsOnDespawned RemoveComponentsOnKilled
+RimWorld.PawnDiedOrDownedThoughtsUtility AppendThoughts_ForHumanlike AppendThoughts_Relations GetThoughts RemoveLostThoughts RemoveResuedRelativeThought
+RimWorld.PawnDiedOrDownedThoughtsUtility TryGiveThoughts
+RimWorld.PawnOverlayDrawer ReturnDrawCallList
+RimWorld.PawnRelationDef GetGenderSpecificKilledThought GetGenderSpecificLostThought GetGenderSpecificThought
+RimWorld.PawnRelationUtility GetMostImportantColonyRelative GetMostImportantRelation TryAppendRelationsWithColonistsInfo
+RimWorld.PawnUtility EverBeenColonistOrTameAnimal EverBeenQuestLodger ShouldBeSlaughtered ShouldGetThoughtAbout
+RimWorld.Pawn_ApparelTracker Notify_PawnKilled
+RimWorld.Pawn_ConnectionsTracker Notify_PawnKilled
+RimWorld.Pawn_DuplicateTracker Notify_PawnKilled
+RimWorld.Pawn_GeneTracker GetSoundOverrideFromGenes Notify_PawnDied
+RimWorld.Pawn_GuestTracker get_SlaveFaction
+RimWorld.Pawn_MeleeVerbs Notify_PawnDespawned Notify_PawnKilled
+RimWorld.Pawn_Ownership UnclaimAll UnclaimBed UnclaimDeathrestCasket UnclaimGrave UnclaimThrone
+RimWorld.Pawn_PsychicEntropyTracker Notify_PawnDied
+RimWorld.Pawn_RecordsTracker EnterBattle GetAsInt
+RimWorld.Pawn_RelationsTracker AffectBondedAnimalsOnMyDeath CheckAppendBondedAnimalDiedInfo GetFriendDiedThoughtPowerFactor Notify_FailedRescueQuest
+RimWorld.Pawn_RelationsTracker Notify_PassedToWorld Notify_PawnDestroyed Notify_PawnKilled RemoveMySpouseMarriageRelatedThoughts RemoveRelationsOnDeath
+RimWorld.Pawn_RelationsTracker get_PotentiallyRelatedPawns
+RimWorld.Pawn_RopeTracker BreakAllRopes BreakRopeWithRoper DropRopes Notify_DeSpawned TryUnropeFromHitchingSpot
+RimWorld.Pawn_RoyaltyTracker Notify_PawnKilled
+RimWorld.Pawn_StoryTracker get_Title get_TitleDefault
+RimWorld.Planet.GlobalTargetInfo op_Implicit
+RimWorld.Planet.WorldPawnGC CancelGCPass
+RimWorld.Planet.WorldPawns AddPawn IsBeingDiscarded Notify_PawnDestroyed PassToWorld
+RimWorld.Precept Notify_MemberDied Notify_MemberLost get_Label
+RimWorld.Precept_Ritual AddObligation Notify_MemberDied Notify_MemberLost
+RimWorld.QuadrumUtility GetFirstTwelfth get_FirstQuadrum
+RimWorld.QuestManager Notify_PawnKilled
+RimWorld.QuestUtility IsBorrowedByAnyFaction SendQuestTargetSignals
+RimWorld.RecordsUtility Notify_PawnKilled
+RimWorld.RelationsUtility HasAnySocialMemoryWith
+RimWorld.RestUtility IsLayingForJobCleanup
+RimWorld.RitualBehaviorDef RequiredRoles
+RimWorld.RitualObligation .ctor get_FirstValidTarget get_LetterLabel get_LetterText
+RimWorld.RitualObligationTargetWorker_GraveWithTarget GetTargetInfos GetTargets LabelExtraPart
+RimWorld.RitualObligationTrigger Notify_MemberDied Notify_MemberLost
+RimWorld.RitualObligationTrigger_MemberDied Notify_MemberDied
+RimWorld.ScenPart Notify_PawnDied
+RimWorld.Scenario Notify_PawnDied
+RimWorld.SignalArgs .ctor
+RimWorld.StatsRecord Notify_ColonistKilled
+RimWorld.StoryWatcher_Adaptation Notify_PawnEvent ResolvePawnEvent get_Population get_StorytellerDef
+RimWorld.Storyteller Notify_PawnEvent
+RimWorld.StorytellerComp Notify_PawnEvent
+RimWorld.TaleData .ctor
+RimWorld.TaleData_Pawn .ctor GenerateFrom
+RimWorld.TaleData_Surroundings .ctor GenerateFrom
+RimWorld.TaleFactory MakeRawTale
+RimWorld.TaleManager Add CheckCullTales CheckCullUnusedTalesWithMaxPerPawnLimit CheckCullUnusedVolatileTales Notify_PawnDestroyed
+RimWorld.TaleRecorder RecordTale
+RimWorld.TaleUtility Notify_PawnDied
+RimWorld.Tale_DoublePawn .ctor get_DominantPawn
+RimWorld.Tale_DoublePawnKilledBy .ctor
+RimWorld.Thought get_Icon
+RimWorld.ThoughtDef get_Icon
+RimWorld.ThoughtUtility Witnessed
+RimWorld.Thought_Memory TryMergeWithExistingMemory
+RimWorld.Thought_MemorySocial OpinionOffset get_AgeFactor get_AgePct
+RimWorld.UniqueIDsManager GetNextBattleID GetNextLetterID GetNextRitualObligationID GetNextTaleID
+System.Collections.Generic.Dictionary`2+ValueCollection+Enumerator[RimWorld.PawnOverlayDrawer+CacheKey,System.Object] get_Current
+System.Collections.Generic.Dictionary`2[RimWorld.GenLabel+LabelRequest,System.Object] set_Item
+System.Collections.Generic.Dictionary`2[Unity.Mathematics.float3,System.Object] .ctor
+System.Collections.Generic.Dictionary`2[Verse.SilhouetteUtility+SilhouetteCacheKey,System.Object] .ctor ContainsKey FindValue GetBucket Initialize
+System.Collections.Generic.EqualityComparer`1[Verse.SilhouetteUtility+SilhouetteCacheKey] .ctor get_Default
+System.Collections.Generic.GenericEqualityComparer`1[RimWorld.GenLabel+LabelRequest] Equals
+System.Collections.Generic.List`1[RimWorld.IndividualThoughtToAdd] .ctor Add AddWithResize Clear GetNewCapacity Grow get_Count get_Item set_Capacity
+System.Collections.Generic.List`1[RimWorld.PawnOverlayDrawer+DrawCall] Clear
+System.Collections.Generic.List`1[RimWorld.ThoughtToAddToAll] .ctor Clear get_Count
+System.Collections.Generic.List`1[Verse.PawnGenerator+PawnGenerationStatus] get_Count
+System.Collections.Generic.ObjectEqualityComparer`1[Verse.SilhouetteUtility+SilhouetteCacheKey] .ctor GetHashCode
+System.Nullable`1[Verse.DamageInfo] .ctor GetValueOrDefault get_HasValue get_Value
+Vehicles.Patch_Misc MoveOnDeath SendNotificationsVehicle
+Verse.AI.AttackTargetReservationManager FirstReservationFor ReleaseAllClaimedBy ReleaseAllForTarget
+Verse.AI.AttackTargetsCache DeregisterTarget
+Verse.AI.MentalBreaker Reset
+Verse.AI.MentalFitGenerator Reset
+Verse.AI.MentalStateHandler ClearMentalStateDirect Reset
+Verse.AI.Pawn_MindState Reset set_WildManEverReachedOutside set_WillJoinColonyIfRescued
+Verse.AI.ReservationManager FirstReservationFor ReleaseAllClaimedBy
+Verse.AutoSlaughterManager Notify_PawnDespawned
+Verse.Battle .ctor Add Create get_AbsorbedBy
+Verse.BattleLog Add ReduceToCapacity
+Verse.BattleLogEntry_StateTransition .ctor GetConcerns
+Verse.ChoiceLetter .ctor set_Text
+Verse.ColoredText AppendLineTagged ApplyTag GetFactionRelationColor ParseEnum SwapTagWithColor
+Verse.CompAttachBase PostDestroy
+Verse.Corpse PostMake get_BillStack set_InnerPawn
+Verse.DamageInfo get_HitPart get_SpawnFilth get_Weapon
+Verse.DamageWorker_AddInjury .ctor
+Verse.DeathActionProperties get_Worker
+Verse.DeathActionWorker .ctor get_DeathRules
+Verse.DeathActionWorker_Simple .ctor PawnDied
+Verse.DeathLetter .ctor
+Verse.Find get_Archive get_BattleLog get_BossgroupManager get_PawnDuplicator
+Verse.GenCollection Any Increment RandomElementByWeightWithFallback
+Verse.GenDrop TryDropSpawn
+Verse.GenPlace PlaceSpotQualityAt SplitAndSpawnOneStackOnCell TryFindPlaceSpotNear TryPlaceDirect TryPlaceThing
+Verse.GenSpawn CanSpawnAt
+Verse.GenText AdjustedFor UncapitalizeFirst
+Verse.GenderUtility GetObjective GetPossessive GetPronoun
+Verse.Gene Notify_PawnDied
+Verse.Grammar.GrammarRequest get_ConstantsAllowNull get_Includes get_IncludesAllowNull get_IncludesBareAllowNull get_Rules get_RulesAllowNull
+Verse.Grammar.GrammarResolver AddRule RandomPossiblyResolvableEntry Resolve ResolveAllFunctions ResolveUnsafe TryResolveRecursive ValidateRule
+Verse.Grammar.GrammarResolver+RuleEntry .ctor ValidateConstantConstraints ValidateRequiredTag ValidateTimesUsed get_Priority get_SelectionWeight
+Verse.Grammar.GrammarUtility RulesForPawn
+Verse.Grammar.Rule Init
+Verse.Grammar.RulePack GetRulesResolved get_Rules
+Verse.Grammar.Rule_File Init LoadStringsFromFile
+Verse.Grammar.Rule_String .ctor Generate get_BaseSelectionWeight get_Priority
+Verse.GrammarResolverSimple ResolveGender
+Verse.GrammarResolverSimpleStringExtensions Formatted
+Verse.HealthUtility GetDiedLetterText
+Verse.Hediff Notify_KilledPawn
+Verse.HediffComp Notify_KilledPawn
+Verse.HediffSet Notify_PawnDied
+Verse.HediffWithComps Notify_KilledPawn
+Verse.LanguageWordInfo GetLookupTable RegisterLut
+Verse.LanguageWorker Pluralize TryLookupPluralForm
+Verse.LanguageWorker_English Pluralize WithDefiniteArticle
+Verse.Letter .ctor Received RimWorld.IArchivable.get_CanCullArchivedNow RimWorld.IArchivable.get_CreatedTicksGame get_CanShowInLetterStack set_Label
+Verse.LetterMaker MakeLetter
+Verse.LetterStack ReceiveLetter
+Verse.LetterWithTimeout .ctor get_CanShowInLetterStack get_TimeoutActive get_TimeoutPassed
+Verse.LifeStageUtility GetNearestLifestageSound PlayNearestLifestageSound
+Verse.LoadedLanguage HaveTextForKey TryGetStringsFromFile get_WordInfo
+Verse.LookTargets get_Invalid
+Verse.MapPawns DeRegisterPawn
+Verse.NameTriple get_Numerical get_ToStringFull
+Verse.Pawn ClearAllReservations ClearMind_NewTemp Destroy DoKillSideEffects DropAndForbidEverything DropBeforeDying MakeCorpse Notify_PassedToWorld
+Verse.Pawn PreDeathPawnModifications RemoveFromHoldingContainer VerifyReservations get_ForceNoDeathNotification get_HomeFaction get_InContainerEnclosed
+Verse.Pawn get_SlaveFaction
+Verse.PawnDestinationReservationManager FirstObsoleteReservationFor ReleaseAllClaimedBy
+Verse.PawnGenerator IsBeingGenerated IsPawnBeingGeneratedAndNotAllowsDead
+Verse.PawnGraphicUtils GetGraphicIndex TryGetAlternate
+Verse.Pawn_AgeTracker get_Adult get_AgeChronologicalTicks get_AgeChronologicalYears get_TicksToAdulthood
+Verse.Pawn_CarryTracker TryDropCarriedThing
+Verse.Pawn_EquipmentTracker DropAllEquipment Notify_KilledPawn Notify_PawnDied
+Verse.Pawn_HealthTracker NotifyPlayerOfKilled SetDead
+Verse.PhysicalInteractionReservationManager FirstReservationFor ReleaseAllClaimedBy
+Verse.Prefs get_AutomaticPauseMode
+Verse.RaceProperties get_DeathActionWorker
+Verse.Room GetStat UpdateRoomStatsAndRole get_Role
+Verse.RulePackDef get_RulesImmediate get_RulesPlusIncludes
+Verse.SilhouetteUtility GetSilhouetteCacheKey NotifyGraphicDirty
+Verse.SilhouetteUtility+SilhouetteCacheKey .ctor GetHashCode
+Verse.SimpleLinearPool`1[System.Object] .ctor Clear Get
+Verse.StandardLetter .ctor
+Verse.TaggedString AdjustedFor
+Verse.TargetInfo op_Equality
+Verse.Thing get_LabelNoParenthesis
+Verse.ThingComp GetAdditionalLeavings Notify_Killed Notify_PassedToWorld Notify_WearerDied PostPostApplyDamage PostPreApplyDamage
+Verse.ThingDef CanSpawnAt get_HasSingleOrMultipleInteractionCells
+Verse.ThingOwner Notify_ContainedItemDestroyed TryDrop get_TotalStackCount
+Verse.ThingOwnerUtility GetAllThingsRecursively ShouldAutoRemoveDestroyedThings
+Verse.ThingOwner`1[System.Object] TryDrop
+Verse.ThingWithComps GetAdditionalLeavings
+Verse.Translator CanTranslate TryGetTranslatedStringsForFile
+Verse.TranslatorFormattedStringExtensions Translate
+";
+    }
+}

@@ -24,6 +24,14 @@ namespace Patriot {
     // release itself in case a previously prepared order is replayed.
     [HarmonyPatch(typeof(GameComponent_SD),nameof(GameComponent_SD.CommitRelease))]
     static class PatriotRelease {
+        // Use the committed call's map even when its operator is aboard a suit.
+        // On release, give VF another chance if its worker wasn't ready at activation.
+        static void Postfix(ContractRecord __1,K __2,CallRecord __5,bool __result){
+            if(!__result||__5==null)return;
+            bool inbound=__2==PatriotCall.Kind;
+            if(inbound||(__2==K.Activate&&ArrivalWarmup.Equipped(__1)))
+                ArrivalWarmup.ReadyOn(__5.map,inbound);
+        }
         static bool Prefix(GameComponent_SD __instance,Pawn __0,ContractRecord __1,K __2,
                            ref CallRecord __5,ref string __6,ref bool __result){
             if(__2!=PatriotCall.Kind||!PatriotCharge.Spent(__1))return true;

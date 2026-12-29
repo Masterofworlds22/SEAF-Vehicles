@@ -1,4 +1,4 @@
-SEAF Vehicles: Patriot 0.1.20
+SEAF Vehicles: Patriot 0.1.21
 EXO-45 Patriot for RimWorld 1.7
 
 Install

@@ -49,7 +49,7 @@ namespace Patriot
         public static bool Owns(VehiclePawn v)=>v!=null&&ReferenceEquals(v,current);
         static RigData sharedRig;
         static Raster scratch;
-        // Schedule only once, when a real beacon is inbound. The worker owns
+        // Schedule once for an equipped hire or an inbound suit. The worker owns
         // these CPU buffers until Rig publishes them on the game thread. No
         // Unity objects, simulation state, pawn IDs or random numbers here.
         static Task<(RigData,Raster)> preparing;
@@ -63,8 +63,7 @@ namespace Patriot
                 return (data,canvas);
             });
             // This optimization never blocks model publication or landing.
-            _=preparing.ContinueWith(_=>Scene.PrepareLandingCode(),System.Threading.CancellationToken.None,
-                TaskContinuationOptions.OnlyOnRanToCompletion,TaskScheduler.Default);
+            ArrivalWarmup.AfterModel(preparing);
         }
         internal static RigData Rig(string files){
             if(sharedRig!=null)return sharedRig;

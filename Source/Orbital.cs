@@ -110,6 +110,7 @@ namespace Patriot {
             }
             if(age<PatriotCall.Descent)return;
             c.emissionCursor=2;
+            ArrivalWarmup.ReportFailure();
             int airborneFrame=RetireFlight(c);
             if(!ClearDrop(map,c.beacon,c.id,out var why)){DeclineDelivery(c,why);return;}
             var hull=CrushAndLand(c,map,new Rot4(PathFor(c).Facing));

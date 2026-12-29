@@ -1,5 +1,11 @@
 # SEAF Vehicles version history
 
+## 0.1.21 · First delivery
+
+- Prepare the Patriot model and first-use code in the background when a ship with a Patriot goes on order or an eligible colony loads. Ask Vehicle Framework for pathfinding data only when its worker is available.
+- Resume preparation for saved flights even when the charge is already spent. A confirmed drop also prepares code used when a pawn is caught at impact.
+- Keep vehicle creation, damage and sound on the original landing tick. Pawn deaths, other mods and memory collection can still cause a pause.
+
 ## 0.1.20 · Orbital drops and nighttime gunfire
 
 - Prepare the first Patriot model during the beacon countdown and skip the unused 12 MiB texture atlas. The vehicle still spawns on impact. The first landing can still take longer than later drops.
