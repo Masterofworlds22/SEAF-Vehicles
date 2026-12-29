@@ -53,8 +53,9 @@ namespace Patriot {
 
     [HarmonyPatch(typeof(SDCommands),"AvailabilityStatus")]
     static class PatriotBadge {
-        static void Postfix(ContractRecord __0,K __1,ref SDCommands.Status __result){
-            if(__1!=PatriotCall.Kind||!PatriotCharge.Spent(__0))return;
+        // Super Destroyer 0.4.95 added a leading caller. Both signatures retain c and kind.
+        static void Postfix(ContractRecord c,K kind,ref SDCommands.Status __result){
+            if(kind!=PatriotCall.Kind||!PatriotCharge.Spent(c))return;
             __result.ready=false;__result.badge="USED";
             __result.duration=__result.remaining=0;
         }

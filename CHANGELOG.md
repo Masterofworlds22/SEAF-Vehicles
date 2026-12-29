@@ -1,5 +1,11 @@
 # SEAF Vehicles version history
 
+## 0.1.16 · Super Destroyer compatibility
+
+- Fixed a startup failure after Super Destroyer added a caller argument to the command status method. The delivery badge now reads the contract and stratagem by name.
+- The one-delivery limit, touchdown rendering and save format are unchanged.
+- Rebuilt vanilla and Combat Extended against Super Destroyer 0.4.95.1 and Vehicle Physics 1.3.5.
+
 ## 0.1.15 · Patriot touchdown
 
 - Fixed a white square that could replace the last airborne pose at touchdown. The renderer now keeps the flight texture and material alive until the next frame.
