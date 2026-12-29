@@ -15,6 +15,8 @@ namespace Patriot
     // the articulated one. Leave the VF pather, turret ticks and VP body intact.
     [HarmonyPatch(typeof(VehiclePawn),nameof(VehiclePawn.DynamicDrawPhaseAt))]
     static class ArticulatedBody {
+        // Suppress the fallback hull before VP can recenter on its interpolated position.
+        [HarmonyBefore("CH4AcKO3.ModpackCompat.VehicleTurretStabilizer")]
         static bool Prefix(VehiclePawn __instance)=>!Scene.Playing||!Scene.Drawn(__instance);
     }
     [HarmonyPatch]

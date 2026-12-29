@@ -17,6 +17,15 @@ namespace Patriot {
     }
 
     static partial class Scene {
+        // Zoom can pan toward the cursor. Before map input or draws use
+        // that offset, let VP follow the exact position of our pre-tick pose.
+        // VP still handles camera locks, shake and subcameras.
+        [HarmonyPatch(typeof(CameraDriver),"Update")]
+        static class PilotCamera {
+            static void Postfix(){
+                if(!LongEventHandler.ShouldWaitForEvent&&Piloting)WalkerPhysics.Follow(vehicle,input.Center);
+            }
+        }
         static bool pilotMode,repeatRight,validCursor,overMap;
         static IntVec3 cursor=IntVec3.Invalid;
         static readonly int[] pending={-1,-1};
@@ -109,8 +118,8 @@ namespace Patriot {
             string guns=(input.GunOK?$"Minigun {input.Gun.shellCount} / 1000":"Minigun destroyed")+"    "+
                 (input.PodOK?$"Rockets {input.Pod.shellCount} / 14":"Rocket pod destroyed");
             string movement=input.Limping
-                ?$"Limping at {GaitSpeed.LimpRate:P0} speed. Walls and closed doors block the suit. Furniture, barricades, sandbags and fences still break on contact."
-                :"Walls, fences, cover and furniture break on contact.";
+                ?$"Limping at {GaitSpeed.LimpRate:P0} speed. Walls and closed doors block the suit. Columns, furniture, barricades, sandbags and fences still break on contact."
+                :"Walls, columns, fences, cover and furniture break on contact.";
             var cmd=new FuelCommand{hull=vehicle,
                 Order=-81,icon=vehicle.def.uiIcon,defaultLabel=Piloting?"Exit pilot":"Pilot mode",
                 defaultDesc=(Piloting?"Stop piloting and return to regular orders. Esc also exits.":

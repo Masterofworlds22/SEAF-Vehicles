@@ -1,5 +1,11 @@
 # SEAF Vehicles version history
 
+## 0.1.17 · Pilot camera and columns
+
+- Pilot mode now keeps the camera on the rendered Patriot through walking, sprinting and zooming. Outside Pilot mode, the game follows your normal zoom preference.
+- A moving Patriot can crush standard columns, even with a damaged leg. Unsupported roofs can collapse. Walls and closed doors still stop a limping suit.
+- Shortened the Super Destroyer loadout description. Delivery limits, cost, catalogue details and save data are unchanged.
+
 ## 0.1.16 · Super Destroyer compatibility
 
 - Fixed a startup failure after Super Destroyer added a caller argument to the command status method. The delivery badge now reads the contract and stratagem by name.

@@ -19,6 +19,7 @@ namespace Patriot {
         internal static MethodInfo DriverMethod(string name)=>AccessTools.Method(Driver,name);
         internal static readonly Func<VehiclePawn,bool,bool> Begin=DriverMethod("Begin").CreateDelegate<Func<VehiclePawn,bool,bool>>();
         internal static readonly Action Stop=DriverMethod("Stop").CreateDelegate<Action>();
+        internal static readonly Action<VehiclePawn,Vector3> Follow=DriverMethod("FollowDrawPosition").CreateDelegate<Action<VehiclePawn,Vector3>>();
         internal static readonly Func<VehiclePawn,bool> Controls=DriverMethod("Controls").CreateDelegate<Func<VehiclePawn,bool>>();
         internal static readonly Func<VehiclePawn,bool> CanDrive=DriverMethod("CanDrive").CreateDelegate<Func<VehiclePawn,bool>>();
         internal static readonly Func<bool> KeysFree=DriverMethod("get_KeyboardFree").CreateDelegate<Func<bool>>();
@@ -88,7 +89,9 @@ namespace Patriot {
             var def=b.def;
             if(!def.useHitPoints||!def.destroyable||def.building==null||def.building.isNaturalRock||def.building.isResourceRock)return false;
             if(b is Building_Door door)return !door.Open;
-            return def.passability==Traversability.Impassable||def.building.isFence||def==ThingDefOf.Sandbags||def==ThingDefOf.Barricade||Furniture(b);
+            // Core columns are PassThroughOnly. VP already includes them in this contact query.
+            return def.passability==Traversability.Impassable||def==ThingDefOf.Column||def.building.isFence||
+                def==ThingDefOf.Sandbags||def==ThingDefOf.Barricade||Furniture(b);
         }
         internal static bool CanBreach(Thing thing,bool limping)=>Breakable(thing)&&(!limping||!Structural(thing));
         // Query only the live proposed hull, never path previews, selection or cursor ghosts.

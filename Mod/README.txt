@@ -1,4 +1,4 @@
-SEAF Vehicles: Patriot 0.1.16
+SEAF Vehicles: Patriot 0.1.17
 EXO-45 Patriot for RimWorld 1.7
 
 Install
@@ -51,6 +51,7 @@ priority until you cancel it. Automatic fire pauses during pilot mode and
 when using a stratagem. Keep friendlies clear of the line of fire and splash.
 
 Pilot mode uses WASD to walk, Shift for full speed and the mouse to aim.
+Zoom stays centered on your suit until you leave Pilot mode.
 Left click fires a rocket. Right click fires a minigun burst in vanilla.
 Hold to repeat. With CE, hold the right button to spin up and fire continuously.
 Releasing it stops the stream. Fire follows the barrels as they turn. Cover and
@@ -103,8 +104,8 @@ drags on a forward step. The right leg makes a quicker, higher recovery
 when damaged. The chassis shifts its weight even while aiming. Damage to
 both legs combines the two motions and applies the speed penalty once.
 Shift cannot bypass it. Walls and closed doors stop a limping Patriot.
-It still crushes fences, barricades, sandbags and furniture. Landing
-damage is unchanged.
+It still crushes columns, fences, barricades, sandbags and furniture.
+Removing a column can bring down an unsupported roof.
 
 Vehicle Framework combines the six zones into 2,940 HP. The chassis
 includes the cockpit and power unit. There is no separate engine to lose.
