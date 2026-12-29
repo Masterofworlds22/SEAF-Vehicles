@@ -133,7 +133,11 @@ namespace Patriot {
     }
     [HarmonyPatch(typeof(Effects),nameof(Effects.TickPendingAudio))]
     static class DropPending {
-        static bool Prefix(CallRecord __0)=>__0.kind!=PatriotCall.Kind;
+        static bool Prefix(CallRecord __0){
+            if(__0.kind!=PatriotCall.Kind)return true;
+            LiveDriver.PrepareDrop(Scene.Root);
+            return false;
+        }
     }
     [HarmonyPatch(typeof(Effects),nameof(Effects.OnCallStart))]
     static class DispatchDrop {

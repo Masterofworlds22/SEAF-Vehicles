@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Threading.Tasks;
 using HarmonyLib;
 using Verse;
 using Vehicles;
@@ -25,6 +26,21 @@ namespace Patriot
             "CH4AcKO3.VehicleTurretStabilizer.VehicleTrackMarkRenderer"),"TryEmitVehicleMarks");
         static bool Prefix(VehiclePawn vehicle)=>!Scene.InFleet(vehicle);
     }
+    // Keep VP's orientation data. Its optional contour pass reads back the
+    // fallback VF graphic, which the articulated renderer replaces.
+    [HarmonyPatch]
+    static class SkipFallbackContour {
+        static System.Collections.Generic.IEnumerable<MethodBase> TargetMethods(){
+            var type=typeof(CH4AcKO3.VehicleTurretStabilizer.VehiclePhysicsProfile).Assembly
+                .GetType("CH4AcKO3.VehicleTurretStabilizer.SmoothHullRenderer");
+            var build=type?.GetMethod("EnsureRealtimeAffineGeometryMainThread",
+                BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic,null,new[]{typeof(VehiclePawn),typeof(bool)},null);
+            if(build?.GetParameters()[1].Name=="buildContours")yield return build;
+        }
+        static void Prefix(VehiclePawn __0,ref bool __1){
+            if(__1&&Scene.InFleet(__0))__1=false;
+        }
+    }
     internal sealed partial class LiveDriver
     {
         static VehiclePawn current;
@@ -33,8 +49,35 @@ namespace Patriot
         public static bool Owns(VehiclePawn v)=>v!=null&&ReferenceEquals(v,current);
         static RigData sharedRig;
         static Raster scratch;
-        internal static RigData Rig(string files)=>sharedRig??=new RigData(Path.Combine(files,"Model"));
-        // Unity objects and the shared display mesh are created on the game thread.
+        // Schedule only once, when a real beacon is inbound. The worker owns
+        // these CPU buffers until Rig publishes them on the game thread. No
+        // Unity objects, simulation state, pawn IDs or random numbers here.
+        static Task<(RigData,Raster)> preparing;
+        internal static void PrepareDrop(string files){
+            if(sharedRig!=null||preparing!=null||files==null)return;
+            preparing=Task.Run(()=>{
+                var data=new RigData(Path.Combine(files,"Model"),false);
+                var canvas=new Raster(data,560);
+                var pose=new FlightRig(data).Pose;
+                PaintSprite(canvas,pose);
+                return (data,canvas);
+            });
+            // This optimization never blocks model publication or landing.
+            _=preparing.ContinueWith(_=>Scene.PrepareLandingCode(),System.Threading.CancellationToken.None,
+                TaskContinuationOptions.OnlyOnRanToCompletion,TaskScheduler.Default);
+        }
+        internal static RigData Rig(string files){
+            if(sharedRig!=null)return sharedRig;
+            if(preparing!=null){
+                var task=preparing;preparing=null;
+                try{(sharedRig,scratch)=task.GetAwaiter().GetResult();}
+                catch(Exception e){
+                    Log.WarningOnce("[SEAF Vehicles] Retrying model load on the game thread. "+e,4505081);
+                }
+            }
+            return sharedRig??=new RigData(Path.Combine(files,"Model"),false);
+        }
+        // Unity textures and materials are always created on the game thread.
         internal static Raster PainterFor(RigData data)=>scratch??=new Raster(data,560);
         internal CabState Cab;
         public readonly VehicleInput Input;

@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
@@ -40,6 +42,45 @@ namespace Patriot {
             // This is a post-release failure. The ship has already committed its suit.
             c.result+=" The delivery charge was spent.";
             if(c.map==Find.CurrentMap)Messages.Message(c.result,MessageTypeDefOf.RejectInput,false);
+        }
+        // First-use compilation dominates a cold landing. Only prepare the
+        // construction and first-draw paths. Never execute them on the worker:
+        // vehicle IDs, RNG, spawning and impact damage all belong to DropTick.
+        internal static void PrepareLandingCode(){
+            if(!RuntimeFeature.IsDynamicCodeSupported)return;
+            static void Prepare(Type type,params string[] names){
+                const BindingFlags flags=BindingFlags.DeclaredOnly|BindingFlags.Instance|BindingFlags.Static|
+                    BindingFlags.Public|BindingFlags.NonPublic;
+                foreach(var ctor in type.GetConstructors(flags & ~BindingFlags.Static))
+                    RuntimeHelpers.PrepareMethod(ctor.MethodHandle);
+                foreach(var m in type.GetMethods(flags)){
+                    if(m.IsAbstract||m.ContainsGenericParameters)continue;
+                    if(Array.IndexOf(names,m.Name)>=0||m.Name.StartsWith("Initialize",StringComparison.Ordinal)||
+                        m.Name.StartsWith("Recache",StringComparison.Ordinal))
+                        RuntimeHelpers.PrepareMethod(m.MethodHandle);
+                }
+            }
+            try{
+                Prepare(typeof(Scene),nameof(CrushAndLand),nameof(NewPatriot),nameof(RegisterParked),nameof(RecoverHull),
+                    nameof(RestoreGunnery),nameof(UpdateFlights),nameof(WeaponTick),nameof(Draw),nameof(DrawParked),
+                    nameof(FireView),nameof(LoadFireView),nameof(Shadows),nameof(Wind),nameof(Step),nameof(FootSounds));
+                Prepare(typeof(LiveDriver),nameof(LiveDriver.Advance),nameof(LiveDriver.Draw),"DrawEffects");
+                Prepare(typeof(PaintedPose),nameof(PaintedPose.Publish));
+                Prepare(typeof(VehicleInput));
+                Prepare(typeof(VehicleSpawner),nameof(VehicleSpawner.SpawnVehicleRandomized),nameof(VehicleSpawner.GenerateVehicle));
+                Prepare(typeof(VehicleGenerationRequest));
+                Prepare(typeof(VehiclePawn),"RegisterEvents","SetRotationInt","GenerateGraphic");
+                Prepare(typeof(CompVehicleTurrets),"EventRegistration","CreateTurretInstances","AddTurret","ResolveTurretQueue",
+                    "PostGeneration","PostSpawnSetup","ResolveTurretChildren","CheckDuplicateKeys");
+                Prepare(typeof(VehicleStatHandler));
+                Prepare(typeof(VehicleComponent));
+                Prepare(typeof(VehiclePathFollower),"RegisterEvents");
+                Prepare(typeof(VehicleRoleHandler));
+                Prepare(typeof(VehicleIgnitionController));
+                Prepare(typeof(VehicleTurret),"Init","InitRecoilTrackers","RegisterEvents");
+                Prepare(typeof(CompFueledTravel),"EventRegistration","PostSpawnSetup");
+            }catch(NotSupportedException){} // Fall back to normal first-use compilation.
+            catch(ArgumentException){}
         }
         internal static void DropBegin(CallRecord c,Map map){
             if(c.emissionCursor!=0)return;
@@ -100,11 +141,12 @@ namespace Patriot {
             return suit;
         }
         // Map drawing queues the last airborne mesh before the landing tick.
-        // Its material and texture must survive the rest of that render frame,
-        // even if several simulation ticks run before the screen is presented.
+        // Waylith can begin another update while the previous render is still
+        // recording commands. Keep the pair through two intervening updates.
+        // Use frame time here even when several simulation ticks run together.
         static readonly Queue<(int frame,Material sprite,Texture2D texture)> retiredFlights=new();
         internal static void ReleaseRetiredFlights(){
-            while(retiredFlights.TryPeek(out var pair)&&pair.frame!=Time.frameCount){
+            while(retiredFlights.TryPeek(out var pair)&&unchecked((uint)(Time.frameCount-pair.frame))>=3u){
                 retiredFlights.Dequeue();
                 if(pair.sprite!=null)UnityEngine.Object.Destroy(pair.sprite);
                 if(pair.texture!=null)UnityEngine.Object.Destroy(pair.texture);

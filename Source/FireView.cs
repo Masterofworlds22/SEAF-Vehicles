@@ -10,6 +10,7 @@ namespace Patriot {
         // Positions and lifetime are measured in simulation ticks, including
         // when the cameras are held for two exposures of the same tick.
         static Material flash,core,flame,amber,lit,trail,bodyDark,metal,nose,heat,cool,blue;
+        static (Material halo,Material ray,Material center) rotaryFlash;
         static Material[] smoke;
         static Texture2D Glow(){
             const int n=64;
@@ -37,6 +38,11 @@ namespace Patriot {
             flash=Surface(glow,new Color(1,.64f,.13f,.81f),2977);
             flame=Surface(flat,new Color(1,.57f,.075f,.95f),2978);
             core=Surface(flat,new Color(1,.98f,.8f,1f),2979);
+            // Same lighting pass as the sentry tracers, below fog. Keep the
+            // original materials for rockets, signal balls and hit flashes.
+            Material Bright(Material source,int queue)=>new Material(ShaderDatabase.TransparentPostLight){
+                mainTexture=source.mainTexture,color=source.color,renderQueue=queue};
+            rotaryFlash=(Bright(flash,3100),Bright(flame,3101),Bright(core,3102));
             cool=Surface(glow,new Color(.20f,.85f,1,.78f),2977);
             blue=Surface(flat,new Color(.68f,1,1,.96f),2979);
         }
@@ -47,17 +53,21 @@ namespace Patriot {
             float s=size*(.50f+u*1.4f);
             Quad(smoke[age/5],p,s,s*.92f);
         }
-        static void Flare(Vector3 p,Vector3 axis,float size,int variant,bool signal=false){
+        static void Flare(Vector3 p,Vector3 axis,float size,int variant,(Material halo,Material ray,Material center) light){
             var side=new Vector3(axis.z,0,-axis.x);
-            Quad(signal?cool:flash,p+axis*(.17f*size),1.36f*size,1.18f*size);
+            Quad(light.halo,p+axis*(.17f*size),1.36f*size,1.18f*size);
             float n=.39f+.025f*(variant%5);
-            Segment(p-axis*.05f*size,p+axis*n*size,signal?blue:flame,.119f*size);
-            Segment(p-axis*.09f*size,p+axis*n*size*.87f,signal?blue:core,.060f*size);
+            Segment(p-axis*.05f*size,p+axis*n*size,light.ray,.119f*size);
+            Segment(p-axis*.09f*size,p+axis*n*size*.87f,light.center,.060f*size);
             for(int i=-1;i<2;i+=2){
                 var end=axis*(i==1?.25f:.30f)+side*(i*(.12f+.024f*((variant+i+6)%3)));
-                Segment(p+axis*.045f*size,p+end*size,signal?blue:flame,.038f*size);
-                Segment(p+axis*.06f*size,p+end*size*.70f,signal?blue:core,.024f*size);
+                Segment(p+axis*.045f*size,p+end*size,light.ray,.038f*size);
+                Segment(p+axis*.06f*size,p+end*size*.70f,light.center,.024f*size);
             }
+        }
+        static bool VisibleMuzzle(Vehicles.VehiclePawn hull,Vector3 muzzle){
+            var cell=new IntVec3(Mathf.FloorToInt(muzzle.x),0,Mathf.FloorToInt(muzzle.z));
+            return hull.Spawned&&hull.Map==Map&&!hull.Position.Fogged(Map)&&cell.InBounds(Map)&&!cell.Fogged(Map);
         }
         static void FireView(float y){
             if(flash==null)LoadFireView();
@@ -73,7 +83,8 @@ namespace Patriot {
                 int age=Now-s.tick;
                 if(age<(s.arm==0?2:4)&&view.Contains(s.screen.ToIntVec3())){
                     var muzzle=s.source.Project(s.source.Pose.Muzzles[s.arm]).WithY(y);
-                    Flare(muzzle,dir,(s.arm==0?1.06f:1.54f)*(1-.18f*age),s.serial);
+                    if(s.arm!=0||VisibleMuzzle(s.source.Input.Vehicle,muzzle))
+                        Flare(muzzle,dir,(s.arm==0?1.06f:1.54f)*(1-.18f*age),s.serial,s.arm==0?rotaryFlash:(flash,flame,core));
                 }
                 if(s.arm==1&&age<24&&view.Contains(s.rear.ToIntVec3())){
                     AirEffects.BackBlast(s.rear,(s.screen-s.rear).Yto0().normalized,age,s.serial,sky);
@@ -110,7 +121,7 @@ namespace Patriot {
                 int age=Now-launchTick;
                 var pos=Launcher.Visual.WithY(y);
                 var dir=(Drop.ToVector3Shifted()-Launcher.Ground).Yto0().normalized;
-                if(age<4)Flare(pos,(dir+Vector3.forward*.82f).normalized,1.05f-.12f*age,3,true);
+                if(age<4)Flare(pos,(dir+Vector3.forward*.82f).normalized,1.05f-.12f*age,3,(cool,blue,blue));
                 Puff(pos,.87f,age,y,9);
             }
         }

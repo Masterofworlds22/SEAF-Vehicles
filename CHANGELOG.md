@@ -1,5 +1,11 @@
 # SEAF Vehicles version history
 
+## 0.1.20 · Orbital drops and nighttime gunfire
+
+- Prepare the first Patriot model during the beacon countdown and skip the unused 12 MiB texture atlas. The vehicle still spawns on impact. The first landing can still take longer than later drops.
+- Keep the descent texture alive while the renderer finishes the last airborne frame. This fixes a white square that could appear on repeat deliveries.
+- Keep the minigun flash bright at night without adding a map light. Rocket and stratagem flashes, shot timing and damage are unchanged.
+
 ## 0.1.19 · Hellbomb presentation
 
 - Move the full Hellbomb cloud to Cinematic Combat Effects (CCE). Use CCE 1.0.0 RC 3 and the RC 3 compatible build of Super Destroyer 0.4.96 or a later compatible pair.

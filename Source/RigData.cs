@@ -51,14 +51,18 @@ namespace Patriot.Walker
             return items;
         }
         static void Require(bool condition){if(!condition)throw new InvalidDataException("EXO-45 runtime model layout");}
-        public RigData(string path){
+        public RigData(string path):this(path,true){}
+        internal RigData(string path,bool loadAtlas){
             using(var r=new BinaryReader(File.OpenRead(Path.Combine(path,"rig.bin")))){
                 Require(BitConverter.IsLittleEndian&&new string(r.ReadChars(4))=="EXO2");
                 Width=r.ReadInt32();Height=r.ReadInt32();
                 int n=r.ReadInt32(),v=r.ReadInt32(),f=r.ReadInt32();
                 Require(Width>0&&Width<=4096&&Height<=4096&&Height>0&&n==29&&v>0&&v<450000&&f>0&&f<1000000&&f%3==0);
-                Bind=Read<Vector3>(r,n);Vertices=Read<Corner>(r,v);Indices=Read<int>(r,f);Pixels=Read<uint>(r,Width*Height);
-                Require(r.BaseStream.Position==r.BaseStream.Length);
+                Bind=Read<Vector3>(r,n);Vertices=Read<Corner>(r,v);Indices=Read<int>(r,f);
+                // The runtime display mesh uses solid panel colors. Export tools
+                // still use the full atlas. Validate its extent in either mode.
+                Require(r.BaseStream.Length-r.BaseStream.Position==Width*Height*sizeof(uint));
+                Pixels=loadAtlas?Read<uint>(r,Width*Height):Array.Empty<uint>();
             }
             CabJoint=new byte[Vertices.Length];Array.Fill(CabJoint,(byte)1);
             using(var r=new BinaryReader(File.OpenRead(Path.Combine(path,"doors.bin")))){
