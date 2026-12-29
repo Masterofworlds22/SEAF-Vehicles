@@ -73,7 +73,7 @@ namespace Patriot {
             TickFuses();
             ExpirePartBreaks();
             if(impacts.Count==0)return;
-            int cutoff=SDService.Tick-420;
+            int cutoff=SDService.Tick-GroundLayers.LandingTicks;
             for(int i=impacts.Count-1;i>=0;i--)if(impacts[i].tick<=cutoff)impacts.RemoveAt(i);
         }
         public override void MapComponentDraw(){

@@ -1,4 +1,4 @@
-SEAF Vehicles: Patriot 0.1.17
+SEAF Vehicles: Patriot 0.1.18
 EXO-45 Patriot for RimWorld 1.7
 
 Install
@@ -6,6 +6,15 @@ Extract the SEAFVehiclesPatriot folder into RimWorld/Mods. The path should end i
 Mods/SEAFVehiclesPatriot/About/About.xml. Enable SEAF Vehicles: Patriot after Super Destroyer,
 Vehicle Framework and Vehicle Physics. Harmony must be active. Leave the
 Patriot practice range disabled.
+
+Ground marks
+Use Super Destroyer 0.4.96 or later for optional ground marks. Without
+Cinematic Combat Effects, landings and self-destruct leave no custom
+imprint. Add Cinematic Combat Effects with GroundMarksV1 for landing
+prints and persistent Hellbomb craters. Set crater lifetime and optional
+Home area cleaning there. The landing print fades on its own in seven
+seconds. Dust, the Hellbomb fireball, sound and damage remain active
+either way. Older Super Destroyer builds retain their original behavior.
 
 The same folder works with vanilla combat and Combat Extended. Use the
 RimWorld 1.7 build of each dependency. For CE, enable Combat Extended before
@@ -169,6 +178,6 @@ drop without refunding the charge. Existing suits stay in place.
 
 Compatibility
 Built for RimWorld 1.7.5041, Harmony 3.0.5.0, Vehicle Framework 1.7.2537,
-Vehicle Physics 1.3.5 and Super Destroyer 0.4.95.1.
+Vehicle Physics 1.3.5 and Super Destroyer 0.4.96.
 Combat Extended is optional (tested with 17.8).
 Keep SEAF Vehicles: Patriot enabled in saves containing its contracts or vehicles.

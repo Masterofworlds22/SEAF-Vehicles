@@ -7,11 +7,17 @@ using SuperDestroyer;
 using Verse;
 
 namespace Patriot {
-    // Keep SD's ring, spray, lifetime, lighting and persistent ground mark.
-    // Its normal Hellpod landing is above fog. Only the Patriot call site
+    // SD owns the imprint and its optional CCE policy. The normal
+    // Hellpod landing is above fog. Only the Patriot call site
     // needs the airborne dust behind the grounded vehicle.
     [HarmonyPatch]
     static class GroundLayers {
+        // SD 0.4.96 reports the dust-only or full print lifetime. Preserve
+        // the original duration on older SD builds and earlier saves.
+        static readonly Func<int> LandingDuration=typeof(SentryPresentation)
+            .GetProperty("PersonnelLandingTicks",BindingFlags.Static|BindingFlags.Public)?.GetMethod
+            ?.CreateDelegate<Func<int>>();
+        internal static int LandingTicks=>LandingDuration?.Invoke()??420;
         [ThreadStatic] static bool drawingLanding;
         internal static float Ground=>AltitudeLayer.Pawn.AltitudeFor()-.02f;
         static float Height()=>drawingLanding?Ground:Effects.SignalDrawAltitude;

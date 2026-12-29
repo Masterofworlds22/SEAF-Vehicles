@@ -1,6 +1,6 @@
 # SEAF Vehicles: Patriot
 
-**RimWorld 1.7** · **0.1.17** · **Vanilla and Combat Extended**
+**RimWorld 1.7** · **0.1.18** · **Vanilla and Combat Extended**
 
 [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22** adds the EXO-45 Patriot to Super Destroyer's Galactic War Table. Hire a destroyer, reserve a Patriot in a colonist's loadout and mark an outdoor landing site. One beacon delivers one single-seat exosuit. Keep the entire 3 × 3 landing area clear.
 
@@ -11,11 +11,15 @@
 
 ## What this checkout contains
 
-This is the source for `mow.seafvehicles.patriot` version 0.1.17. See the [version history](CHANGELOG.md) and [build record](build-info.json) for the matching package.
+This is the source for `mow.seafvehicles.patriot` version 0.1.18. See the [version history](CHANGELOG.md) and [build record](build-info.json) for the matching package.
 
 **A clone can compile both assemblies but cannot run as a standalone mod.** The game also needs five model and animation data files, textures and sounds. These are excluded along with game files and third-party binaries. The [player guide](Mod/README.txt) describes a complete packaged installation. Keep the source checkout outside the game's Mods directory.
 
 ## Dependencies and saves
+
+Super Destroyer 0.4.96 or later handles optional ground marks through Cinematic Combat Effects (CCE) with GroundMarksV1. Without CCE, stock ground behavior applies. With CCE, the touchdown print lasts seven seconds and CCE controls the lifetime and optional Home area cleaning of Hellbomb craters. Earlier Super Destroyer versions keep their original mark behavior. The Patriot has no separate mark settings or CCE assembly dependency.
+
+The Patriot keeps its landing dust and Hellbomb fireball with either setup. Without CCE, Super Destroyer uses a stock explosion flash in place of its supplemental burst. Loading and saving without CCE removes existing Super Destroyer cosmetic craters from that save. Re-enabling CCE can add new marks.
 
 Load Harmony, Vehicle Framework, Vehicle Physics and Super Destroyer before SEAF Vehicles. If used, load Combat Extended before Super Destroyer. SEAF Weapons Lite is optional. [LoadFolders.xml](Mod/LoadFolders.xml) selects the backend. Stay on the same combat backend throughout a save.
 
@@ -23,7 +27,7 @@ Use the Super Destroyer package with ID `mow.superdestroyer`. The earlier player
 
 ## Build the assemblies
 
-Use Python 3.11 or newer, a .NET SDK with C# 10 support and local copies of the game and dependencies. The release used RimWorld 1.7.5041 rev1065, SDK 6.0.202, Harmony 3.0.5.0, Vehicle Framework 1.7.2537 and Vehicle Physics 1.3.5. Both backends used the Workshop build of Super Destroyer 0.4.95.1. The CE build used Combat Extended 17.8.
+Use Python 3.11 or newer, a .NET SDK with C# 10 support and local copies of the game and dependencies. The release used RimWorld 1.7.5041 rev1065, SDK 6.0.202, Harmony 3.0.5.0, Vehicle Framework 1.7.2537 and Vehicle Physics 1.3.5. Both backends used Super Destroyer 0.4.96. The CE build used Combat Extended 17.8.
 
 Run the following in PowerShell from the checkout. Enter the game directory containing `Assembly-CSharp.dll` and the Workshop directory for app 294100. Adjust individual variables if the mods are installed elsewhere. The script reads local references and writes only under `Build/`.
 

@@ -1,5 +1,11 @@
 # SEAF Vehicles version history
 
+## 0.1.18 · Optional ground marks
+
+- Follow Super Destroyer’s landing duration. The record expires with the dust after 54 ticks when custom marks are off or with the print after 420 ticks when enabled.
+- Super Destroyer owns the Hellbomb crater. Cinematic Combat Effects provides optional lifetime and cleaning controls. The Patriot keeps its fuse, blast overlay, sound and damage.
+- Retained the existing save fields and legacy landing duration for older Super Destroyer builds.
+
 ## 0.1.17 · Pilot camera and columns
 
 - Pilot mode now keeps the camera on the rendered Patriot through walking, sprinting and zooming. Outside Pilot mode, the game follows your normal zoom preference.

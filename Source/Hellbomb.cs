@@ -106,8 +106,8 @@ namespace Patriot {
                 explosionSound:def.soundExplode,projectile:payload,
                 chanceToStartFire:def.explosionChanceToStartFire,damageFalloff:def.explosionDamageFalloff,
                 doVisualEffects:false,propagationSpeed:1f,screenShakeFactor:def.screenShakeFactor);
-            // Register only the visual core and its weathering imprint. This
-            // is not a second explosion or an Eagle call on a ship contract.
+            // SD supplies the visual core and owns the optional CCE mark.
+            // The fuse's custom overlay remains independent of ground marks.
             int now=SDService.Tick;
             map.GetComponent<MapComponent_SDEagleBlast>()?.Blast(
                 new CallRecord{map=map,id=hull,seed=hull,heading=Vector3.forward},
