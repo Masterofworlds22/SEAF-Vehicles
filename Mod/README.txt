@@ -1,4 +1,4 @@
-SEAF Vehicles: Patriot 0.1.18
+SEAF Vehicles: Patriot 0.1.19
 EXO-45 Patriot for RimWorld 1.7
 
 Install
@@ -7,14 +7,20 @@ Mods/SEAFVehiclesPatriot/About/About.xml. Enable SEAF Vehicles: Patriot after Su
 Vehicle Framework and Vehicle Physics. Harmony must be active. Leave the
 Patriot practice range disabled.
 
-Ground marks
-Use Super Destroyer 0.4.96 or later for optional ground marks. Without
-Cinematic Combat Effects, landings and self-destruct leave no custom
-imprint. Add Cinematic Combat Effects with GroundMarksV1 for landing
-prints and persistent Hellbomb craters. Set crater lifetime and optional
-Home area cleaning there. The landing print fades on its own in seven
-seconds. Dust, the Hellbomb fireball, sound and damage remain active
-either way. Older Super Destroyer builds retain their original behavior.
+Explosion and landing effects
+For the full Hellbomb fireball, mushroom cloud and debris, use Cinematic
+Combat Effects (CCE) 1.0.0 RC 3 and the Super Destroyer 0.4.96 build
+with RC 3 support, or a later compatible pair. CCE draws the cloud.
+If either interface is missing, the Hellbomb shows one vanilla flash.
+The fuse, blast radius, damage and sound are the same either way.
+
+Use Super Destroyer 0.4.96 and CCE with GroundMarksV1 for optional
+ground marks. Only the full Hellbomb leaves a crater. Landing dust
+remains with either setup. The landing print
+lasts seven seconds with CCE. Earlier Super Destroyer builds keep their
+original landing print. Set crater lifetime and optional Home area
+cleaning in CCE. Saving without CCE on Super Destroyer 0.4.96 removes
+previous Super Destroyer cosmetic craters from that save.
 
 The same folder works with vanilla combat and Combat Extended. Use the
 RimWorld 1.7 build of each dependency. For CE, enable Combat Extended before

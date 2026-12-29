@@ -106,8 +106,14 @@ namespace Patriot {
                 explosionSound:def.soundExplode,projectile:payload,
                 chanceToStartFire:def.explosionChanceToStartFire,damageFalloff:def.explosionDamageFalloff,
                 doVisualEffects:false,propagationSpeed:1f,screenShakeFactor:def.screenShakeFactor);
-            // SD supplies the visual core and owns the optional CCE mark.
-            // The fuse's custom overlay remains independent of ground marks.
+            // A single stock flash replaces both custom layers. Calling SD here too
+            // would add a second flash on 0.4.96 or a burst and crater on older builds.
+            if(!HellbombEffects.Enabled){
+                if(map==Find.CurrentMap&&Find.CameraDriver?.CurrentViewRect.Contains(cell)==true)
+                    FleckMaker.Static(cell,map,FleckDefOf.ExplosionFlash,36f);
+                return;
+            }
+            // SD registers the core and crater once. CCE draws the cloud from the fuse clock.
             int now=SDService.Tick;
             map.GetComponent<MapComponent_SDEagleBlast>()?.Blast(
                 new CallRecord{map=map,id=hull,seed=hull,heading=Vector3.forward},
@@ -185,15 +191,16 @@ namespace Patriot {
                     if(f.Left==0)f.Detonate(map);
                     else f.Listen(map);
                 }
-                if(f.spent&&SDService.Tick-f.deadline>=PatriotFuse.Aftermath)fuses.RemoveAt(i);
+                if(f.spent&&(!HellbombEffects.Enabled||SDService.Tick-f.deadline>=PatriotFuse.Aftermath))fuses.RemoveAt(i);
             }
         }
         void DrawFuses(){
-            if(fuses.Count==0)return;
+            // A spent fuse can load while paused or detonate outside MapComponentTick.
+            if(fuses.Count==0||!HellbombEffects.Enabled)return;
             var view=Find.CameraDriver.CurrentViewRect.ExpandedBy(36);
             foreach(var f in fuses){
                 if(!f.spent||!view.Contains(f.cell))continue;
-                AirEffects.Hellbomb(f.cell.ToVector3Shifted(),SDService.Tick-f.deadline,f.hull,PatriotFuse.Radius);
+                HellbombEffects.Draw(map,f.cell,SDService.Tick-f.deadline,f.hull,PatriotFuse.Radius);
             }
         }
         public override void MapComponentOnGUI(){

@@ -18,6 +18,7 @@ Helldivers 2 names, insignia, vehicle designs, models, animations, textures, rec
 | [Super Destroyer](https://github.com/Masterofworlds22/Super-Destroyer) by Masterofworlds22 | Contracts, delivery and mounted stratagems. A matching separately built assembly is required for each combat backend. |
 | [Combat Extended](https://github.com/CombatExtended-Continued/CombatExtended) | Optional combat backend through `CombatExtended.dll` |
 | SEAF Weapons Lite | Optional companion mod referenced in load ordering |
+| Cinematic Combat Effects by Masterofworlds22 | Optional Hellbomb renderer and ground mark controls through FieldEffects.dll |
 
 These projects have their own terms. This repository includes SEAF Vehicles integration code and XML. It does not bundle dependency source or assemblies.
 

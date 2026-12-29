@@ -1,5 +1,11 @@
 # SEAF Vehicles version history
 
+## 0.1.19 · Hellbomb presentation
+
+- Move the full Hellbomb cloud to Cinematic Combat Effects (CCE). Use CCE 1.0.0 RC 3 and the RC 3 compatible build of Super Destroyer 0.4.96 or a later compatible pair.
+- Show one vanilla explosion flash if either interface is missing. Skip the plume, debris, shock ring and Super Destroyer crater in that mode. Both modes use the same countdown, damage, sound and armed destruction behavior.
+- Prevent a spent fuse from drawing a cloud on a paused load without CCE.
+
 ## 0.1.18 · Optional ground marks
 
 - Follow Super Destroyer’s landing duration. The record expires with the dust after 54 ticks when custom marks are off or with the print after 420 ticks when enabled.

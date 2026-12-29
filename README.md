@@ -1,6 +1,6 @@
 # SEAF Vehicles: Patriot
 
-**RimWorld 1.7** · **0.1.18** · **Vanilla and Combat Extended**
+**RimWorld 1.7** · **0.1.19** · **Vanilla and Combat Extended**
 
 [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22** adds the EXO-45 Patriot to Super Destroyer's Galactic War Table. Hire a destroyer, reserve a Patriot in a colonist's loadout and mark an outdoor landing site. One beacon delivers one single-seat exosuit. Keep the entire 3 × 3 landing area clear.
 
@@ -11,15 +11,15 @@
 
 ## What this checkout contains
 
-This is the source for `mow.seafvehicles.patriot` version 0.1.18. See the [version history](CHANGELOG.md) and [build record](build-info.json) for the matching package.
+This is the source for `mow.seafvehicles.patriot` version 0.1.19. See the [version history](CHANGELOG.md) and [build record](build-info.json) for the matching package.
 
 **A clone can compile both assemblies but cannot run as a standalone mod.** The game also needs five model and animation data files, textures and sounds. These are excluded along with game files and third-party binaries. The [player guide](Mod/README.txt) describes a complete packaged installation. Keep the source checkout outside the game's Mods directory.
 
 ## Dependencies and saves
 
-Super Destroyer 0.4.96 or later handles optional ground marks through Cinematic Combat Effects (CCE) with GroundMarksV1. Without CCE, stock ground behavior applies. With CCE, the touchdown print lasts seven seconds and CCE controls the lifetime and optional Home area cleaning of Hellbomb craters. Earlier Super Destroyer versions keep their original mark behavior. The Patriot has no separate mark settings or CCE assembly dependency.
+Cinematic Combat Effects (CCE) is optional. For the full Hellbomb fireball, mushroom cloud and debris, use CCE 1.0.0 RC 3 and the Super Destroyer 0.4.96 build with RC 3 support, or a later compatible pair. CCE draws the cloud. If either interface is missing, self-destruct shows one vanilla flash. The fuse, 24-cell damage radius and sound work the same either way. Landing dust remains visible.
 
-The Patriot keeps its landing dust and Hellbomb fireball with either setup. Without CCE, Super Destroyer uses a stock explosion flash in place of its supplemental burst. Loading and saving without CCE removes existing Super Destroyer cosmetic craters from that save. Re-enabling CCE can add new marks.
+Super Destroyer 0.4.96 uses CCE with GroundMarksV1 for a seven-second landing print. With the full Hellbomb effects active, Super Destroyer also leaves a crater. Set crater lifetime and optional Home area cleaning in CCE. Earlier Super Destroyer versions keep their original landing print. Loading and saving without CCE on Super Destroyer 0.4.96 removes existing Super Destroyer cosmetic craters from that save. The Patriot has no separate mark settings or CCE assembly dependency.
 
 Load Harmony, Vehicle Framework, Vehicle Physics and Super Destroyer before SEAF Vehicles. If used, load Combat Extended before Super Destroyer. SEAF Weapons Lite is optional. [LoadFolders.xml](Mod/LoadFolders.xml) selects the backend. Stay on the same combat backend throughout a save.
 
