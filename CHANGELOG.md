@@ -1,5 +1,11 @@
 # SEAF Vehicles version history
 
+## 0.1.21.2 · Experimental retrofit costs and market value
+
+- Increase the combined price to 600 steel, 26 components, 15 plasteel and 3 advanced components. The steel conversion still requires only steel and regular components.
+- Show each kit's material value in Customize and in the market value breakdown. At standard prices, steel adds 857 silver, chemfuel adds 1,159 and rearm adds 691.
+- Calculate the increase from the installed nodes on each suit after normal pawn pricing. Existing installations count on load. Removing a kit removes its full value from the suit. Vehicle Framework handles physical refunds separately.
+
 ## 0.1.21.1 · Experimental Patriot retrofits
 
 - Add independent Vehicle Framework upgrades to each Patriot in Vanilla and Combat Extended. Factory suits keep the original service restrictions and model.

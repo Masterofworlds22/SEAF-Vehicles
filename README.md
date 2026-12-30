@@ -1,6 +1,6 @@
 # SEAF Vehicles: Patriot
 
-**RimWorld 1.7** · **0.1.21.1** · **Functional retrofit experiment** · **Vanilla and Combat Extended**
+**RimWorld 1.7** · **0.1.21.2** · **Functional retrofit experiment** · **Vanilla and Combat Extended**
 
 [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22** adds the EXO-45 Patriot to Super Destroyer's Galactic War Table. Hire a destroyer, reserve a Patriot in a colonist's loadout and mark an outdoor landing site. One beacon delivers one single-seat exosuit. Keep the entire 3 × 3 landing area clear.
 
@@ -15,11 +15,22 @@ Use a copy of a colony. This experimental build replaces the regular Patriot for
 
 Park the Patriot, disembark and open **Customize**. Choose any of the three upgrades in any order. Haulers deliver the materials and constructors do the work. Vehicle Framework provides the upgrade tree. Each suit retains its own configuration and uses the production model.
 
-| Upgrade | Steel | Components | Effect |
-| --- | ---: | ---: | --- |
-| Steel | 180 | 4 | Enables repairs, including destroyed limbs. Adds 440 kg and reduces sharp and blunt armor by 20%. Existing damage remains. |
-| Chemfuel | 75 | 6 | Enables refueling. The new tank starts empty. Acceleration drops by 20%. Top speed falls from 3.70 to 2.96 cells per second before movement modifiers. |
-| Rearm | 60 | 4 | Enables direct ammunition deliveries to both functional arms while parked. Capacity and weapon performance stay the same. |
+| Upgrade | Steel | Components | Plasteel | Advanced components | Added market value |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Steel | 350 | 6 | 0 | 0 | 857 |
+| Chemfuel | 150 | 12 | 10 | 2 | 1,159 |
+| Rearm | 100 | 8 | 5 | 1 | 691 |
+| **Total** | **600** | **26** | **15** | **3** | **2,707** |
+
+**Customize** shows the value of each kit in silver. Each finished retrofit adds its ingredients' current base market value to that suit. Changes to ingredient prices or recipes also apply to installed kits when the save loads. Removing a kit removes its contribution. The table uses standard RimWorld material prices.
+
+On the tested RimWorld 1.7 setup a new Patriot is worth **1,800 silver**. RimWorld treats it as a pawn without the Moving and Manipulation capacities, so its 5,000 base value gets multiplied by 0.6 twice. The upgrades add their full value after that calculation. A Patriot with all three is worth **4,507 silver**. The War Table price is separate.
+
+If you load a save from 0.1.21.1, completed retrofits stay installed. For unfinished work, Vehicle Framework credits the materials already delivered toward the new requirements.
+
+- Steel enables repairs, including destroyed limbs. It adds 440 kg and reduces sharp and blunt armor by 20%. Existing damage remains.
+- Chemfuel enables refueling. The new tank starts empty. Acceleration drops by 20%. Top speed falls from 3.70 to 2.96 cells per second before movement modifiers.
+- Rearm enables direct ammunition deliveries to both functional arms while parked. Capacity and weapon performance stay the same.
 
 Removing the chemfuel system restores the exact sealed E-710 reserve. Drain any remaining chemfuel before removing the system to avoid losing it. The fuel gauge controls the refueling target.
 
@@ -27,7 +38,7 @@ With **Auto-rearm** enabled, haulers take matching ammunition to the weapons dir
 
 ## What this checkout contains
 
-This is the source for `mow.seafvehicles.patriot` version 0.1.21.1. See the [version history](CHANGELOG.md) and [build record](build-info.json) for the matching package.
+This is the source for `mow.seafvehicles.patriot` version 0.1.21.2. See the [version history](CHANGELOG.md) and [build record](build-info.json) for the matching package.
 
 **A clone can compile both assemblies but cannot run as a standalone mod.** The game also needs five model and animation data files, textures and sounds. These are excluded along with game files and third-party binaries. The [player guide](Mod/README.txt) describes a complete packaged installation. Keep the source checkout outside the game's Mods directory.
 

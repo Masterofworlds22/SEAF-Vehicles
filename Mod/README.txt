@@ -1,4 +1,4 @@
-SEAF Vehicles: Patriot 0.1.21.1
+SEAF Vehicles: Patriot 0.1.21.2
 EXO-45 Patriot for RimWorld 1.7
 Experimental retrofit build
 
@@ -20,13 +20,20 @@ Haulers bring materials and constructors fit them. All three can be
 installed together, in any order. They use the standard Vehicle Framework
 interface. The exosuit looks the same after conversion.
 
-Steel retrofit (180 steel, 4 components)
+Customize shows how much each retrofit adds to the suit's market value.
+The increase takes effect when installation finishes and goes away when
+the retrofit is removed. At standard material prices the three kits add
+2,707 silver together. Labor and any supplies loaded later are separate.
+
+Steel retrofit (+857 silver)
+350 steel and 6 components.
 The suit weighs 2,640 kg instead of 2,200 kg. Steel reduces sharp and
 blunt armor by 20% on every section. Health and heat protection stay the
 same. Have a constructor repair the suit, including any broken limbs.
 Fitting the plates alone leaves all existing damage in place.
 
-Chemfuel retrofit (75 steel, 6 components)
+Chemfuel retrofit (+1,159 silver)
+150 steel, 12 components, 10 plasteel and 2 advanced components.
 The new tank starts empty. Allow haulers to refuel it with chemfuel.
 Set the target on the fuel gauge. Acceleration drops by 20% in
 Vehicle Physics. Top speed drops from 3.70 to 2.96
@@ -35,7 +42,8 @@ reserve stays with the suit. Removing the retrofit reconnects that exact
 reserve and discards any remaining chemfuel. Drain the tank first if
 you want to recover the chemfuel.
 
-Rearm retrofit (60 steel, 4 components)
+Rearm retrofit (+691 silver)
+100 steel, 8 components, 5 plasteel and 1 advanced component.
 Research Machining. Make Patriot ammunition at a machining table.
   250 rotary rounds cost 14 steel and 2 chemfuel.
   2 rockets cost 14 steel and 8 chemfuel.
