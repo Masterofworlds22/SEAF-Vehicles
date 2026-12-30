@@ -3,7 +3,7 @@
   <name>SEAF Vehicles: Patriot (Retrofit experiment)</name>
   <author>Masterofworlds22</author>
   <packageId>mow.seafvehicles.patriot</packageId>
-  <modVersion>0.1.21.2</modVersion>
+  <modVersion>0.1.21.3</modVersion>
   <supportedVersions><li>1.7</li></supportedVersions>
   <modDependencies>
     <li>

@@ -1,13 +1,13 @@
 {
-  "version": "0.1.21.2",
+  "version": "0.1.21.3",
   "packageId": "mow.seafvehicles.patriot",
-  "archive": "mow.seafvehicles.patriot-0.1.21.2-retrofits-RW1.7.zip",
-  "archiveSha256": "ac38a0de5ca6c839bfce869789356d903b61c6b71692eec1d529d01bfa52b6ab",
+  "archive": "mow.seafvehicles.patriot-0.1.21.3-steel-review-RW1.7.zip",
+  "archiveSha256": "09e587adb33cb75943eeb8bdc2d968d0c33cd3e2375a38d0d77ad0513c94a545",
   "rimworld": "1.7.5041 rev1065",
   "sdk": "6.0.202",
   "compilerSha256": "33b1337b694dc86af59e2a5c0ea8fd52c98da3a0fc06b84c1da098f9c52b612d",
-  "sourceSha256": "ceec6af56859689ae3a6afeda98f84cc6278c3860c210593b0b32f154b5263f6",
-  "modTextSha256": "a190ff6429dbc5353d822dcd6eb0bf6b669d3d48e75c3b1c2bf8c043c0893303",
+  "sourceSha256": "4cd456218ba80f135cb0b0f3c550175b265d7bf4f91f095d6b563e589a529870",
+  "modTextSha256": "fa1b2cce9e6c1b36004725c3704cbd4c33417fd1813508905d2b63321551caa3",
   "symbolDirectory": "Build/{backend}",
   "backends": {
     "Vanilla": {
@@ -15,7 +15,7 @@
       "superDestroyerSha256": "728100fc579e06f87d12a4670a166244d0cb401468600f4eee710a96538bd706",
       "referenceCount": 195,
       "referencesSha256": "15c7e86bbb0b1c291405ae7c59b36459ee6d83c1b5cebe0cc007925d88a0ed50",
-      "dllSha256": "9d4392760ac614d2fe72f4f1af4885f0d84c09d79f61d0763642882d6b8ca29d"
+      "dllSha256": "3c41a7c67d0474353237aa380217e0a30a7cae27cab72fabe90adf343bc6e856"
     },
     "CE": {
       "superDestroyer": "0.4.96.1",
@@ -24,7 +24,7 @@
       "combatExtendedSha256": "7c2b02aaadba7b26ff6020a0ae2eee6e3d12d58dc8815625f91ccce8f4f2eb46",
       "referenceCount": 196,
       "referencesSha256": "9a4ef55141fdc8c34efcb3c3ba3394a6a2830e2686b4ede617516e1f232c53dd",
-      "dllSha256": "d12fd7e570385ba17e231e63ed36c26493d0c6cb024b0937ca68a4ed793d9fc3"
+      "dllSha256": "776aee51de22cca7dc609451c628920bb79d8a73bca59fae33035392c4b073e8"
     }
   },
   "vehiclePhysics": "1.3.5",

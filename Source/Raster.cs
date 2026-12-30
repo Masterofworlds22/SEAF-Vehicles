@@ -113,6 +113,7 @@ namespace Patriot.Walker
                     if(x1<x0||y1<y0)continue;
                     count++;
                     int joint=a.Joint; // Each display triangle belongs to one bone.
+                    bool steel=pose.Steel&&Livery.Armor(joint,a.Detail);
                     var du=b.Local-a.Local;var dv=c.Local-a.Local;
                     float inverse=1f/area;
                     float ux=ey*inverse,uy=-ex*inverse,vx=-dy*inverse,vy=dx*inverse;
@@ -127,7 +128,8 @@ namespace Patriot.Walker
                             if(d<=depth[idx])continue;
                             depth[idx]=d;
                             var local=a.Local+u*du+v*dv;
-                            paint[idx]=Livery.Paint(joint,local,a.Detail,out parts[idx]);
+                            uint color=Livery.Paint(joint,local,a.Detail,out parts[idx]);
+                            paint[idx]=steel?Livery.Refinish(color,local,parts[idx]):color;
                         }
                     }
                 }

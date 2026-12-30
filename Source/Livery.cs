@@ -110,6 +110,89 @@ namespace Patriot.Walker {
             part=(byte)((joint<14?31:33)+(limb>=8?1:0));
             return detail==6?Silver:detail==5?Roof:Void;
         }
+        // Only the cab and doors, launcher pod, thighs and shins have
+        // replaceable armor. Skip damage patches, mounts and fuel hardware.
+        internal static bool Armor(int joint,byte detail)=>
+            detail<10&&joint is 1 or 26 or 27 or 3 or 4 or 14 or 6 or 16;
+        static float Hatch(float x,float y)=>Panel(x+.034f,y-.01f,.493f,.542f,.064f);
+        // A signed cut through the cab. The two tongues in the roof fit
+        // matching notches in the end plates. The side key faces inward.
+        static float Joint(float a,float y,float z){
+            float seam=Max(y-.629f,-y-.786f);
+            if(z>3.44f)
+                return Min(seam,Max(Abs(a-.267f)-.124f,seam-(y>0?.136f:.192f)));
+            return Max(seam,Min(.145f-Abs(z-3.183f),seam+.209f));
+        }
+        // A broad heat-darkened edge and overlapping beads stay readable
+        // after minification. Only the highlight varies along each weld.
+        static uint Weld(float across,float along,bool shaded=false){
+            float u=across/.046f;
+            if(Abs(u)>.72f)return 0xff303030;
+            float pass=along*8f+.44f*u*u;
+            uint bead=pass-Floor(pass)<.33f?0xff808080:u<.12f?0xffb2b2b2:0xff949494;
+            return shaded?bead-0x232323u:bead;
+        }
+        // A few replacement heads use a larger, duller cap. All positions
+        // are fixed on the metal, including the uneven spacing along the cab.
+        static uint Rivet(float u,float v,bool spare=false){
+            if(spare){
+                float edge=Max(Abs(v),.866f*Abs(u)+.5f*Abs(v));
+                return edge>.079f?0u:edge<.052f?0xff888b90:0xff262626;
+            }
+            float d=u*u+v*v;
+            return d>.0052f?0u:d<.0018f?0xffbcbcbc:0xff282828;
+        }
+        // Refinish only the original armor in bind space. Flush fasteners
+        // use the parent face's ink group and depth even at grazing angles.
+        internal static uint Refinish(uint color,Vector3 p,byte part){
+            float x=p.X,a=Abs(x+.034f),y=p.Y,z=p.Z;
+            uint bolt=0;
+            bool end=false;
+            if(part is 27 or 2){
+                // The same two cross-sections cut the deck and both sides.
+                // Carry the bead around the bend, clear of the sight and doors.
+                float seam=Joint(a,y,z);
+                end=seam>0;
+                if(Abs(seam)<.046f&&(part==27||a>.42f))
+                    return Weld(seam,a+Abs(y)+3.72f-z,shaded:part==2);
+                if(part==27){
+                    if(Hatch(p.X,y)<0)return color; // hatch and insignia
+                    float row=y>.18f?.355f:y>-.15f?.04f:y>-.48f?-.316f:-.64f;
+                    bolt=Rivet(a-(row<0?.69f:.657f),y-row,Abs(row)<.1f||x>0&&row<-.5f);
+                }else{
+                    if(y>1.06f&&z<2.96f){
+                        bolt=Rivet((a-.316f)*1.2f,z-(z>2.633f?2.785f:2.498f),x<0&&z<2.633f);
+                    }else if((y>.82f&&a<.36f)||(y<-.91f&&a<.73f))return color;
+                    else if(a>.43f&&y>.725f&&y<1.03f){
+                        float row=z>3.22f?3.355f:z>2.93f?3.08f:2.775f;
+                        bolt=Rivet(y-.815f,z-row,row>3.2f);
+                    }else if(a>.67f&&y<-.8f)bolt=Rivet(y+.91f,z-(z>3.18f?3.39f:2.976f),true);
+                }
+            }else if(part is 4 or 28){
+                if(color==Roof){
+                    if(part==4){
+                        float u=x+1.376f-.057f*y;
+                        bolt=y>-.13f?Rivet(Abs(u)-.12f,y-.064f):Rivet(u+.028f,y+.277f,true);
+                    }else{
+                        float u=x-1.27f;
+                        float row=y>-.19f?.003f:u>0?-.327f:-.421f;
+                        bolt=Rivet(Abs(u)-.115f,y-row,u<0&&row<0);
+                    }
+                }else if(part==28&&x>1.48f&&z>3.38f)bolt=Rivet(Abs(y+.127f)-.282f,z-3.445f,true);
+                else if(part==4&&x<-1.602f&&z>3.46f)bolt=Rivet(Abs(y+.138f)-.276f,z-3.534f);
+            }else if(part is 35 or 36){
+                if(y>1.0f)bolt=Rivet(Abs(Abs(x)-.866f)-.194f,(z-1.781f)*1.23f,x<-.86f);
+                else if(Abs(x)>1.17f)bolt=Rivet(y-.782f,z-1.862f,true);
+            }
+            if(bolt!=0)return bolt;
+            // The roof takes RimWorld's steel stuff color (105,105,105).
+            // Slightly warmer, darker end sections distinguish the two
+            // pieces of steel without giving the joint a raised outline.
+            return color switch{
+                Roof=>end?0xff545659:0xff696969,Steel=>end?0xff47494b:0xff555555,
+                Plate=>end?0xff383b3e:0xff454545,Graphite=>0xff393939,_=>color
+            };
+        }
         static uint Hull(float x,float y,float z,ref byte part){
             float a=Abs(x+.034f);
             if(x>1.02f){
@@ -124,7 +207,7 @@ namespace Patriot.Walker {
             }
             if(z>3.59f-.135f*Max(0,y+.22f)){
                 part=27;
-                float d=Panel(x+.034f,y-.01f,.493f,.542f,.064f);
+                float d=Hatch(x,y);
                 if(d<0){
                     if(d>-.062f)return Ink;
                     if(Abs(y-.34f)<.055f&&a<.31f)return Gold;

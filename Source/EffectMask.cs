@@ -26,7 +26,8 @@ namespace Patriot.Walker {
         // A functional limb at half health needs a spark cutout at its intact
         // housing. Keep that distinction out of the gait and weapon flags.
         internal Loss Worn;
-        internal (Loss,Loss,bool,LampState) Appearance=>(Damage,Worn,Heated,Lamps);
+        internal bool Steel;
+        internal (Loss,Loss,bool,LampState,bool) Appearance=>(Damage,Worn,Heated,Lamps,Steel);
         internal Vector3 BarrelBase=>Placed(25,rig.Sockets[2]);
         internal Vector3 BarrelTip=>Placed(25,rig.SpindleTip);
     }

@@ -1,5 +1,11 @@
 # SEAF Vehicles version history
 
+## 0.1.21.3 · Experimental steel finish
+
+- Show the steel conversion on the original armor surfaces with RimWorld's neutral steel gray, mixed rivet heads and two interlocking welds running across the roof and down the sides of the cab. The factory silhouette, moving parts and damage geometry stay unchanged.
+- Refresh the finish independently for each Patriot, including paused installation, removal and saves with steel already fitted.
+- Keep full material value for all three kits and the existing steel tradeoffs. Chemfuel and rearm retain their current visuals.
+
 ## 0.1.21.2 · Experimental retrofit costs and market value
 
 - Increase the combined price to 600 steel, 26 components, 15 plasteel and 3 advanced components. The steel conversion still requires only steel and regular components.

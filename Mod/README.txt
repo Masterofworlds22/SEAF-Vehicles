@@ -1,4 +1,4 @@
-SEAF Vehicles: Patriot 0.1.21.2
+SEAF Vehicles: Patriot 0.1.21.3
 EXO-45 Patriot for RimWorld 1.7
 Experimental retrofit build
 
@@ -18,7 +18,8 @@ Park the suit, shut down the engine and let the pilot out. Select the
 Patriot and open Customize. Choose any retrofit and start the work.
 Haulers bring materials and constructors fit them. All three can be
 installed together, in any order. They use the standard Vehicle Framework
-interface. The exosuit looks the same after conversion.
+interface. The steel retrofit changes the finish of the existing armor.
+Chemfuel and rearm keep their current appearance.
 
 Customize shows how much each retrofit adds to the suit's market value.
 The increase takes effect when installation finishes and goes away when
@@ -30,7 +31,9 @@ Steel retrofit (+857 silver)
 The suit weighs 2,640 kg instead of 2,200 kg. Steel reduces sharp and
 blunt armor by 20% on every section. Health and heat protection stay the
 same. Have a constructor repair the suit, including any broken limbs.
-Fitting the plates alone leaves all existing damage in place.
+Replacing the alloy leaves all existing damage in place. Look for the
+darker steel finish, mixed rivet heads and interlocking welds running
+across the roof and down the sides of the cab.
 
 Chemfuel retrofit (+1,159 silver)
 150 steel, 12 components, 10 plasteel and 2 advanced components.

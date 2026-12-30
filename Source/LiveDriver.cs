@@ -203,8 +203,10 @@ namespace Patriot
         // Publish before submitting the quad. The matrix key intentionally
         // excludes world position so a group can reuse one articulated pose.
         bool NeedsPaint(){
-            // VF can change seats while paused. Check before the revision
-            // shortcut and pass only the lamp bits to the raster workers.
+            // Seats and upgrades can change while paused. Sample the vehicle
+            // here before the revision shortcut, away from the raster workers.
+            bool steel=Input.Vehicle.CompFueledTravel is SealedTank { steel:true };
+            if(steel!=Pose.Steel){Pose.Steel=steel;revision++;}
             var lamps=Pose.LightsFor(Scene.LampsPowered(Input.Vehicle));
             if(lamps!=Pose.Lamps){Pose.Lamps=lamps;revision++;}
             int pixels=SpritePixels;
