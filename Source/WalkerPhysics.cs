@@ -118,6 +118,18 @@ namespace Patriot {
             contacts.Clear();
         }
     }
+    // The Patriot's 7.5 override bypasses VF's AccelerationRate stat. Scale
+    // only the new profile VP returns for this suit, after damage modifiers.
+    [HarmonyPatch]
+    static class ChemfuelAcceleration {
+        static readonly AccessTools.StructFieldRef<VehiclePhysicsProfile,float> MaxAccel=
+            AccessTools.StructFieldRefAccess<VehiclePhysicsProfile,float>(nameof(VehiclePhysicsProfile.MaxAccel));
+        static MethodBase TargetMethod()=>AccessTools.Method(AccessTools.TypeByName(
+            "CH4AcKO3.VehicleTurretStabilizer.VehicleStatConverter"),"ComputeLiveProfile");
+        static void Postfix(VehiclePawn __0,ref VehiclePhysicsProfile __result){
+            if(SealedTank.Converted(__0))MaxAccel(ref __result)*=GaitSpeed.ChemfuelPower;
+        }
+    }
     // The same scale gates both ram damage and VP's order brake at a
     // solid building. Do not let repeated impacts chip a wall apart.
     [HarmonyPatch]

@@ -9,12 +9,53 @@ using UnityEngine;
 using Vehicles;
 using Vehicles.World;
 using Verse;
+using Verse.AI;
 
 namespace Patriot {
-    // Only the orbital def carries this comp. A locally built hull can use
-    // ordinary CompFueledTravel and keep VF's service and resupply paths.
+    // Keep one comp for the lifetime of the hull, including its saved gun orders.
     public sealed class SealedTank:CompFueledTravel {
         const string Dry="E-710 depleted. Super Earth keeps the formula a trade secret. This tank cannot be refilled.";
+        // A bypassed E-710 reserve stays sealed. Never turn it into tradable fuel.
+        float reserve=-1f;
+        CompProperties_FueledTravel factory;
+        internal bool steel,rearm,autoRearm=true;
+        internal bool Chemfuel=>factory!=null;
+        internal static bool Converted(VehiclePawn v)=>Orbital(v)&&v.CompFueledTravel is SealedTank { Chemfuel:true };
+        internal static bool Repairable(VehiclePawn v)=>!Orbital(v)||v.CompFueledTravel is SealedTank { steel:true };
+        internal static bool Serviceable(VehiclePawn v)=>!v.Drafted&&!MapComponent_Patriot.Armed(v)&&
+            v.CompUpgradeTree?.Upgrading!=true&&(!v.Spawned||!VehicleInput.Walking(v));
+        internal string FuelName=>Chemfuel?ThingDefOf.Chemfuel.label:"E-710";
+        static readonly Func<object,object> CopyProps=AccessTools.Method(typeof(object),"MemberwiseClone").CreateDelegate<Func<object,object>>();
+        internal void SwitchFuel(bool converted,bool loading){
+            if(converted==Chemfuel)return;
+            if(converted){
+                if(!loading){
+                    reserve=Fuel;
+                    base.ConsumeFuel(Fuel);
+                    allowAutoRefuel=true;
+                    TargetFuelPercent=1;
+                }
+                // VF reads props per comp. Clone only this instance and change
+                // scalar settings, leaving all shared defs and lists untouched.
+                factory=Props;
+                var local=(CompProperties_FueledTravel)CopyProps(factory);
+                local.fuelType=ThingDefOf.Chemfuel;
+                local.gizmoLabel=local.fuelType.LabelCap;
+                local.autoRefuelPercent=1;
+                local.targetFuelLevelConfigurable=true;
+                props=local;
+            }else{
+                base.ConsumeFuel(Fuel);
+                props=factory;
+                factory=null;
+                allowAutoRefuel=false;
+                TargetFuelPercent=1;
+                if(reserve>0)base.Refuel(reserve);
+                reserve=-1;
+            }
+            GaitSpeed.SetPower(Vehicle,converted);
+            if(!loading&&Vehicle.Spawned)base.CompTickRare();
+        }
         bool commissioned;
         bool enlarged;
         internal bool automaticGun=true,automaticRockets;
@@ -22,10 +63,11 @@ namespace Patriot {
         internal static bool Orbital(VehiclePawn v)=>v?.def?.defName=="SEAF_EXO45_Patriot";
         internal static bool Unavailable(VehiclePawn v)=>Orbital(v)&&
             (v.CompFueledTravel?.EmptyTank==true||v.AllPawnsAboard.Count==0&&MapComponent_Patriot.Armed(v));
-        internal static string Reason(VehiclePawn v)=>MapComponent_Patriot.Armed(v)?"Self-destruct armed. Leave the blast area.":Dry;
-        internal string Readout=>"E-710  "+Mathf.CeilToInt(FuelPercent*100f)+"%";
+        internal static string Reason(VehiclePawn v)=>MapComponent_Patriot.Armed(v)?"Self-destruct armed. Leave the blast area.":
+            Converted(v)?"Chemfuel depleted. Refuel the Patriot before boarding.":Dry;
+        internal string Readout=>Props.gizmoLabel+"  "+Mathf.CeilToInt(FuelPercent*100f)+"%";
         void Commission(){
-            allowAutoRefuel=false;
+            if(reserve<0)allowAutoRefuel=false;
             if(commissioned)return;
             commissioned=enlarged=true;
             base.Refuel(FuelCapacity);
@@ -40,6 +82,8 @@ namespace Patriot {
             // even when VF omits the default zero fuel value on a dry hull.
             Scribe_Values.Look(ref commissioned,"seafE710Commissioned");
             Scribe_Values.Look(ref enlarged,"seafE710Expanded");
+            Scribe_Values.Look(ref reserve,"seafSealedReserve",-1f);
+            Scribe_Values.Look(ref autoRearm,"seafAutoRearm",true);
             Scribe_Values.Look(ref automaticGun,"seafAutoGun",true);
             Scribe_Values.Look(ref automaticRockets,"seafAutoRockets",false);
             Scribe_Values.Look(ref automaticOrder,"seafAutoOrder",-1);
@@ -54,14 +98,29 @@ namespace Patriot {
                 Commission();
             }
         }
-        public override void Refuel(float amount){}
-        public override void Refuel(List<Thing> fuelThings){}
-        public override Thing ClosestFuelAvailable(Pawn pawn)=>null;
-        public override IEnumerable<FloatMenuOption> CompFloatMenuOptions(Pawn pawn)=>Array.Empty<FloatMenuOption>();
-        public override IEnumerable<Gizmo> CompCaravanGizmos()=>Array.Empty<Gizmo>();
-        public override IEnumerable<Gizmo> CompGetGizmosExtra()=>Array.Empty<Gizmo>();
+        public override void Refuel(float amount){
+            if(Chemfuel&&amount>0)base.Refuel(amount);
+        }
+        public override void Refuel(List<Thing> fuelThings){
+            if(Chemfuel&&Serviceable(Vehicle)&&FuelCountToFull>0&&fuelThings?.Count>0&&
+                fuelThings.TrueForAll(t=>t?.def==ThingDefOf.Chemfuel&&!t.Destroyed))
+                base.Refuel(fuelThings);
+        }
+        public override Thing ClosestFuelAvailable(Pawn pawn)=>Chemfuel?base.ClosestFuelAvailable(pawn):null;
+        public override IEnumerable<FloatMenuOption> CompFloatMenuOptions(Pawn pawn)=>
+            Chemfuel&&WorkGiver_RefuelVehicle.CanRefuel(pawn,Vehicle,true)?base.CompFloatMenuOptions(pawn):Array.Empty<FloatMenuOption>();
+        public override IEnumerable<Gizmo> CompCaravanGizmos()=>Chemfuel?base.CompCaravanGizmos():Array.Empty<Gizmo>();
+        public override IEnumerable<Gizmo> CompGetGizmosExtra(){
+            if(Chemfuel)foreach(var gizmo in base.CompGetGizmosExtra())yield return gizmo;
+            if(rearm&&Vehicle.Faction==Faction.OfPlayer)yield return Rearm.Command(this);
+        }
         public override IEnumerable<Gizmo> DevModeGizmos()=>Array.Empty<Gizmo>();
-        public override string CompInspectStringExtra()=>Readout+(EmptyTank?"  ·  depleted, cannot refuel":"  ·  sealed");
+        public override string CompInspectStringExtra(){
+            string status=Chemfuel?Readout+"  ·  80% top speed":Readout+(EmptyTank?"  ·  depleted, cannot refuel":"  ·  sealed");
+            if(steel)status+="  ·  steel plating";
+            if(rearm)status+="\n"+Rearm.Summary(Vehicle);
+            return status;
+        }
         public override void CompCaravanInspectString(StringBuilder text)=>text.AppendLine(CompInspectStringExtra());
         public override AcceptanceReport CanMove(FloatMenuContext context)=>Unavailable(Vehicle)?new AcceptanceReport(Reason(Vehicle)):base.CanMove(context);
         public override AcceptanceReport CanDraft()=>Unavailable(Vehicle)?new AcceptanceReport(Reason(Vehicle)):base.CanDraft();
@@ -75,9 +134,9 @@ namespace Patriot {
             if(!Vehicle.Spawned||Vehicle.Faction!=Faction.OfPlayer)return;
             if(EmptyTank){
                 if(Vehicle.Drafted)Vehicle.ignition.Drafted=false;
-                Messages.Message("Patriot out of E-710. Disembark the pilot.",Vehicle,MessageTypeDefOf.NegativeEvent,false);
+                Messages.Message("Patriot out of "+FuelName+". Disembark the pilot.",Vehicle,MessageTypeDefOf.NegativeEvent,false);
             }else if(before>.2f&&FuelPercent<=.2f)
-                Messages.Message("Patriot low on E-710. 20% remaining.",Vehicle,MessageTypeDefOf.CautionInput,false);
+                Messages.Message("Patriot low on "+FuelName+". 20% remaining.",Vehicle,MessageTypeDefOf.CautionInput,false);
         }
     }
 
@@ -108,7 +167,7 @@ namespace Patriot {
             bool damaged=__result=="VF_healthLabel_Injured".TranslateSimple();
             if(!damaged&&__result!="VF_healthLabel_Healthy".TranslateSimple())return;
             if(MapComponent_Patriot.Armed(v))__result="Armed";
-            else if(v.Spawned&&v.CompFueledTravel?.EmptyTank==true)__result="Out of E-710";
+            else if(v.Spawned&&v.CompFueledTravel?.EmptyTank==true)__result=SealedTank.Converted(v)?"Out of chemfuel":"Out of E-710";
             else if(damaged)__result="Damaged";
         }
     }
@@ -116,7 +175,7 @@ namespace Patriot {
     [HarmonyPatch(typeof(CompFueledTravel),"get_Refunds")]
     static class NoFuelSalvage {
         static bool Prefix(CompFueledTravel __instance,ref IEnumerable<(ThingDef,float)> __result){
-            if(__instance is not SealedTank)return true;
+            if(__instance is not SealedTank { Chemfuel:false })return true;
             __result=Array.Empty<(ThingDef,float)>();
             return false;
         }
@@ -125,22 +184,65 @@ namespace Patriot {
     static class NoTankTransfer {
         static IEnumerable<MethodBase> TargetMethods(){
             yield return AccessTools.Method(typeof(CompFueledTravel),"EjectFuel");
-            yield return AccessTools.Method(typeof(CompFueledTravel),"ConsumeFuelFromInventory");
             yield return AccessTools.PropertyGetter(typeof(CompFueledTravel),"CanEjectFuel");
         }
-        static bool Prefix(CompFueledTravel __instance)=>__instance is not SealedTank;
+        static bool Prefix(CompFueledTravel __instance)=>__instance is not SealedTank { Chemfuel:false };
+    }
+    [HarmonyPatch(typeof(CompFueledTravel),"ConsumeFuelFromInventory")]
+    static class TankTransfer {
+        static bool Prefix(CompFueledTravel __instance,int __0){
+            if(__instance is not SealedTank tank)return true;
+            if(!tank.Chemfuel||__0<=0)return false;
+            // Splitting a whole stack changes VF's live inventory enumerator.
+            // Debit a snapshot first, even when the requested quantity is stale.
+            var items=new List<Thing>(CompFueledTravel.AllFuelFromInventory(tank.Vehicle));
+            int requested=Math.Min(__0,Mathf.CeilToInt(tank.FuelCapacity-tank.Fuel)),paid=0;
+            foreach(var item in items){
+                if(paid>=requested)break;
+                int n=Math.Min(requested-paid,item.stackCount);
+                item.SplitOff(n).Destroy();
+                paid+=n;
+            }
+            if(paid>0)tank.Refuel(paid);
+            return false;
+        }
     }
     [HarmonyPatch]
-    static class NoResupplyJobs {
+    static class FuelJobs {
         static IEnumerable<MethodBase> TargetMethods(){
             yield return AccessTools.Method(typeof(WorkGiver_RefuelVehicle),"CanRefuel");
-            yield return AccessTools.Method(typeof(WorkGiver_RefuelVehicleTurret),"JobAvailable");
+            yield return AccessTools.Method(typeof(WorkGiver_RemoveFuelFromVehicle),"CanRemoveFuel");
         }
+        static bool Prefix(VehiclePawn __1)=>!SealedTank.Orbital(__1)||SealedTank.Converted(__1)&&SealedTank.Serviceable(__1);
+    }
+    [HarmonyPatch(typeof(WorkGiver_RepairVehicle),"CanBeWorkedOn")]
+    static class RepairWork {
+        static bool Prefix(VehiclePawn __0)=>!SealedTank.Orbital(__0)||SealedTank.Serviceable(__0);
+    }
+    // An upgrade or arming order can arrive after a worker has set out.
+    // Interrupt only service work on this suit, leaving VF's upgrade job alone.
+    [HarmonyPatch]
+    static class StopUnsafeService {
+        static IEnumerable<MethodBase> TargetMethods(){
+            yield return AccessTools.Method(typeof(JobDriver_RefuelVehicle),"MakeNewToils");
+            yield return AccessTools.Method(typeof(JobDriver_RemoveFuelFromVehicle),"MakeNewToils");
+            yield return AccessTools.Method(typeof(JobDriver_WorkVehicle),"MakeNewToils");
+        }
+        static void Prefix(JobDriver __instance){
+            if(__instance is not (JobDriver_RepairVehicle or JobDriver_RefuelVehicle or JobDriver_RemoveFuelFromVehicle)||
+                __instance.job.targetA.Thing is not VehiclePawn v||!SealedTank.Orbital(v))return;
+            __instance.FailOn(()=>!v.Spawned||!SealedTank.Serviceable(v)||
+                (__instance is JobDriver_RepairVehicle ? !SealedTank.Repairable(v) : !SealedTank.Converted(v)));
+        }
+    }
+    // VF's turret jobs only fill cargo. Patriot crews service the arms directly.
+    [HarmonyPatch(typeof(WorkGiver_RefuelVehicleTurret),"JobAvailable")]
+    static class NoResupplyJobs {
         static bool Prefix(VehiclePawn __1)=>!SealedTank.Orbital(__1);
     }
     [HarmonyPatch(typeof(VehicleStatHandler),"get_NeedsRepairs")]
     static class NoRepairJobs {
-        static bool Prefix(VehiclePawn ___vehicle)=>!SealedTank.Orbital(___vehicle);
+        static bool Prefix(VehiclePawn ___vehicle)=>SealedTank.Repairable(___vehicle);
     }
     // World caravans bypass VehicleStatHandler.NeedsRepairs and directly
     // scan every component, which otherwise advertises a perpetual repair job.
@@ -154,15 +256,29 @@ namespace Patriot {
             var vehicles=__instance.VehiclesListForReading;
             if(!vehicles.Exists(SealedTank.Orbital))return;
             foreach(var v in vehicles){
-                if(SealedTank.Orbital(v))continue;
+                if(!SealedTank.Repairable(v))continue;
                 foreach(var c in v.statHandler.ComponentsPrioritized)if(c.HealthPercent<1)return;
             }
             SetRepairFlag(__instance,false);
         }
     }
+    // VF stops after the first damaged component in the entire caravan.
+    // A sealed hull at the front must not starve every vehicle behind it.
+    [HarmonyPatch(typeof(VehicleCaravan),nameof(VehicleCaravan.RepairAllVehicles),new[]{typeof(int)})]
+    static class CaravanRepairOrder {
+        static readonly List<VehicleComponent> None=new();
+        static List<VehicleComponent> EligibleParts(VehicleStatHandler stats){
+            var parts=stats.ComponentsPrioritized;
+            return parts.Count==0||SealedTank.Repairable(parts[0].vehicle)?parts:None;
+        }
+        static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)=>
+            Transpilers.MethodReplacer(code,
+                AccessTools.PropertyGetter(typeof(VehicleStatHandler),nameof(VehicleStatHandler.ComponentsPrioritized)),
+                AccessTools.Method(typeof(CaravanRepairOrder),nameof(EligibleParts)));
+    }
     [HarmonyPatch(typeof(VehicleComponent),"HealComponent")]
     static class NoFieldRepairs {
-        static bool Prefix(VehicleComponent __instance)=>!SealedTank.Orbital(__instance.vehicle);
+        static bool Prefix(VehicleComponent __instance)=>SealedTank.Repairable(__instance.vehicle);
     }
     // VF's inventory, caravan, chamber unloading and automatic reload APIs
     // can all bypass the usual reload button. The landing code supplies the

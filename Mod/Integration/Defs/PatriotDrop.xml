@@ -7,7 +7,7 @@
     <inclusionCost>2500</inclusionCost>
     <category>Vehicles</category>
     <role>An Exosuit equipped with a rocket launcher and a gatling gun, offering reliable flexibility against both heavy units and swarms of smaller targets.</role>
-    <catalogueDetails>One delivery per hire. Throwing the beacon spends the charge. Crushes everyone and everything in the 3 × 3 landing zone, including friendlies. Overhead mountains block the drop. Carries 1,000 rounds and 14 rockets. E-710 is a Super Earth trade secret. No refueling, repairs or rearming.</catalogueDetails>
+    <catalogueDetails>One delivery per hire. Throwing the beacon spends the charge. Crushes everyone and everything in the 3 × 3 landing zone, including friendlies. Overhead mountains block the drop. Carries 1,000 rounds and 14 rockets. E-710 is a Super Earth trade secret. Refueling, repairs and rearming each require a separate retrofit.</catalogueDetails>
     <code>LDRULDD</code>
     <authoredCode>true</authoredCode>
     <iconPath>UI/Patriot45</iconPath>

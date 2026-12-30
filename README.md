@@ -1,17 +1,33 @@
 # SEAF Vehicles: Patriot
 
-**RimWorld 1.7** · **0.1.21** · **Vanilla and Combat Extended**
+**RimWorld 1.7** · **0.1.21.1** · **Functional retrofit experiment** · **Vanilla and Combat Extended**
 
 [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22** adds the EXO-45 Patriot to Super Destroyer's Galactic War Table. Hire a destroyer, reserve a Patriot in a colonist's loadout and mark an outdoor landing site. One beacon delivers one single-seat exosuit. Keep the entire 3 × 3 landing area clear.
 
 - Give vehicle orders or take direct control. In Pilot mode, use WASD to walk, Shift for full speed and the mouse to aim. Left click fires a rocket. Right click fires the minigun in bursts with vanilla combat or continuously after spin-up with CE.
 - Queue mounted stratagems while moving. The torso tracks the target while the legs can step sideways or backwards.
-- Manage a sealed supply of E-710, 14 rockets and 1,000 minigun rounds. A disabled arm loses its weapon. Leg damage slows the suit. The orbital model cannot be repaired, rearmed or refueled.
+- Manage a sealed supply of E-710, 14 rockets and 1,000 minigun rounds. A disabled arm loses its weapon. Leg damage slows the suit. A factory suit stays sealed until you install the corresponding retrofit.
 - Arm the Hellbomb with one click and start its ten-second countdown with a second. The pilot stays aboard until ordered out. Destroying an armed suit detonates it immediately.
+
+## Testing the retrofits
+
+Use a copy of a colony. This experimental build replaces the regular Patriot for the duration of the test and shares its package ID. To return to production, restore the normal mod and the pre-test save. Avoid opening an experimental save with an older build.
+
+Park the Patriot, disembark and open **Customize**. Choose any of the three upgrades in any order. Haulers deliver the materials and constructors do the work. Vehicle Framework provides the upgrade tree. Each suit retains its own configuration and uses the production model.
+
+| Upgrade | Steel | Components | Effect |
+| --- | ---: | ---: | --- |
+| Steel | 180 | 4 | Enables repairs, including destroyed limbs. Adds 440 kg and reduces sharp and blunt armor by 20%. Existing damage remains. |
+| Chemfuel | 75 | 6 | Enables refueling. The new tank starts empty. Acceleration drops by 20%. Top speed falls from 3.70 to 2.96 cells per second before movement modifiers. |
+| Rearm | 60 | 4 | Enables direct ammunition deliveries to both functional arms while parked. Capacity and weapon performance stay the same. |
+
+Removing the chemfuel system restores the exact sealed E-710 reserve. Drain any remaining chemfuel before removing the system to avoid losing it. The fuel gauge controls the refueling target.
+
+With **Auto-rearm** enabled, haulers take matching ammunition to the weapons directly. At a machining table, 14 steel and 2 chemfuel make 250 Patriot rotary rounds. Another bill uses 14 steel and 8 chemfuel to make 2 Patriot rockets. Cargo space stays at 80 kg.
 
 ## What this checkout contains
 
-This is the source for `mow.seafvehicles.patriot` version 0.1.21. See the [version history](CHANGELOG.md) and [build record](build-info.json) for the matching package.
+This is the source for `mow.seafvehicles.patriot` version 0.1.21.1. See the [version history](CHANGELOG.md) and [build record](build-info.json) for the matching package.
 
 **A clone can compile both assemblies but cannot run as a standalone mod.** The game also needs five model and animation data files, textures and sounds. These are excluded along with game files and third-party binaries. The [player guide](Mod/README.txt) describes a complete packaged installation. Keep the source checkout outside the game's Mods directory.
 
@@ -27,7 +43,7 @@ Use the Super Destroyer package with ID `mow.superdestroyer`. The earlier player
 
 ## Build the assemblies
 
-Use Python 3.11 or newer, a .NET SDK with C# 10 support and local copies of the game and dependencies. The release used RimWorld 1.7.5041 rev1065, SDK 6.0.202, Harmony 3.0.5.0, Vehicle Framework 1.7.2537 and Vehicle Physics 1.3.5. Both backends used Super Destroyer 0.4.96. The CE build used Combat Extended 17.8.
+Use Python 3.11 or newer, a .NET SDK with C# 10 support and local copies of the game and dependencies. The release used RimWorld 1.7.5041 rev1065, SDK 6.0.202, Harmony 3.0.5.0, Vehicle Framework 1.7.2537 and Vehicle Physics 1.3.5. Both backends used Super Destroyer 0.4.96.1. The CE build used Combat Extended 17.8.
 
 Run the following in PowerShell from the checkout. Enter the game directory containing `Assembly-CSharp.dll` and the Workshop directory for app 294100. Adjust individual variables if the mods are installed elsewhere. The script reads local references and writes only under `Build/`.
 
@@ -55,6 +71,7 @@ Verification checks the source, package text, game version, compiler, reference 
 | --- | --- |
 | Loadout, drop and beacon queue | [DropCall](Source/DropCall.cs), [Orbital](Source/Orbital.cs), [MountedLauncher](Source/MountedLauncher.cs) |
 | Movement and pilot controls | [WalkerPhysics](Source/WalkerPhysics.cs), [Pilot](Source/Pilot.cs), [PilotAim](Source/PilotAim.cs) |
+| Retrofits and service | [Upgrade nodes](Mod/Integration/Defs/PatriotRetrofits.xml), [Retrofit](Source/Retrofit.cs), [SealedTank](Source/SealedTank.cs), [Rearm](Source/Rearm.cs), [Jobs and bills](Mod/Integration/Defs/PatriotService.xml) |
 | Damage and weapons | [Armor](Source/Armor.cs), [Weapons](Source/Weapons.cs), [AutomaticFire](Source/AutomaticFire.cs) |
 | Drawing and effects | [RigData](Source/RigData.cs), [Raster](Source/Raster.cs), [Lamps](Source/Lamps.cs) |
 | Definitions | [Common](Mod/Common/Defs/), [Integration](Mod/Integration/Defs/), [Vanilla](Mod/Vanilla/Defs/), [CE](Mod/CE/Defs/) |

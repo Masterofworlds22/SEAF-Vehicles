@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <Vehicles.UpgradeTreeDef>
+    <defName>SEAF_PatriotRetrofits</defName>
+    <nodes>
+      <li>
+        <key>SEAF_Steel</key>
+        <label>Steel retrofit</label>
+        <description>Replace the titanium alloy with locally repairable steel. Constructors can repair the hull and rebuild broken limbs. The heavier plates add 440 kg and reduce sharp and blunt protection by 20%. Fitting them leaves existing damage in place.</description>
+        <icon>UI/Gizmos/Gizmo_RepairVehicles</icon>
+        <work>4200</work>
+        <gridCoordinate>(10, 5)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats>
+              <li><def>Mass</def><value>440</value></li>
+              <li><def>RepairRate</def><value>12</value></li>
+            </vehicleStats>
+          </li>
+          <li Class="Patriot.Retrofit"><kind>Steel</kind></li>
+        </upgrades>
+        <ingredients>
+          <Steel>180</Steel>
+          <ComponentIndustrial>4</ComponentIndustrial>
+        </ingredients>
+      </li>
+      <li>
+        <key>SEAF_Chemfuel</key>
+        <label>Chemfuel retrofit</label>
+        <description>Fit a refillable chemfuel tank. It starts empty. Top speed and acceleration drop by 20%. Drain the tank before removing it or lose the remaining chemfuel. Removal reconnects the sealed E-710 reserve.</description>
+        <icon>Things/Item/Resource/Chemfuel</icon>
+        <work>3200</work>
+        <gridCoordinate>(10, 11)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.Retrofit"><kind>Chemfuel</kind></li>
+        </upgrades>
+        <ingredients>
+          <Steel>75</Steel>
+          <ComponentIndustrial>6</ComponentIndustrial>
+        </ingredients>
+      </li>
+      <li>
+        <key>SEAF_Rearm</key>
+        <label>Rearm retrofit</label>
+        <description>Fit service ports on both arms. Haulers can replenish the parked suit with Patriot rotary rounds and rockets made at a machining table. Broken arms need repairs first. The existing ammunition stays in place.</description>
+        <icon>UI/Gizmos/Reload</icon>
+        <work>2400</work>
+        <gridCoordinate>(10, 17)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.Retrofit"><kind>Rearm</kind></li>
+        </upgrades>
+        <ingredients>
+          <Steel>60</Steel>
+          <ComponentIndustrial>4</ComponentIndustrial>
+        </ingredients>
+      </li>
+    </nodes>
+  </Vehicles.UpgradeTreeDef>
+</Defs>

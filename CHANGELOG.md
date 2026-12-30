@@ -1,5 +1,13 @@
 # SEAF Vehicles version history
 
+## 0.1.21.1 · Experimental Patriot retrofits
+
+- Add independent Vehicle Framework upgrades to each Patriot in Vanilla and Combat Extended. Factory suits keep the original service restrictions and model.
+- Fit steel plates to allow repairs, including broken arms and legs. Add 440 kg and reduce sharp and blunt armor on all six sections by 20%.
+- Fit a refillable chemfuel system with 80% of the factory top speed and acceleration. Preserve the sealed E-710 reserve separately, including empty tanks.
+- Fit rearm ports to let haulers load both weapons from matching Patriot ammunition. Add two machining table bills and an Auto-rearm toggle. Keep the original magazine capacities, damage and fire controls.
+- Test on a separate save. This experimental build uses the standard package ID.
+
 ## 0.1.21 · First delivery
 
 - Prepare the Patriot model and first-use code in the background when a ship with a Patriot goes on order or an eligible colony loads. Ask Vehicle Framework for pathfinding data only when its worker is available.

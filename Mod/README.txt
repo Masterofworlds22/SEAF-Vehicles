@@ -1,11 +1,48 @@
-SEAF Vehicles: Patriot 0.1.21
+SEAF Vehicles: Patriot 0.1.21.1
 EXO-45 Patriot for RimWorld 1.7
+Experimental retrofit build
+
+This build uses the normal Patriot package ID. Keep the regular folder
+outside Mods while testing and load a copy of your colony. To go back,
+restore the regular folder and the save you made before this test.
+Do not load a converted suit with the older mod.
 
 Install
 Extract the SEAFVehiclesPatriot folder into RimWorld/Mods. The path should end in
 Mods/SEAFVehiclesPatriot/About/About.xml. Enable SEAF Vehicles: Patriot after Super Destroyer,
 Vehicle Framework and Vehicle Physics. Harmony must be active. Leave the
 Patriot practice range disabled.
+
+Retrofitting a Patriot
+Park the suit, shut down the engine and let the pilot out. Select the
+Patriot and open Customize. Choose any retrofit and start the work.
+Haulers bring materials and constructors fit them. All three can be
+installed together, in any order. They use the standard Vehicle Framework
+interface. The exosuit looks the same after conversion.
+
+Steel retrofit (180 steel, 4 components)
+The suit weighs 2,640 kg instead of 2,200 kg. Steel reduces sharp and
+blunt armor by 20% on every section. Health and heat protection stay the
+same. Have a constructor repair the suit, including any broken limbs.
+Fitting the plates alone leaves all existing damage in place.
+
+Chemfuel retrofit (75 steel, 6 components)
+The new tank starts empty. Allow haulers to refuel it with chemfuel.
+Set the target on the fuel gauge. Acceleration drops by 20% in
+Vehicle Physics. Top speed drops from 3.70 to 2.96
+cells per second before terrain and gait modifiers. The sealed E-710
+reserve stays with the suit. Removing the retrofit reconnects that exact
+reserve and discards any remaining chemfuel. Drain the tank first if
+you want to recover the chemfuel.
+
+Rearm retrofit (60 steel, 4 components)
+Research Machining. Make Patriot ammunition at a machining table.
+  250 rotary rounds cost 14 steel and 2 chemfuel.
+  2 rockets cost 14 steel and 8 chemfuel.
+Leave Auto-rearm on and keep the suit parked. Haulers take ammunition
+from the map directly to each working arm. They can top up a partly used
+magazine. Placing rounds in cargo does not load them. Broken arms need
+repairs before they can accept ammunition.
 
 Explosion and landing effects
 For the full Hellbomb fireball, mushroom cloud and debris, use Cinematic
@@ -48,7 +85,7 @@ First delivery
    for startup. Use Turn on if the suit is undrafted.
 
 Lights
-A pilot able to operate the suit and a supply of E-710 power the front
+An able pilot and fuel in the active tank power the front
 light bars and rear lamps. The red lamps on the hips sit below the two
 dark red fuel cans. They brighten under braking, including in reverse.
 The lamp faces stay lit after dark and cast no light on the map. A damaged
@@ -144,16 +181,15 @@ do not deal damage or ignite nearby tiles.
 Existing saves retain the condition of each exterior zone. Older saves
 with a single shell use its remaining percentage across all six zones.
 The change does not replenish fuel or ammunition.
-Back up an existing save before upgrading. Keep saves made with this
-version on 0.1.10 or later.
+Keep this experimental save separate from your regular colony.
 
-The orbital EXO-45 runs on E-710. Its refining process is a Super Earth
-trade secret. No colony can refill the sealed tank, repair the hull or
-reload either arm. Spare rounds in cargo do not replenish the magazines.
+A factory EXO-45 runs on E-710. Its refining process is a Super Earth
+trade secret. The factory tank cannot be refilled. Each service option
+requires its own retrofit.
 The 600-unit tank holds about two game days of steady walking at the
 default rate of 300 units per day. A powered suit at rest uses a quarter
 of that rate. Shut down while parked to save fuel and quiet the engine.
-World travel uses E-710 too. Older tanks keep their remaining percentage.
+World travel uses fuel from the active tank. Older tanks keep their remaining percentage.
 At 20% the pilot gets a warning. At zero the engine and guns shut down.
 The pilot can still disembark and the Hellbomb has independent power.
 
@@ -184,6 +220,6 @@ drop without refunding the charge. Existing suits stay in place.
 
 Compatibility
 Built for RimWorld 1.7.5041, Harmony 3.0.5.0, Vehicle Framework 1.7.2537,
-Vehicle Physics 1.3.5 and Super Destroyer 0.4.96.
+Vehicle Physics 1.3.5 and Super Destroyer 0.4.96.1.
 Combat Extended is optional (tested with 17.8).
 Keep SEAF Vehicles: Patriot enabled in saves containing its contracts or vehicles.

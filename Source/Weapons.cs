@@ -59,7 +59,7 @@ namespace Patriot {
 
 #endif
     static partial class Scene {
-        static ThingDef Magazine(VehicleTurret t)=>TD(t.key=="rotary"?"Ammo_SEAF_EXO45_AP":"Ammo_SEAF_EXO45_HEAT");
+        internal static ThingDef Magazine(VehicleTurret t)=>TD(t.key=="rotary"?"Ammo_SEAF_EXO45_AP":"Ammo_SEAF_EXO45_HEAT");
         sealed class Shot {
             internal ProjectileActor actor;
             internal int tick,arm,serial,end=-1;

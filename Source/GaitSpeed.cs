@@ -7,13 +7,18 @@ namespace Patriot {
     // VF caches stats by pawn. A strafe belongs to the hull, regardless of
     // which one the player currently has selected. Worker reads stay safe.
     public sealed class GaitSpeed:VehicleStatPart {
-        sealed class Factor { internal volatile float value=1; }
+        sealed class Factor { internal volatile float value=1,power=1; }
         static readonly ConditionalWeakTable<VehiclePawn,Factor> factors=new();
         internal static void Attach(VehiclePawn v){
             factors.GetOrCreateValue(v);
             // VF also caches the overall condition separately from component
             // health. Recompute both once on registration without repairing parts.
             v.statHandler.MarkAllDirty();
+        }
+        internal const float ChemfuelPower=.8f;
+        internal static void SetPower(VehiclePawn v,bool converted){
+            factors.GetOrCreateValue(v).power=converted ? ChemfuelPower : 1f;
+            v.statHandler.MarkStatDirty(VehicleStatDefOf.MoveSpeed);
         }
         internal const float LimpRate=.65f;
         internal static float Rate(float side,Loss damage)=>
@@ -27,8 +32,9 @@ namespace Patriot {
             vehicle.statHandler.MarkStatDirty(VehicleStatDefOf.MoveSpeed);
         }
         public override float TransformValue(VehiclePawn v,float value)=>
-            v!=null&&factors.TryGetValue(v,out var f)?value*f.value:value;
+            v!=null&&factors.TryGetValue(v,out var f)?value*f.value*f.power:value;
         public override string ExplanationPart(VehiclePawn v)=>
-            v!=null&&factors.TryGetValue(v,out var f)?"EXO-45 gait × "+f.value.ToString("0.000"):null;
+            v!=null&&factors.TryGetValue(v,out var f)?"EXO-45 gait × "+f.value.ToString("0.000")+
+                (f.power<1?"\nChemfuel engine × "+f.power.ToString("0.00"):""):null;
     }
 }

@@ -121,7 +121,7 @@
   <Vehicles.VehicleDef ParentName="BaseVehiclePawn">
     <defName>SEAF_EXO45_Patriot</defName>
     <label>EXO-45 Patriot</label>
-    <description>Single-pilot exosuit delivered by Super Destroyer. Carries a rotary cannon, fourteen rockets and a beacon launcher. Its footsteps can crush buildings and living creatures. Losing an arm disables that weapon. Losing one or both legs slows the suit to 65% speed. A limping Patriot cannot breach walls or closed doors. It can still crush furniture, barricades and sandbags.\n\nThe power unit and cockpit are part of the chassis. It runs on E-710, a Super Earth trade secret. The colony cannot refill its sealed tank, repair the armor or reload either arm. Turn the suit off to conserve fuel. The tank holds about two days of steady walking. Click Self-destruct once to arm for 30 seconds and again to start a 10-second countdown. Destruction while armed triggers an immediate blast. The pilot stays aboard.</description>
+    <description>Single-pilot exosuit delivered by Super Destroyer. Carries a rotary cannon, fourteen rockets and a beacon launcher. Its footsteps can crush buildings and living creatures. Losing an arm disables that weapon. Losing one or both legs slows the suit to 65% speed. A limping Patriot cannot breach walls or closed doors. It can still crush furniture, barricades and sandbags.\n\nThe power unit and cockpit are part of the chassis. It runs on E-710, a Super Earth trade secret. The factory configuration has a sealed tank, titanium alloy armor and fixed magazines. Use the Customize tab to fit a chemfuel engine, repairable steel plating or reloadable weapons separately. Turn the suit off to conserve fuel. The tank holds about two days of steady walking. Click Self-destruct once to arm for 30 seconds and again to start a 10-second countdown. Destruction while armed triggers an immediate blast. The pilot stays aboard.</description>
     <graphicData>
       <texPath>Things/Vehicle/EXO45/Patriot</texPath>
       <graphicClass>Vehicles.Graphic_Vehicle</graphicClass>
@@ -273,6 +273,9 @@
       </li>
     </components>
     <comps>
+      <li Class="Vehicles.CompProperties_UpgradeTree">
+        <def>SEAF_PatriotRetrofits</def>
+      </li>
       <li Class="Vehicles.CompProperties_FueledTravel">
         <compClass>Patriot.SealedTank</compClass>
         <fuelType>SEAF_E710Fuel</fuelType>

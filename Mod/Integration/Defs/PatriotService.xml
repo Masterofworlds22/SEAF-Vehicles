@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <WorkGiverDef>
+    <defName>SEAF_RearmPatriot</defName>
+    <label>rearm Patriot</label>
+    <giverClass>Patriot.WorkGiver_RearmPatriot</giverClass>
+    <workType>Hauling</workType>
+    <verb>rearm</verb>
+    <gerund>rearming</gerund>
+    <priorityInType>80</priorityInType>
+    <requiredCapacities><li>Manipulation</li></requiredCapacities>
+  </WorkGiverDef>
+  <JobDef>
+    <defName>SEAF_RearmPatriot</defName>
+    <driverClass>Patriot.JobDriver_RearmPatriot</driverClass>
+    <reportString>Rearming TargetA with TargetB.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+
+  <RecipeDef Name="SEAF_PatriotAmmunition" Abstract="True">
+    <workSkill>Crafting</workSkill>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <effectWorking>Smith</effectWorking>
+    <soundWorking>Recipe_Smith</soundWorking>
+    <researchPrerequisite>Machining</researchPrerequisite>
+    <recipeUsers><li>TableMachining</li></recipeUsers>
+    <fixedIngredientFilter>
+      <thingDefs>
+        <li>Steel</li>
+        <li>Chemfuel</li>
+      </thingDefs>
+    </fixedIngredientFilter>
+  </RecipeDef>
+  <RecipeDef ParentName="SEAF_PatriotAmmunition">
+    <defName>SEAF_LoadPatriotRounds</defName>
+    <label>make 250 Patriot rotary rounds</label>
+    <description>Make a belt of 250 rounds for a Patriot with the rearm retrofit.</description>
+    <jobString>Making Patriot rotary rounds.</jobString>
+    <workAmount>1600</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>Steel</li></thingDefs></filter><count>14</count></li>
+      <li><filter><thingDefs><li>Chemfuel</li></thingDefs></filter><count>2</count></li>
+    </ingredients>
+    <products><Ammo_SEAF_EXO45_AP>250</Ammo_SEAF_EXO45_AP></products>
+  </RecipeDef>
+  <RecipeDef ParentName="SEAF_PatriotAmmunition">
+    <defName>SEAF_LoadPatriotRockets</defName>
+    <label>make 2 Patriot rockets</label>
+    <description>Make two rockets for a Patriot with the rearm retrofit.</description>
+    <jobString>Assembling Patriot rockets.</jobString>
+    <workAmount>2200</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>Steel</li></thingDefs></filter><count>14</count></li>
+      <li><filter><thingDefs><li>Chemfuel</li></thingDefs></filter><count>8</count></li>
+    </ingredients>
+    <products><Ammo_SEAF_EXO45_HEAT>2</Ammo_SEAF_EXO45_HEAT></products>
+  </RecipeDef>
+</Defs>
