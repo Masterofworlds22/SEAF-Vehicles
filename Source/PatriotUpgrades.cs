@@ -233,7 +233,22 @@ namespace Patriot {
         }
         static void Icon(Rect r,Fitting f,bool locked){
             var previous=GUI.color;
-            if(f.node?.key is "SEAF_RightBlank" or "SEAF_LeftBlank"||f.Factory&&f.slot==ExoSlot.Roof){
+            if(f.slot==ExoSlot.Armor&&!f.Factory){
+                // Tiny overlapping plates with exposed bolts, or a continuous
+                // shell. Keep both glyphs legible at the smallest tab size.
+                bool bolted=f.node.key==PlateConversion.Bolted;
+                Color edge=locked?Muted:Pale;
+                Frame(new Rect(r.x+7,r.y+5,30,31),Line,edge);
+                Box(new Rect(r.x+9,r.y+7,26,3),Muted);
+                if(bolted){
+                    Box(new Rect(r.x+7,r.y+20,30,2),Surface);
+                    for(int i=0;i<4;i++)
+                        Box(new Rect(r.x+11+18*(i%2),r.y+12+15*(i/2),4,4),edge);
+                }else{
+                    Box(new Rect(r.x+12,r.y+14,20,13),Surface);
+                    Box(new Rect(r.x+15,r.y+17,14,7),Gold);
+                }
+            }else if(f.node?.key is "SEAF_RightBlank" or "SEAF_LeftBlank"||f.Factory&&f.slot is ExoSlot.Roof or ExoSlot.Armor){
                 GUI.color=locked?Muted:Pale;
                 Widgets.DrawTextureFitted(r.ContractedBy(5),TexButton.Minus,1);
             }else{
@@ -247,7 +262,18 @@ namespace Patriot {
         static void StationReadout(VehiclePawn v,ExoSlot slot,Rect r){
             var fuel=(SealedTank)v.CompFueledTravel;
             string status,reading;
-            if(slot==ExoSlot.Roof){
+            if(slot==ExoSlot.Armor){
+                string Rating(string key){
+                    float value=v.statHandler.GetComponent(key).ArmorRating(DamageArmorCategoryDefOf.Sharp,out _);
+#if SD_CE
+                    return value.ToString("0.#")+" mm";
+#else
+                    return value.ToString("P0");
+#endif
+                }
+                status=fuel.steel?"Repairable steel":"Titanium alloy";
+                reading="Hull  "+Rating("Hull")+"    Limb  "+Rating("LegLeft");
+            }else if(slot==ExoSlot.Roof){
                 status=fuel.Station==Walker.RoofKit.Empty?"Empty mount":fuel.roofEnabled?"Auto-targeting on":"Auto-targeting off";
                 reading=fuel.Station switch{
                     Walker.RoofKit.MachineGun=>$"Belt  {fuel.roofRounds} / {RoofDrive.Capacity}",
@@ -271,10 +297,11 @@ namespace Patriot {
             var request=menu.Resolve(v,choice);
             var current=menu.Equipped(tree,section);
             bool fitted=menu.Installed(tree,choice),pending=request.job==Job.Cancel;
-            bool removing=pending?tree.upgrade.Removal:request.job==Job.Remove;
             bool restoring=choice.Factory&&!fitted&&current?.node!=null;
+            bool removing=restoring||(pending?tree.upgrade.Removal:request.job==Job.Remove);
             bool needs=Fittings.Locked(tree,choice.node)!=null;
-            var cost=request.node??(restoring?current.node:choice.node);
+            var cost=request.node??menu.Bill(choice,current);
+            bool conversion=cost?.key==PlateConversion.Order;
             string state=pending?"In progress":fitted?"Installed":needs?"Locked":
                 request.job==Job.None?"Unavailable":"Available";
             float x=panel.x+14,w=panel.width-28,y=panel.y;
@@ -284,13 +311,15 @@ namespace Patriot {
             float floor=panel.yMax-68;
             float supplies=floor-84;
             var body=new Rect(x,y+46,w,supplies-y-51);
-            Paragraph(body,choice.description);
+            Paragraph(body,conversion?cost.description:choice.description);
             Box(new Rect(x,supplies,w,1),Line);
             if(fitted&&Fitting.Single(section)&&!pending){
-                Label(new Rect(x,supplies+6,w,25),choice.Factory?"Factory configuration":"Current configuration",Muted);
+                Label(new Rect(x,supplies+6,w,25),section==ExoSlot.Armor?"Sharp armor at full condition":
+                    choice.Factory?"Factory configuration":"Current configuration",Muted);
                 StationReadout(v,section,new Rect(x,supplies+34,w,35));
                 Box(new Rect(x,floor,w,1),Line);
                 Label(new Rect(x,floor+9,w,49),tree.Upgrading?"Finish or cancel the current job first.":
+                    section==ExoSlot.Armor?"Select another option above to change the armor.":
                     "Select another option above to change this "+(section==ExoSlot.Roof?"mount.":"arm."),Muted,wrap:true);
                 return;
             }
@@ -305,7 +334,8 @@ namespace Patriot {
             }else if(Fitting.Single(section)&&current!=null)
                 Right(new Rect(x+w*.36f,supplies+6,w*.64f,25),"Fitted  "+current.caption,Muted);
             var row=new Rect(x,supplies+35,w,35);
-            if(removing||restoring)Label(row,choice.Factory?"Restores the standard loadout for this slot.":
+            if(removing||restoring)Label(row,section==ExoSlot.Armor?"Keeps the hull material. Some supplies will be lost.":
+                choice.Factory?"Restores the standard loadout for this slot.":
                 value>0?"Some materials are lost on removal.":"Restores the original finish.",Muted);
             else if(cost?.ingredients?.Count>0){
                 int n=cost.ingredients.Count;
@@ -334,7 +364,8 @@ namespace Patriot {
                 var bar=new Rect(info.x,info.y+34,info.width,5);
                 Box(bar,Line);bar.width*=done;Box(bar,Gold);
             }else{
-                string hint=request.reason??(request.job==Job.Replace?"Replaces "+current.caption+" on completion.":
+                string hint=request.reason??(conversion?"Credits the fitted bolted kit.":
+                    request.job==Job.Replace?"Replaces "+current.caption+" on completion.":
                     request.job==Job.Remove&&choice.Factory?"Removes "+current.caption+".":
                     request.job==Job.Fit&&value>0?"Haulers and constructors will fit this kit.":"");
                 if(hint.Length>0)Label(info,hint,needs?Gold:Muted,wrap:true);
@@ -349,8 +380,9 @@ namespace Patriot {
             }
             bool enabled=request.job!=Job.None;
             string verb=request.job switch{
-                Job.Cancel=>"Cancel job",Job.Remove=>choice.Factory?section==ExoSlot.Roof?"Remove weapon":"Restore factory":"Remove",
-                Job.Replace=>"Replace",Job.Fit=>"Install",_=>fitted?"Installed":needs?"Locked":"Install"
+                Job.Cancel=>"Cancel job",Job.Remove=>section==ExoSlot.Armor?"Remove plates":
+                    choice.Factory?section==ExoSlot.Roof?"Remove weapon":"Restore factory":"Remove",
+                Job.Replace=>conversion?"Weld plates":"Replace",Job.Fit=>"Install",_=>fitted?"Installed":needs?"Locked":"Unavailable"
             };
             bool warning=request.job is Job.Remove or Job.Cancel;
             var ink=enabled?(warning?Rust:Gold):Muted;
@@ -366,7 +398,7 @@ namespace Patriot {
                 if(request.job==Job.Remove&&value>0){
                     string fuel=cost.key=="SEAF_Chemfuel"?" Any remaining chemfuel will be lost.":"";
                     Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
-                        "Remove "+choice.title+"? Only part of the materials will be recovered."+fuel,Confirm,true));
+                        "Remove "+cost.label+"? Only part of the materials will be recovered."+fuel,Confirm,true));
                 }else Confirm();
             }
         }
@@ -380,46 +412,23 @@ namespace Patriot {
                 Widgets.EndScrollView();
             }else Label(r,text,Pale,GameFont.Small,TextAnchor.UpperLeft,true);
         }
-        // When real armor or motor nodes are defined the regular VF controls
-        // above replace this read-only panel without a second upgrade system.
         void DrawProvision(VehiclePawn v,Rect r){
-            bool armor=section==ExoSlot.Armor,steel=((SealedTank)v.CompFueledTravel).steel;
             Frame(r,Surface,Line);
             float x=r.x+16,w=r.width-32,y=r.y+12;
-            Label(new Rect(x,y,w-111,34),armor?steel?"Steel plating":"Titanium alloy":"Stock motors",Pale,GameFont.Medium);
+            Label(new Rect(x,y,w-111,34),"Stock motors",Pale,GameFont.Medium);
             Right(new Rect(x+w-100,y+2,100,30),"Installed",Green);
-            string note=armor?(steel?"Repairable steel reduces sharp and blunt protection by 20%.":"The factory alloy protects the chassis and limbs. The steel retrofit allows field repairs."):
-                "Destroying either leg makes the Patriot limp. The Steel retrofit lets constructors rebuild destroyed legs.";
-            Label(new Rect(x,y+44,w,84),note,Pale,GameFont.Small,TextAnchor.UpperLeft,true);
+            Label(new Rect(x,y+44,w,84),"Destroying either leg makes the Patriot limp. The Steel retrofit lets constructors rebuild destroyed legs.",
+                Pale,GameFont.Small,TextAnchor.UpperLeft,true);
             Box(new Rect(x,y+127,w,1),Line);
-            if(armor){
-                Label(new Rect(x,y+142,w*.45f,27),"Armor concepts",Muted);
-                Right(new Rect(x+w*.45f,y+142,w*.55f,27),"Increasing protection →",Muted);
-                string[] concepts={"Bolted","Welded","Spaced","ERA"};
-                float span=(w-3*12)/4;
-                for(int i=0;i<4;i++){
-                    var chip=new Rect(x+i*(span+12),y+179,span,68);
-                    if(i>0)Box(new Rect(chip.x-12,chip.y+34,12,1),Line);
-                    Frame(chip,new Color(.08f,.115f,.134f),Line);
-                    Vector2 center=new Vector2(chip.center.x,chip.y+18);
-                    for(int j=0;j<=i;j++){
-                        var point=center+Vector2.right*((j-i*.5f)*8);
-                        LineTo(point+new Vector2(-2,7),point+new Vector2(2,-7),Muted,5);
-                    }
-                    Center(new Rect(chip.x,chip.y+34,chip.width,27),concepts[i],Muted);
-                }
-                Label(new Rect(x,y+258,w,48),"These armor concepts cannot be fitted yet.",Muted,wrap:true);
-            }else{
-                for(int i=0;i<2;i++){
-                    float top=y+144+i*56;
-                    float health=v.statHandler.GetComponent(i==0?"LegLeft":"LegRight")?.HealthPercent??0;
-                    Label(new Rect(x,top,160,24),i==0?"Left leg":"Right leg",Pale);
-                    Right(new Rect(x+w-110,top,110,24),health.ToString("P0"),health>0?Green:Rust);
-                    Box(new Rect(x,top+30,w,5),Line);
-                    Box(new Rect(x,top+30,w*Mathf.Clamp01(health),5),Green);
-                }
-                Label(new Rect(x,y+262,w,48),"Motor upgrades cannot be fitted yet.",Muted,wrap:true);
+            for(int i=0;i<2;i++){
+                float top=y+144+i*56;
+                float health=v.statHandler.GetComponent(i==0?"LegLeft":"LegRight")?.HealthPercent??0;
+                Label(new Rect(x,top,160,24),i==0?"Left leg":"Right leg",Pale);
+                Right(new Rect(x+w-110,top,110,24),health.ToString("P0"),health>0?Green:Rust);
+                Box(new Rect(x,top+30,w,5),Line);
+                Box(new Rect(x,top+30,w*Mathf.Clamp01(health),5),Green);
             }
+            Label(new Rect(x,y+262,w,48),"Motor upgrades cannot be fitted yet.",Muted,wrap:true);
         }
     }
 }

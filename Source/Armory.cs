@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HarmonyLib;
 using RimWorld;
 using Vehicles;
 using Verse;
@@ -33,6 +34,48 @@ namespace Patriot {
         public ExoSlot slot;
         public string caption;
         public int order;
+        // The old steel and fasteners stay in the new kit. VF normally drops
+        // a partial refund on replacement. Never edit the shared node.
+        internal ExoNode ReuseMaterials(){
+            var spent=(ExoNode)MemberwiseClone();
+            spent.ingredients=new List<ThingDefCountClass>();
+            return spent;
+        }
+    }
+
+    // The hidden job is saved and hauled at the incremental cost. At
+    // completion only, promote it to the same installed node as a direct fit.
+    // That keeps stats, salvage and subsequent removal on the full bill.
+    [HarmonyPatch(typeof(CompUpgradeTree),nameof(CompUpgradeTree.FinishUnlock))]
+    static class PlateConversion {
+        internal const string Bolted="SEAF_Bolted",Welded="SEAF_Welded",Order="SEAF_WeldBolted";
+        static bool Prefix(CompUpgradeTree __instance,ref UpgradeNode __0){
+            if(__0 is not ExoNode {key:Order}||!SealedTank.Orbital(__instance.Vehicle))return true;
+            var tree=__instance;
+            var def=tree.Props.def;
+            if(tree.NodeUnlocking!=__0||tree.upgrade.Removal||!tree.StoredCostSatisfied||
+                def.GetNode(Bolted) is not ExoNode source||!tree.NodeUnlocked(source)||
+                def.GetNode(Welded) is not ExoNode target||tree.NodeUnlocked(target)||
+                !tree.PrerequisitesMet(target)||tree.Disabled(target))return false;
+            tree.ResetUnlock(source.ReuseMaterials());
+            __0=target;
+            return true;
+        }
+    }
+
+    // VF checks claims every 120 ticks. A constructor can finish one job
+    // and have no replacement yet. Release only those stale Patriot upgrade
+    // claims before VF looks at CurJob.def and targetA. Keep its other checks.
+    [HarmonyPatch(typeof(VehicleTargetReservation),nameof(VehicleTargetReservation.VerifyAndValidateClaimants))]
+    static class UpgradeWorkerClaims {
+        static void Prefix(VehicleTargetReservation __instance,Dictionary<Pawn,LocalTargetInfo> ___claimants){
+            if(__instance.JobDef!=JobDefOf_Vehicles.UpgradeVehicle||!SealedTank.Orbital(__instance.Vehicle))return;
+            List<Pawn> ended=null;
+            foreach(var p in ___claimants.Keys)
+                if(p.Spawned&&!p.Dead&&p.CurJob==null)(ended??=new List<Pawn>()).Add(p);
+            if(ended==null)return;
+            foreach(var p in ended)__instance.ReleaseReservationBy(p);
+        }
     }
 
     internal sealed class Fitting {
@@ -59,7 +102,7 @@ namespace Patriot {
             this.slot=slot;this.order=order;this.caption=caption;
             this.title=title;this.description=description;
         }
-        internal static bool Single(ExoSlot s)=>s is ExoSlot.LeftArm or ExoSlot.RightArm or ExoSlot.Roof;
+        internal static bool Single(ExoSlot s)=>s is ExoSlot.LeftArm or ExoSlot.RightArm or ExoSlot.Roof or ExoSlot.Armor;
         internal static ExoSlot Region(ExoSlot s)=>s==ExoSlot.Armor?ExoSlot.Core:s;
     }
 
@@ -76,6 +119,8 @@ namespace Patriot {
                 "The factory right arm carries 1,000 rotary rounds. Hold the right mouse button to fire. Refitting restores the rounds left in this gun."));
             Add(new Fitting(ExoSlot.Roof,0,"None","No auxiliary weapon",
                 "Leave the roof station empty. The stratagem launcher works independently of the auxiliary mount."));
+            Add(new Fitting(ExoSlot.Armor,0,"None","No extra plates",
+                "Keep the current hull material and remove any extra armor from the chassis, shoulders and legs. Removing plates leaves existing damage in place."));
             foreach(var n in def.nodes)if(!n.hidden)Add(new Fitting(n));
             foreach(var options in slots.Values)options.Sort((a,b)=>a.order.CompareTo(b.order));
         }
@@ -83,6 +128,7 @@ namespace Patriot {
         internal List<Fitting> For(ExoSlot s)=>slots[s];
         internal Fitting Find(UpgradeNode n){
             if(n==null)return null;
+            if(n.key==PlateConversion.Order)n=tree.GetNode(PlateConversion.Welded);
             foreach(var list in slots.Values)foreach(var item in list)if(item.node==n)return item;
             return null;
         }
@@ -102,6 +148,13 @@ namespace Patriot {
         }
         internal bool Installed(CompUpgradeTree comp,Fitting f)=>
             f.Factory?Equipped(comp,f.slot)==f:comp.NodeUnlocked(f.node);
+
+        internal UpgradeNode Bill(Fitting selected,Fitting current){
+            if(selected.Factory)return current?.node;
+            if(selected.node.key==PlateConversion.Welded&&current?.node?.key==PlateConversion.Bolted)
+                return tree.GetNode(PlateConversion.Order);
+            return selected.node;
+        }
 
         internal static bool Eligible(VehiclePawn v)=>SealedTank.Orbital(v)&&v.Spawned&&
             v.Faction==Faction.OfPlayer&&v.CompFueledTravel is SealedTank&&v.CompUpgradeTree?.Props.def!=null;
@@ -154,7 +207,7 @@ namespace Patriot {
             bool exclusive=Fitting.Single(selected.slot);
             var current=exclusive?Equipped(comp,selected.slot):null;
             if(exclusive&&selected==current)return Stop("Currently equipped.");
-            var n=selected.Factory?current?.node:selected.node;
+            var n=Bill(selected,current);
             if(n==null)return Stop("Unavailable.");
             bool remove=comp.NodeUnlocked(n);
             string why=remove?BlockedByChild(comp,n):Locked(comp,n);
@@ -162,6 +215,7 @@ namespace Patriot {
             bool swap=!remove&&current?.node!=null;
             if(swap){
                 if(n.replaces?.Contains(current.node.key)!=true)return Stop("Remove "+current.caption+" first.");
+                if(n.key==PlateConversion.Order&&Locked(comp,selected.node) is {} unavailable)return Stop(unavailable);
                 why=BlockedByChild(comp,current.node);
                 if(why!=null)return Stop(why);
             }

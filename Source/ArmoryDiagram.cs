@@ -10,6 +10,13 @@ namespace Patriot.Walker {
         internal ExoSlot SchematicRegion(int index){
             byte id=parts[index];
             if(id==0)return ExoSlot.None;
+            if(id is >=PlateLayout.First and <PlateLayout.End)return id switch{
+                >=PlateLayout.LeftArm=>ExoSlot.LeftArm,
+                >=PlateLayout.RightArm=>ExoSlot.RightArm,
+                >=PlateLayout.LeftLeg=>ExoSlot.Legs,
+                PlateLayout.Brow or PlateLayout.BrowRim or PlateLayout.Wing or PlateLayout.Rear=>ExoSlot.Roof,
+                _=>ExoSlot.Core
+            };
             if(id is >=5 and <=24 or >=31 and <=36)return ExoSlot.Legs;
             if(id==LeftBarrel||id is 3 or 4 or 26 or 28 or 29||id>=Loader.First&&id<RoofMount.First)
                 return index%Size<Size/2?ExoSlot.RightArm:ExoSlot.LeftArm;
@@ -28,7 +35,7 @@ namespace Patriot {
         internal bool Ready=>hits!=null;
         ExoSlot[] hits;
         int width,height;
-        (ArmWeapon right,ArmWeapon left,RoofKit roof,bool tank,bool service,SteelFinish finish) key;
+        (ArmWeapon right,ArmWeapon left,RoofKit roof,bool tank,bool service,SteelFinish finish,PlateKit plates) key;
         bool failed;
         internal void Release(){
             for(int i=1;i<layers.Length;i++){
@@ -40,7 +47,7 @@ namespace Patriot {
         }
         internal void Ensure(SealedTank tank){
             var appearance=(tank.Installed(0),tank.Installed(1),tank.Station,tank.Chemfuel,tank.rearm,
-                Finishes.Visible(tank.steel,tank.seamless));
+                Finishes.Visible(tank.steel,tank.seamless),SealedTank.Plates(tank.Vehicle));
             if(failed||hits!=null&&appearance==key)return;
             Release();
             key=appearance;
@@ -53,7 +60,7 @@ namespace Patriot {
         void Bake(){
             var data=LiveDriver.Rig(Scene.Root);
             var paper=new Raster(LiveDriver.PainterFor(data),Pixels);
-            var pose=new Stride(data,0,0,180){Chemfuel=key.tank,Finish=key.finish};
+            var pose=new Stride(data,0,0,180){Chemfuel=key.tank,Finish=key.finish,Plates=key.plates};
             pose.Kits[0]=key.right;pose.Kits[1]=key.left;
             pose.SetSupply(key.service);
             pose.SetRoof(key.roof);

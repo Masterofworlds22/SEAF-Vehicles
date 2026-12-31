@@ -11,6 +11,8 @@
 !/Tests/
 /Tests/*
 !/Tests/Probe.cs
+!/Tests/PlateChecks.cs
+!/Tests/ArmorBattles.cs
 !/Tools/
 /Tools/*
 !/Tools/rearm_audio.py

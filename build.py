@@ -92,6 +92,10 @@ def source_files():
     return sorted(sources.values(), key=lambda p: p.name.casefold()) + tail
 
 
+def probe_files():
+    return [ROOT / "Tests" / name for name in ("Probe.cs", "PlateChecks.cs", "ArmorBattles.cs")]
+
+
 def compile_backend(csc, backend, sources, refs, verify, probe):
     info = INFO["backends"][backend]
     if verify:
@@ -131,7 +135,7 @@ def compile_backend(csc, backend, sources, refs, verify, probe):
         built = {mod: compile_dll(mod, sources, refs, "dllSha256")}
         if probe:
             test = work / f"{backend}Proof.dll"
-            built[test] = compile_dll(test, [ROOT / "Tests/Probe.cs"], [*refs, mod], "probeDllSha256")
+            built[test] = compile_dll(test, probe_files(), [*refs, mod], "probeDllSha256")
         for path, digest in built.items():
             destination = output if path == mod else ROOT / "Build" / "Tests"
             destination.mkdir(parents=True, exist_ok=True)
@@ -159,7 +163,7 @@ def main():
         check("Roslyn", sha(csc), INFO["compilerSha256"])
         check("Trial sources", fingerprint({p.name: p for p in sources}), INFO["trialSourceSha256"])
         if args.probe:
-            check("Range probe", sha(ROOT / "Tests/Probe.cs"), INFO["probeSha256"])
+            check("Range probes", fingerprint({p.name: p for p in probe_files()}), INFO["probeSha256"])
         mod = ROOT / "Mod"
         texts = [*mod.rglob("*.xml"), mod / "README.txt"]
         for label, paths in (("source", sources), ("modText", texts)):

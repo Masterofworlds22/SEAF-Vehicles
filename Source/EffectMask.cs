@@ -27,7 +27,9 @@ namespace Patriot.Walker {
         // housing. Keep that distinction out of the gait and weapon flags.
         internal Loss Worn;
 
-        internal (Loss,Loss,int,LampState,SteelFinish,bool,(bool,sbyte,RoofKit,ArmWeapon,ArmWeapon)) Appearance=>(Damage,Worn,Heated,Lamps,Finish,Chemfuel,(Supply.installed,Supply.stroke,Roof,Kits[0],Kits[1]));
+        internal PlateKit Plates;
+        internal (Loss,Loss,int,LampState,SteelFinish,bool,(bool,sbyte,RoofKit,ArmWeapon,ArmWeapon,PlateKit)) Appearance=>
+            (Damage,Worn,Heated,Lamps,Finish,Chemfuel,(Supply.installed,Supply.stroke,Roof,Kits[0],Kits[1],Plates));
         internal Vector3 BarrelBase(int i)=>Placed(Spindle(i),rig.Sockets[2]);
         internal Vector3 BarrelTip(int i)=>Placed(Spindle(i),rig.SpindleTip);
     }
@@ -112,8 +114,8 @@ namespace Patriot.Walker {
         // A flame can shine on its own knee. Upper assemblies, their ink and
         // any nearer leg mask the flame, its smoke and sparks together.
         static int Leg(int part)=>part switch {
-            >=5 and <=14 or 31 or 32 or 35=>2,
-            >=15 and <=24 or 33 or 34 or 36=>3,
+            >=5 and <=14 or 31 or 32 or 35 or >=PlateLayout.LeftLeg and <PlateLayout.RightLeg=>2,
+            >=15 and <=24 or 33 or 34 or 36 or >=PlateLayout.RightLeg and <PlateLayout.RightArm=>3,
             _=>0
         };
         bool InFront(int i,int slot,float z){

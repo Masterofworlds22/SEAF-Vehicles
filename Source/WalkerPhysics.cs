@@ -127,7 +127,9 @@ namespace Patriot {
         static MethodBase TargetMethod()=>AccessTools.Method(AccessTools.TypeByName(
             "CH4AcKO3.VehicleTurretStabilizer.VehicleStatConverter"),"ComputeLiveProfile");
         static void Postfix(VehiclePawn __0,ref VehiclePhysicsProfile __result){
-            if(SealedTank.Converted(__0))MaxAccel(ref __result)*=GaitSpeed.ChemfuelPower;
+            if(!SealedTank.Orbital(__0)||__0.CompFueledTravel is not SealedTank tank)return;
+            float plates=tank.plates switch{PlateKit.Bolted=>.95f,PlateKit.Welded=>.90f,_=>1f};
+            MaxAccel(ref __result)*=plates*(tank.Chemfuel?GaitSpeed.ChemfuelPower:1f);
         }
     }
     // The same scale gates both ram damage and VP's order brake at a

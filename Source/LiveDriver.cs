@@ -226,9 +226,10 @@ namespace Patriot
             // here before the revision shortcut, away from the raster workers.
             var tank=Input.Vehicle.CompFueledTravel as SealedTank;
             var finish=Finishes.Visible(tank?.steel==true,tank?.seamless==true);
+            var plates=SealedTank.Plates(Input.Vehicle);
             bool chemfuel=tank?.Chemfuel==true;
-            if(finish!=Pose.Finish||chemfuel!=Pose.Chemfuel){
-                Pose.Finish=finish;Pose.Chemfuel=chemfuel;revision++;
+            if(finish!=Pose.Finish||chemfuel!=Pose.Chemfuel||plates!=Pose.Plates){
+                Pose.Finish=finish;Pose.Chemfuel=chemfuel;Pose.Plates=plates;revision++;
             }
             RefreshArms();
             if(Pose.SetSupply(tank?.rearm==true,tank?.Service?.Extension??0))revision++;

@@ -6,7 +6,8 @@ using Vehicles;
 using Verse;
 
 namespace Patriot {
-    public enum RetrofitKind { Steel, Chemfuel, Rearm, Seamless, AuxMachineGun, AuxLaser, AuxFlamer }
+    public enum RetrofitKind { Steel, Chemfuel, Rearm, Seamless, AuxMachineGun, AuxLaser, AuxFlamer, Bolted, Welded }
+    internal enum PlateKit:byte { None, Bolted, Welded }
 
     // Upgrade instances belong to shared defs. VF saves the node keys on the
     // vehicle and replays them after its comps and damage have been restored.
@@ -37,21 +38,19 @@ namespace Patriot {
             switch(kind){
                 case RetrofitKind.Steel:
                     tank.steel=installed;
-                    // A vehicle-wide armor offset would miss explicit limb
-                    // ratings. Key each change by node, leaving current HP alone.
-                    foreach(var part in v.statHandler.components){
-                        part.AddArmorModifiers.Remove(node.key);
-                        if(installed)part.AddArmorModifiers[node.key]=new List<StatModifier>{
-                            Penalty(part,DamageArmorCategoryDefOf.Sharp),
-                            Penalty(part,DamageDefOf.Blunt.armorCategory)
-                        };
-                    }
-                    v.statHandler.MarkAllDirty();
+                    ArmorOffset(v,installed,-.2f);
                     if(v.Spawned&&!loading){
                         var list=v.Map.GetComponent<ListerVehiclesRepairable>();
                         if(installed)list.NotifyVehicleTookDamage(v);
                         else list.NotifyVehicleRepaired(v);
                     }
+                    break;
+                case RetrofitKind.Bolted:
+                case RetrofitKind.Welded:
+                    var kit=kind==RetrofitKind.Bolted?PlateKit.Bolted:PlateKit.Welded;
+                    if(installed)tank.plates=kit;
+                    else if(tank.plates==kit)tank.plates=PlateKit.None;
+                    ArmorOffset(v,installed,kit==PlateKit.Bolted?.2f:.4f);
                     break;
                 case RetrofitKind.Seamless:
                     // VF replays parent and child in either order. Resolve
@@ -76,8 +75,24 @@ namespace Patriot {
             }
             StatDefOf.MarketValue.Worker.ClearCacheForThing(v);
         }
-        static StatModifier Penalty(VehicleComponent part,DamageArmorCategoryDef category)=>
-            new StatModifier{stat=category.armorRatingStat,value=-.2f*part.ArmorRating(category,out _)};
+        // VF replays upgrades in arbitrary order. Scale each offset against
+        // the unmodified component (or the vehicle def for inherited stats).
+        // Never scale an earlier refit, someone else's buff, or current HP.
+        void ArmorOffset(VehiclePawn v,bool installed,float factor){
+            foreach(var part in v.statHandler.components){
+                part.AddArmorModifiers.Remove(node.key);
+                if(!installed)continue;
+                StatModifier Offset(DamageArmorCategoryDef category){
+                    var stat=category.armorRatingStat;
+                    float basis=part.props.armor?.Find(m=>m.stat==stat)?.value??v.def.GetStatValueAbstract(stat);
+                    return new StatModifier{stat=stat,value=basis*factor};
+                }
+                part.AddArmorModifiers[node.key]=new List<StatModifier>{
+                    Offset(DamageArmorCategoryDefOf.Sharp),Offset(DamageDefOf.Blunt.armorCategory)
+                };
+            }
+            v.statHandler.MarkAllDirty();
+        }
     }
 
     // A VehiclePawn is priced as a pawn. Add the materials after RimWorld

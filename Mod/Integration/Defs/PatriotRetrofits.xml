@@ -7,7 +7,7 @@
         <key>SEAF_Steel</key>
         <slot>Core</slot><caption>Steel</caption><order>10</order>
         <label>Steel retrofit</label>
-        <description>Replace the titanium alloy with locally repairable steel. Constructors can repair the hull and rebuild broken limbs. The heavier plates add 440 kg and reduce sharp and blunt protection by 20%. Fitting them leaves existing damage in place.</description>
+        <description>Replace the titanium alloy with locally repairable steel. Constructors can repair the hull and rebuild broken limbs. Adds 440 kg and subtracts 20% of factory sharp and blunt protection. Extra plates stay fitted. Existing damage remains.</description>
         <icon>UI/Gizmos/Gizmo_RepairVehicles</icon>
         <work>4200</work>
         <gridCoordinate>(4, 4)</gridCoordinate>
@@ -201,6 +201,68 @@
         <upgrades>
           <li Class="Patriot.ArmFit"><side>0</side><weapon>Empty</weapon></li>
         </upgrades>
+      </li>
+      <li Class="Patriot.ExoNode">
+        <key>SEAF_Bolted</key>
+        <slot>Armor</slot><caption>Bolted</caption><order>10</order>
+        <label>Bolted armor</label>
+        <description>Bolt separate plates to the chassis, shoulders and legs. Adds 20% of factory sharp and blunt protection to every part, restoring repairable steel to factory ratings. Adds 120 kg and reduces acceleration by 5%. Top speed stays the same.</description>
+        <icon>UI/Gizmos/Gizmo_RepairVehicles</icon>
+        <work>3000</work>
+        <gridCoordinate>(4, 25)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats><li><def>Mass</def><value>120</value></li></vehicleStats>
+          </li>
+          <li Class="Patriot.Retrofit"><kind>Bolted</kind></li>
+        </upgrades>
+        <ingredients>
+          <Steel>240</Steel>
+          <ComponentIndustrial>4</ComponentIndustrial>
+        </ingredients>
+      </li>
+      <li Class="Patriot.ExoNode">
+        <key>SEAF_Welded</key>
+        <slot>Armor</slot><caption>Welded</caption><order>20</order>
+        <label>Welded armor</label>
+        <description>Fit continuous welded panels to the chassis, shoulders and legs. Adds 40% of factory sharp and blunt protection to every part. Adds 200 kg and reduces acceleration by 10%. Top speed stays the same.</description>
+        <icon>UI/Gizmos/Gizmo_RepairVehicles</icon>
+        <work>6000</work>
+        <gridCoordinate>(12, 25)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <replaces><li>SEAF_Bolted</li></replaces>
+        <upgrades>
+          <li Class="Vehicles.StatUpgrade">
+            <vehicleStats><li><def>Mass</def><value>200</value></li></vehicleStats>
+          </li>
+          <li Class="Patriot.Retrofit"><kind>Welded</kind></li>
+        </upgrades>
+        <ingredients>
+          <Steel>400</Steel>
+          <ComponentIndustrial>8</ComponentIndustrial>
+          <Plasteel>20</Plasteel>
+        </ingredients>
+      </li>
+      <!-- A work order only. Completion installs SEAF_Welded. -->
+      <li Class="Patriot.ExoNode">
+        <key>SEAF_WeldBolted</key>
+        <slot>Armor</slot><hidden>true</hidden>
+        <label>Weld existing plates</label>
+        <description>Reuse the bolted kit. Add 80 kg and another 20% of factory sharp and blunt protection. The finished kit weighs 200 kg and reduces acceleration by 10% in total.</description>
+        <icon>UI/Gizmos/Gizmo_RepairVehicles</icon>
+        <work>3000</work>
+        <gridCoordinate>(20, 25)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <prerequisiteNodes><li>SEAF_Bolted</li></prerequisiteNodes>
+        <replaces><li>SEAF_Bolted</li></replaces>
+        <ingredients>
+          <Steel>160</Steel>
+          <ComponentIndustrial>4</ComponentIndustrial>
+          <Plasteel>20</Plasteel>
+        </ingredients>
       </li>
     </nodes>
   </Vehicles.UpgradeTreeDef>

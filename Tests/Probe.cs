@@ -38,6 +38,8 @@ namespace RetrofitProof {
             LogLine("Begin "+backend+" "+mode+" seed="+seed);
             Listen(h);
             if(HangarTest)HangarHooks(h);
+            if(mode.StartsWith("plates"))ObservePlateReservations(h);
+            if(mode.StartsWith("battle"))BattleHooks(h);
             h.Patch(AccessTools.Method(typeof(UIRoot_Play),nameof(UIRoot_Play.UIRootOnGUI)),prefix:new HarmonyMethod(typeof(Program),nameof(Hide)));
             h.Patch(AccessTools.Method(typeof(Root_Play),"Update"),postfix:new HarmonyMethod(typeof(Program),nameof(Update)){priority=Priority.Last});
         }
@@ -85,7 +87,7 @@ namespace RetrofitProof {
             var t=Tank(v);
             LogLine($"{v.ThingID} speed={Speed(v)} mass={Mass(v)} repair={Repair(v)} armor={Sharp(v)}/{Sharp(v,2)} blunt={Blunt(v)} fuel={t.Props.fuelType.defName} {t.Fuel}/{t.FuelCapacity} allow={t.allowAutoRefuel} target={t.TargetFuelPercent} gun={Gun(v).shellCount} pod={Pod(v).shellCount} hp={string.Join("/",v.statHandler.components.Select(x=>x.Health))}");
         }
-        static string[] keys={"SEAF_Steel","SEAF_Chemfuel","SEAF_Rearm","SEAF_SeamlessWelds","SEAF_AuxMachineGun","SEAF_AuxLaser","SEAF_AuxFlamer","SEAF_LeftGatling","SEAF_RightMissiles","SEAF_LeftBlank","SEAF_RightBlank"};
+        static string[] keys={"SEAF_Steel","SEAF_Chemfuel","SEAF_Rearm","SEAF_SeamlessWelds","SEAF_AuxMachineGun","SEAF_AuxLaser","SEAF_AuxFlamer","SEAF_LeftGatling","SEAF_RightMissiles","SEAF_LeftBlank","SEAF_RightBlank","SEAF_Bolted","SEAF_Welded","SEAF_WeldBolted"};
         static UpgradeNode Node(VehiclePawn v,int i)=>v.CompUpgradeTree.Props.def.GetNode(keys[i]);
         static void Unlock(VehiclePawn v,int i){
             var comp=v.CompUpgradeTree;var node=Node(v,i);
@@ -100,10 +102,10 @@ namespace RetrofitProof {
             c.RemoveUnlock(n);c.FinishUnlock(n);c.ClearUpgrade();
             Require(!c.NodeUnlocked(n),"refund "+n.key);
         }
-        static IEnumerable<int> Step(int maxTicks,Func<bool> until=null){
+        static IEnumerable<int> Step(int maxTicks,Func<bool> until=null,int batch=16){
             int start=Tick;
             while(Tick-start<maxTicks){
-                for(int j=0;j<16&&Tick-start<maxTicks;j++){
+                for(int j=0;j<batch&&Tick-start<maxTicks;j++){
                     if(until?.Invoke()==true)yield break;
                     Find.TickManager.DoSingleTick();
                 }
@@ -1111,7 +1113,7 @@ const string Reload="SEAF_RearmPatriot";
 
         // Only this assembly, under the private -NoWindow guard, supplies
         // deterministic IMGUI events to the game. No OS input is synthesized.
-        static bool HangarTest=>mode.StartsWith("hangar");
+        static bool HangarTest=>mode.StartsWith("hangar")||mode.StartsWith("plates");
         static Vector2 cursor14=new(1160,524);
         static int press14;
         static string received;
@@ -1296,7 +1298,7 @@ const string Reload="SEAF_RearmPatriot";
             bool carried=false,built=false,progress=false;
             var workers=Constructors();
             int start=Tick;
-            foreach(var f in Step(24000,()=>!tree.Upgrading)){
+            foreach(var f in Step(n.work>=6000?54000:24000,()=>!tree.Upgrading,mode.StartsWith("plates")?80:16)){
                 foreach(var pawn in workers){
                     string job=pawn.CurJobDef?.defName;
                     if(job!="UpgradeVehicle"&&job!="LoadUpgradeMaterials")continue;
@@ -1319,7 +1321,8 @@ const string Reload="SEAF_RearmPatriot";
                 }
                 yield return 0;
             }
-            Require(!tree.Upgrading&&tree.NodeUnlocked(n)!=takingOff&&built&&stopAt==null,"finish "+n.key+" "+string.Join(" ",workers.Select(w=>w.CurJobDef?.defName)));
+            var result=n.key=="SEAF_WeldBolted"?Node(suit,12):n;
+            Require(!tree.Upgrading&&tree.NodeUnlocked(result)!=takingOff&&built&&stopAt==null,"finish "+n.key+" "+string.Join(" ",workers.Select(w=>w.CurJobDef?.defName)));
             LogLine($"VF completed {n.key} removal={takingOff} ticks={Tick-start}");
             foreach(var f in Wait(4))yield return 0;
         }
@@ -1470,6 +1473,9 @@ const string Reload="SEAF_RearmPatriot";
             foreach(var f in Shot("stowed"))yield return 0;
             Require(!suit.CompUpgradeTree.Upgrading&&Mount(suit,0).Health==0&&Gun(suit).shellCount==13,"inspecting mutated old fit");
         }
-        static IEnumerable<int> Run()=>mode switch{"hangarlegacy"=>WorkshopLegacy(),"hangarsets"=>WorkshopSets(),"hangarjob" or "hangarresume"=>WorkshopJob(),"hangar" or "hangarfull"=>Hangar(),"retake"=>Retake(),"combined"=>SupplyAndFire(),"ui"=>UpgradeView(),"lineup"=>Lineup(),"service"=>ShowService(),"auto"=>AutoTest(),"held"=>HoldSave(),"ordered"=>OrderedSave(),"queues"=>OrderedLoad(),"matrix" or "reel"=>Matrix(),"modules"=>Modules(),"modload"=>ModuleLoad(),"damaged"=>DamagedLoad(),"roof"=>Initial(),"resume"=>Next(),"finish"=>Finish(),_=>throw new Exception(mode)};
+        static IEnumerable<int> Run()=>mode switch{
+            _ when mode.StartsWith("battle")=>ArmorBattles(),
+            _ when mode.StartsWith("plates")=>PlateChecks(),
+            "hangarlegacy"=>WorkshopLegacy(),"hangarsets"=>WorkshopSets(),"hangarjob" or "hangarresume"=>WorkshopJob(),"hangar" or "hangarfull"=>Hangar(),"retake"=>Retake(),"combined"=>SupplyAndFire(),"ui"=>UpgradeView(),"lineup"=>Lineup(),"service"=>ShowService(),"auto"=>AutoTest(),"held"=>HoldSave(),"ordered"=>OrderedSave(),"queues"=>OrderedLoad(),"matrix" or "reel"=>Matrix(),"modules"=>Modules(),"modload"=>ModuleLoad(),"damaged"=>DamagedLoad(),"roof"=>Initial(),"resume"=>Next(),"finish"=>Finish(),_=>throw new Exception(mode)};
     }
 }

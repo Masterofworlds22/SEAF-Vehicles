@@ -1,5 +1,13 @@
 # SEAF Vehicles version history
 
+## 0.1.21.4 · Armor 17 experiment
+
+- Fit bolted or welded armor on factory titanium or repairable steel. Upgrade Bolted to Welded for the remaining materials and work.
+- Keep current damage, heat resistance and top speed. Add component protection, mass, a lower acceleration rate and the full installed material value.
+- Draw the fitted kit on the moving suit and in Customize. Retain separate shoulders and the asymmetrical welded rear roof. Lose guards with the corresponding damaged parts.
+- Release interrupted Patriot upgrade claims if a constructor has no current job when Vehicle Framework checks reservations. Preserve other workers and vehicles.
+- Test paid construction, cancellation, save restoration, direct hits and real enemy attacks in separate headless fixtures.
+
 ## Hangar 14 · Experimental source checkpoint
 
 This trial follows [Armory 13](https://github.com/Masterofworlds22/SEAF-Vehicles/commit/9df28b28b63a6487954c6b2f83d45322c93eae5e) and retains its 0.1.21.3 metadata.

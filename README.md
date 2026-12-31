@@ -1,8 +1,8 @@
 # SEAF Vehicles: Patriot
 
-**RimWorld 1.7** · **Hangar 14 source checkpoint** · **Vanilla and Combat Extended**
+**RimWorld 1.7** · **0.1.21.4 · Armor 17 experiment** · **Vanilla and Combat Extended**
 
-The experimental branch contains the full source for `hangar14-local`. The trial retained the package ID and version of the [0.1.21.3 steel experiment](https://github.com/Masterofworlds22/SEAF-Vehicles/commit/a67b0cd697677e3ab78c1e3719730d2f86cfd690). No new player package was issued. Use the commit and [build record](build-info.json) to identify this checkpoint. The source tree builds independently of the earlier research folders.
+This experimental build follows [Hangar 14](https://github.com/Masterofworlds22/SEAF-Vehicles/commit/57b515de2a7339fd5854884f56f25e0d54a8f6f2). The package ID remains `mow.seafvehicles.patriot`. The [build record](build-info.json) identifies both assemblies and the matching local package.
 
 [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22** adds the EXO-45 Patriot to Super Destroyer's Galactic War Table. Hire a destroyer, reserve a Patriot in a colonist's loadout and mark an outdoor landing site. One beacon delivers one single-seat exosuit. Keep the entire 3 × 3 landing area clear.
 
@@ -20,7 +20,7 @@ Park the Patriot, undraft it and have the pilot disembark. Select the suit and o
 | Select | Choices |
 | --- | --- |
 | Chassis → Core refits | Steel, Chemfuel and Rearm can be fitted in any order. Seamless Welds requires Steel. |
-| Chassis → Armor | Current plating and an early look at bolted, welded, spaced and reactive armor. No additional protection is implemented. |
+| Chassis → Armor | No extra plates, Bolted or Welded. Both kits fit either hull material. |
 | Left arm or Right arm | No arm, Gatling or Missiles. Fitting a different arm or leaving a socket empty requires Rearm. |
 | Roof | None, Machine gun, Laser or Flamer. The stratagem launcher keeps its own mount. |
 | Legs | Current condition of each leg. Motor upgrades are reserved for later. |
@@ -52,6 +52,31 @@ Removing the chemfuel system restores the exact sealed E-710 reserve. Drain any 
 
 With **Auto-rearm** enabled, haulers take matching ammunition to the weapons directly. At a machining table, 14 steel and 2 chemfuel make 250 Patriot rotary rounds. Another bill uses 14 steel and 8 chemfuel to make 2 Patriot rockets. Cargo space stays at 80 kg.
 
+## Additional armor
+
+Select **Chassis → Armor**. Each kit covers the hull, hips, both arms and both legs. The percentages use the original titanium rating of each part. Steel can be fitted before or after the plates. Armor preserves current and maximum HP, heat protection, fuel and top speed. Acceleration penalties multiply the engine's existing acceleration. These kits do not enable repairs.
+
+| Order | Steel | Components | Plasteel | Work shown | Added value | Extra mass | Sharp and blunt | Acceleration |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Bolted | 240 | 4 | 0 | 50 | 584 | 120 kg | +20% | −5% |
+| Welded | 400 | 8 | 20 | 100 | 1,196 | 200 kg | +40% | −10% |
+| Bolted → Welded, remaining bill | 160 | 4 | 20 | 50 | 612 | 80 kg | +20% | −10% total |
+
+**Weld plates** reuses the bolted kit. The old plates keep working until the job finishes. Canceling an unfinished conversion leaves them fitted. Both routes end with one welded kit, with the same value and removal refund. Select **None** to remove it before switching back to Bolted. The underlying titanium or steel stays in place.
+
+| Healthy suit | Mass | Vanilla sharp, body / limbs | Vanilla blunt | CE sharp, body / limbs | CE blunt |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Titanium | 2,200 kg | 125% / 75% | 45% | 25 / 12 mm | 24 MPa |
+| Titanium + Bolted | 2,320 kg | 150% / 90% | 54% | 30 / 14.4 mm | 28.8 MPa |
+| Titanium + Welded | 2,400 kg | 175% / 105% | 63% | 35 / 16.8 mm | 33.6 MPa |
+| Steel | 2,640 kg | 100% / 60% | 36% | 20 / 9.6 mm | 19.2 MPa |
+| Steel + Bolted | 2,760 kg | 125% / 75% | 45% | 25 / 12 mm | 24 MPa |
+| Steel + Welded | 2,840 kg | 150% / 90% | 54% | 30 / 14.4 mm | 28.8 MPa |
+
+The hull and hips use the body rating. The arms and legs use the limb rating. Combat Extended also scales protection by component efficiency. Stopped rounds can wear armor down. The game keeps Vehicle Framework's combined health rule.
+
+Under CE 17.8 a fresh welded titanium hull stops an ordinary .50 BMG FMJ hit without wear. Its limbs can still take damage. AP and sabot can also damage the hull. The added rating does not grant caliber immunity. A penetrating round can damage both armor and the underlying component, so a higher rating does not guarantee a longer engagement against heavy weapons.
+
 ## Arm and roof choices
 
 Each side can hold a Gatling, a missile pod or an empty socket. The factory fit is left missiles and right Gatling. New alternatives start empty. Stowed magazines keep their ammunition. Fitting a different weapon leaves any damage to the physical arm in place. The pilot sees an empty bar for an unused socket, a red 0 for an unloaded weapon and red dashes for a broken arm.
@@ -68,7 +93,7 @@ The roof mount tracks nearby hostiles independently. Fit one of the following we
 
 ## What this checkout contains
 
-This checkout contains the original C# and definitions used by the trial, plus a separate [native test probe](Tests/Probe.cs). The [version history](CHANGELOG.md) distinguishes the trial from the earlier steel build. The [archived guide](Mod/README.txt) and About.xml retain their original bytes, including older descriptions and the guide's doubled carriage returns. Use this page for the experimental controls and equipment.
+The repository includes the C# source, XML definitions, [player guide](Mod/README.txt), [version history](CHANGELOG.md) and separate [test fixtures](Tests/). The gameplay assemblies exclude the test fixtures.
 
 **A clone can compile both assemblies but cannot run as a standalone mod.** The game also needs five model and animation data files, textures and sounds. These are excluded along with game files and third-party binaries. Keep the source checkout outside the game's Mods directory.
 
@@ -129,6 +154,14 @@ The first visible Armor or Legs node replaces its preview. Four choices fit on e
 
 The optional range probe exercises the actual inspect tab at 720p and 1080p. Its input hooks exist only in the separate test assembly, inside a private headless game with an explicitly selected test profile. `hangar` and `hangarfull` cover navigation, prerequisites, ordering and cancellation. `hangarjob` and `hangarresume` exercise materials, construction, reload and arm changes. `hangarsets` covers a Steel-equipped fixture, roof changes and switching vehicles. `hangarlegacy` checks an earlier Armory 13 save.
 
+[Plate checks](Tests/PlateChecks.cs) cover the six loadouts, live physics, material accounting, conversion, save restoration and removal. [Enemy trials](Tests/ArmorBattles.cs) order hostile pawns to attack a crewed suit with automatic fire disabled. The separate CE panel test applies a known round to a specified component. Neither fixture is loaded by the normal mod.
+
+For the isolated range host, run `platesmatrix` and load its output with `platesload`. The paid job sequence is `platesjob` → `platesresume` → `platesdone`, using the previous save each time. The separate `platesclaim` test checks reservation cleanup with one working constructor and two pawns between jobs. Only CE supports `platesrounds`. Give each test a fresh output directory.
+
+For a timed trial, start from an empty range seed. Set `PATRIOT_CASE` to `battle-rifle`, `battle-lmg`, `battle-lancer`, `battle-pikeman`, `battle-blaster` or `battle-scyther`. CE also supports `battle-lmgap`. Set `BATTLE_COUNT` to four gunners, three ranged mechanoids or one scyther, `BATTLE_TICKS` to 18000 and `BATTLE_MAGAZINES` to 16. The three-shooter line uses `BATTLE_SPACING=1` for outer shooters two cells from center or `2` for four cells. Change `BATTLE_SEED` between runs. Each seed rotates the order of the six kits.
+
+Read `battle.csv` for end reasons and event ticks, `battle-attackers.csv` for actual firing activity, `battle-hp.csv` for condition over time and `battle-events.csv` for component damage. Divide event ticks by 60 for elapsed seconds. Negative event ticks mean that event was never observed. A timeout or an exhausted magazine supply gives only a lower bound on survival. CE can evaluate multiple layers for one hit. Check component HP changes before inferring penetration or shot counts from notifications.
+
 ## Source guide
 
 | Area | Entry points |
@@ -137,6 +170,7 @@ The optional range probe exercises the actual inspect tab at 720p and 1080p. Its
 | Movement and pilot controls | [WalkerPhysics](Source/WalkerPhysics.cs), [Pilot](Source/Pilot.cs), [PilotAim](Source/PilotAim.cs) |
 | Customize tab | [Menu](Source/PatriotUpgrades.cs), [Slot and job rules](Source/Armory.cs), [Silhouette](Source/ArmoryDiagram.cs) |
 | Retrofits and service | [Upgrade nodes](Mod/Integration/Defs/PatriotRetrofits.xml), [Retrofit](Source/Retrofit.cs), [SealedTank](Source/SealedTank.cs), [Rearm](Source/Rearm.cs), [Jobs and bills](Mod/Integration/Defs/PatriotService.xml) |
+| Plate geometry | [Attachments and draw pass](Source/PlateLayout.cs), [Chassis](Source/PlateBody.cs), [Shoulders](Source/PlateShoulders.cs), [Legs](Source/PlateLegs.cs) |
 | Damage and weapons | [Armor](Source/Armor.cs), [Weapons](Source/Weapons.cs), [AutomaticFire](Source/AutomaticFire.cs) |
 | Arm loadouts and pilot gauges | [Armament](Source/Armament.cs), [PilotAmmo](Source/PilotAmmo.cs), [Loader](Source/Loader.cs), [Service](Source/Service.cs) |
 | Roof station | [RoofMount](Source/RoofMount.cs), [Auxiliary](Source/Auxiliary.cs), [Ballistics](Source/Ballistics.cs), [Laser](Source/Laser.cs), [Flamer](Source/Flamer.cs) |

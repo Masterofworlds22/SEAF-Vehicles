@@ -19,6 +19,9 @@ namespace Patriot {
         float reserve=-1f;
         CompProperties_FueledTravel factory;
         internal bool steel,seamless,rearm,autoRearm=true;
+        // Derived from VF's installed node. The in-progress order is separate.
+        internal PlateKit plates;
+        internal static PlateKit Plates(VehiclePawn v)=>v?.CompFueledTravel is SealedTank tank?tank.plates:PlateKit.None;
         internal JobDriver_RearmPatriot Service;
         internal bool Chemfuel=>factory!=null;
         internal static bool Converted(VehiclePawn v)=>Orbital(v)&&v.CompFueledTravel is SealedTank { Chemfuel:true };
