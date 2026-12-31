@@ -1,7 +1,7 @@
 using System;
+using System.Linq;
 using Vehicles;
 #if SD_CE
-using System.Linq;
 using UnityEngine;
 using HarmonyLib;
 #endif
@@ -18,68 +18,124 @@ namespace Patriot {
     }
 #endif
     static partial class Scene {
+        internal static void RememberBursts(VehiclePawn v,SealedTank tank){
+            Array.Clear(tank.remainingShots);Array.Clear(tank.shotDelay);tank.orderingPilot=0;
+            tank.cursorAimAtSave=v==vehicle&&Piloting;
+            if(v!=vehicle||input==null||unit==null||tank.cursorAimAtSave||unit.Fire.Automatic||!v.Drafted)return;
+            var pilot=Occupant(v);
+            if(!Fit(pilot))return;
+            foreach(var order in NativeQueue(v.CompVehicleTurrets)){
+                var t=order.turret;
+                int hand=t==input.Gun?0:1;
+                if(t!=input.Socket(hand)||!input.Working(hand)||input.Kind(hand)!=ArmWeapon.Gun||
+                   !t.queuedToFire||!t.targetInfo.IsValid||order.shots is <=0 or >8)continue;
+                tank.orderingPilot=pilot.thingIDNumber;
+                tank.remainingShots[hand]=order.shots;
+                tank.shotDelay[hand]=order.ticksTillShot;
+            }
+        }
         static void ResetFiringOnLoad(VehiclePawn v){
-            // A saved mouse hold has no matching mouse-up in the new session.
-            // VF can restore queuedToFire even when <turretQueue /> was empty.
-            // Resolve that orphan marker on the actual mounts in both profiles.
-#if SD_CE
-            RemoveNativeGun(v);
-#endif
             var comp=v.CompVehicleTurrets;
+            var tank=(SealedTank)v.CompFueledTravel;
+            var pilot=Occupant(v);
+            bool discardCursor=tank.cursorAimAtSave;
+            tank.cursorAimAtSave=false;
+            bool resume=!discardCursor&&tank.orderingPilot>0&&pilot?.thingIDNumber==tank.orderingPilot&&
+                Fit(pilot)&&v.Spawned&&v.Drafted&&tank.automaticOrder<0;
+            tank.orderingPilot=0;
             foreach(var mount in comp.Turrets){
-                // The inherited VF defaults ask haulers for two spare magazines.
-                // Drops carry a fixed combat load. Do not create hauling jobs for spare belts.
+                // A Patriot only takes ammo through its own retrofit jobs.
                 if(comp.GetQuotaLevel(mount)!=0)comp.SetQuotaLevel(mount,0);
-                if(!mount.queuedToFire)continue;
-                bool present=false;
-                foreach(var order in NativeQueue(comp))
-                    if(order.turret==mount){present=true;break;}
+                int i=mount.key=="rotary"?0:1;
+                int n=tank.remainingShots[i],delay=tank.shotDelay[i];
+                tank.remainingShots[i]=tank.shotDelay[i]=0;
+                // VF also saves targetInfo. A stale mouse cell would keep the
+                // seated gunner from automatically acquiring another target.
+                if(discardCursor){
+                    RemoveNativeGun(v,mount);
+                    mount.queuedToFire=false;
+                    if(mount.targetInfo.IsValid)mount.SetTarget(Verse.LocalTargetInfo.Invalid);
+                    continue;
+                }
+                // A mouse-down has no matching release on load. Never resume
+                // a held trigger or respawn a fired projectile. Re-check the
+                // saved manual order before letting VF finish its own burst.
+                bool gun=mount.def.defName=="SEAF_EXO45_Gun";
+                bool allowed=gun&&resume&&mount.queuedToFire&&tank.Installed(i)==ArmWeapon.Gun&&
+                    !mount.TurretDisabled&&mount.IsManned&&mount.HasAmmo&&n is >0 and <=8&&
+                    mount.targetInfo.IsValid&&(!mount.targetInfo.HasThing||
+                        mount.targetInfo.Thing.Spawned&&mount.targetInfo.Thing.Map==v.Map)&&
+                    TargetingHelper.TargetMeetsRequirements(mount,mount.targetInfo,out _);
+                if(gun&&!allowed)RemoveNativeGun(v,mount);
+                bool present=NativeQueue(comp).Exists(x=>x.turret==mount);
+                if(allowed&&!present){
+                    var restored=new CompVehicleTurrets.TurretData(Math.Min(n,mount.shellCount),
+                        Math.Clamp(delay,0,mount.TicksPerShot),mount);
+                    comp.QueueTurret(restored);
+                    present=true;
+                }
                 if(!present)mount.queuedToFire=false;
             }
         }
-#if SD_CE
-        const string GunHelp="Hold the right mouse button to spin up. Fire follows the barrel through turns, including across friendlies. Release to stop.";
-        // Admission still requires a lock. Once admitted, VF's live queue
-        // consumes the same belt while the pointer changes the mount's aim.
-        // Keep pending rockets and the two-tick handoff to VF protected.
-        static bool Sweeping=>sustain&&repeatRight&&Piloting&&input.Gun.queuedToFire;
-        static bool SteeringDuringSpin=>sustain&&((Spooling&&primeAt<0)||Sweeping)&&!input.Pod.queuedToFire;
-        const int SpinTime=24;
-        static int wind=-1,coast=-1,primeAt=-1;
-        static float coastFrom;
-        static bool sustain,announced;
-        static bool Spooling=>wind>=0;
-        internal static bool HeldRotary(VehicleTurret turret)=>sustain&&input?.Gun==turret&&Piloting&&repeatRight;
-        static bool RequestSpin(){
-            sustain=Piloting&&repeatRight;
-            // A released mouse press never survives waiting for alignment.
-            if(Piloting&&!sustain)return true;
-            wind=Now;
-            announced=false;coast=primeAt=-1;
-            return true;
-        }
-        static void RemoveNativeGun(VehiclePawn v){
+        static void RemoveNativeGun(VehiclePawn v,VehicleTurret only){
             var comp=v?.CompVehicleTurrets;
             if(comp==null)return;
             var q=NativeQueue(comp);
             if(q==null||q.Count==0)return;
             foreach(var entry in q.ToArray())
-                if(entry.turret?.key=="rotary")comp.DequeueTurret(entry);
+                if(entry.turret==only)comp.DequeueTurret(entry);
         }
-        static void ReleaseGun(bool all){
-            if(!all)pending[0]=-1;
-            if(!all&&!sustain)return;
-            if(sustain){
-                permits[0]=0;
-                if(input?.Gun.queuedToFire==true)RemoveNativeGun(input.Vehicle);
+#if SD_CE
+        const string GunHelp="Hold to spin up and fire. Fire follows the barrel through turns, including across friendlies. Release to stop.";
+        const int SpinTime=24;
+        sealed class Winder {
+            internal int wind=-1,coast=-1,primeAt=-1;
+            internal float coastFrom;
+            internal bool sustain,announced;
+        }
+        static readonly Winder[] drives={new(),new()};
+        static bool Winding(int i)=>drives[i].wind>=0;
+        static bool Spooling=>Winding(0)||Winding(1);
+        static bool Sweeping(int i)=>drives[i].sustain&&held[i]&&Piloting&&input.Socket(i).queuedToFire;
+        // A pending rocket or the brief handoff to VF must keep its aim.
+        static bool SteeringDuringSpin{
+            get{
+                bool live=false;
+                for(int i=0;i<2;i++){
+                    if(Sweeping(i)||Winding(i)&&drives[i].sustain&&drives[i].primeAt<0)live=true;
+                    else if(input.Socket(i).queuedToFire||Winding(i))return false;
+                }
+                return live;
             }
-            if(Spooling&&announced&&Playing&&Now>=wind&&Now-wind<SpinTime){
-                coastFrom=WindDegrees(Now-wind);
-                coast=Now;
-                if(Now-wind>=4)Play("SpinDown",vehicle.Position,.65f);
+        }
+        internal static bool HeldRotary(VehicleTurret turret){
+            if(!Piloting||turret.vehicle!=vehicle)return false;
+            int i=turret==input.Gun?0:1;
+            return input.Socket(i)==turret&&held[i]&&drives[i].sustain&&input.Kind(i)==ArmWeapon.Gun;
+        }
+        static bool RequestSpin(int i){
+            var drive=drives[i];
+            drive.sustain=Piloting&&held[i];
+            if(Piloting&&!drive.sustain)return true;
+            drive.wind=Now;
+            drive.announced=false;drive.coast=drive.primeAt=-1;
+            return true;
+        }
+        static void ReleaseGun(int i,bool all){
+            var drive=drives[i];
+            if(!all)pending[i]=-1;
+            if(!all&&!drive.sustain)return;
+            if(drive.sustain){
+                permits[i]=0;
+                if(input?.Socket(i).queuedToFire==true)RemoveNativeGun(input.Vehicle,input.Socket(i));
             }
-            if(all)coast=-1;
-            wind=primeAt=-1;sustain=announced=false;
+            if(Winding(i)&&drive.announced&&Playing&&Now>=drive.wind&&Now-drive.wind<SpinTime){
+                drive.coastFrom=WindDegrees(Now-drive.wind);
+                drive.coast=Now;
+                if(Now-drive.wind>=4)Play("SpinDown",vehicle.Position,.65f);
+            }
+            if(all)drive.coast=-1;
+            drive.wind=drive.primeAt=-1;drive.sustain=drive.announced=false;
         }
         static float WindDegrees(int ticks){
             float t=Mathf.Clamp01(ticks/(float)SpinTime);
@@ -87,43 +143,45 @@ namespace Patriot {
             // native three-port cadence of 30 degrees per tick.
             return 360*t*t;
         }
-        static float SpinTick(float phaseAngle){
-            if(sustain&&(!Piloting||!repeatRight||!LiveInput)){
-                ReleaseGun(false);return phaseAngle;
+        static float SpinTick(int i,float phaseAngle){
+            var drive=drives[i];
+            var mount=input.Socket(i);
+            if(drive.sustain&&(!Piloting||!held[i]||!LiveInput)){
+                ReleaseGun(i,false);return phaseAngle;
             }
-            if(sustain&&!Spooling&&!input.Gun.queuedToFire&&permits[0]==0)sustain=false;
-            if(coast>=0){
-                float u=Mathf.Clamp01((Now-coast)/7f);
-                if(u>=1)coast=-1;
-                else return phaseAngle+Mathf.Lerp(coastFrom,Mathf.Ceil(coastFrom/120f)*120f,1-(1-u)*(1-u));
+            if(drive.sustain&&!Winding(i)&&!mount.queuedToFire&&permits[i]==0)drive.sustain=false;
+            if(drive.coast>=0){
+                float u=Mathf.Clamp01((Now-drive.coast)/7f);
+                if(u>=1)drive.coast=-1;
+                else return phaseAngle+Mathf.Lerp(drive.coastFrom,Mathf.Ceil(drive.coastFrom/120f)*120f,1-(1-u)*(1-u));
             }
-            if(!Spooling)return phaseAngle;
-            if(!Launcher.Seated||!input.Targeted||!input.GunOK||!input.Gun.HasAmmo||SupportBusy||input.Gun.TurretDisabled||
-               (Now-wind>SpinTime+145&&primeAt<0)){
-                ReleaseGun(true);return phaseAngle;
+            if(!Winding(i))return phaseAngle;
+            if(!Launcher.Seated||!input.Targeted||!input.Working(i)||!mount.HasAmmo||SupportBusy||mount.TurretDisabled||
+               (Now-drive.wind>SpinTime+145&&drive.primeAt<0)){
+                ReleaseGun(i,true);return phaseAngle;
             }
-            if(!announced){Play("SpinUp",vehicle.Position);announced=true;}
-            int age=Now-wind;
-            if(primeAt>=0){
-                if(input.Gun.queuedToFire||Now>primeAt+6){
-                    wind=primeAt=-1;
-                    if(!input.Gun.queuedToFire)sustain=false;
+            if(!drive.announced){Play("SpinUp",vehicle.Position);drive.announced=true;}
+            int age=Now-drive.wind;
+            if(drive.primeAt>=0){
+                if(mount.queuedToFire||Now>drive.primeAt+6){
+                    drive.wind=drive.primeAt=-1;
+                    if(!mount.queuedToFire)drive.sustain=false;
                 }
-            }else if(age>=SpinTime-2&&LockForFire&&input.Gun.ReadyToFire&&!input.Gun.OnCooldown&&
-                     (!sustain||validCursor&&OnCursor(input.Gun.targetInfo))){
+            }else if(age>=SpinTime-2&&LockForFire&&mount.ReadyToFire&&!mount.OnCooldown&&
+                     (!drive.sustain||validCursor&&OnCursor(mount.targetInfo))){
                 // VF admits on its next tick, then releases on the following one.
-                Prime(0);primeAt=Now;
+                Prime(i);drive.primeAt=Now;
             }
             return phaseAngle+WindDegrees(age);
         }
 #else
-        const string GunHelp="Right fires a minigun burst. Hold to repeat.";
-        static bool Sweeping=>false;
+        const string GunHelp="Press to fire a burst. Hold to repeat.";
         static bool SteeringDuringSpin=>false;
         static bool Spooling=>false;
-        static bool RequestSpin()=>false;
-        static void ReleaseGun(bool all){}
-        static float SpinTick(float phaseAngle)=>phaseAngle;
+        static bool Winding(int i)=>false;
+        static bool RequestSpin(int i)=>false;
+        static void ReleaseGun(int i,bool all){}
+        static float SpinTick(int i,float phaseAngle)=>phaseAngle;
 #endif
     }
 }

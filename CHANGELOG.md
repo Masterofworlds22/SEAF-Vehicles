@@ -1,5 +1,15 @@
 # SEAF Vehicles version history
 
+## Armory 13 · Experimental source checkpoint
+
+This unversioned trial builds on 0.1.21.3. The package metadata retains that version.
+
+- Extend the steel finish across the suit and add seamless welds. Fit a rear chemfuel tank with roof access and animated service doors for both weapons.
+- Add independent roof machine gun, laser and flamethrower options. Let haulers refill the roof belt and fuel canister with the rearm retrofit.
+- Support Gatling, missile pod and empty choices on either side. Preserve socket damage, separate ammunition reserves, per-arm firing effects and queued orders across saves.
+- Keep both pilot gauges visible with empty sockets. Clear transient cursor aim on reload while preserving deliberate orders.
+- Record both combat builds, the separate range probe and the rearm sound recipe for offline verification.
+
 ## 0.1.21.3 · Experimental steel finish
 
 - Show the steel conversion on the original armor surfaces with RimWorld's neutral steel gray, mixed rivet heads and two interlocking welds running across the roof and down the sides of the cab. The factory silhouette, moving parts and damage geometry stay unchanged.

@@ -22,21 +22,21 @@ namespace Patriot.Walker {
     }
 
     internal sealed partial class Stride {
-        internal bool Heated;
+        internal int Heated;
         // A functional limb at half health needs a spark cutout at its intact
         // housing. Keep that distinction out of the gait and weapon flags.
         internal Loss Worn;
-        internal bool Steel;
-        internal (Loss,Loss,bool,LampState,bool) Appearance=>(Damage,Worn,Heated,Lamps,Steel);
-        internal Vector3 BarrelBase=>Placed(25,rig.Sockets[2]);
-        internal Vector3 BarrelTip=>Placed(25,rig.SpindleTip);
+
+        internal (Loss,Loss,int,LampState,SteelFinish,bool,(bool,sbyte,RoofKit,ArmWeapon,ArmWeapon)) Appearance=>(Damage,Worn,Heated,Lamps,Finish,Chemfuel,(Supply.installed,Supply.stroke,Roof,Kits[0],Kits[1]));
+        internal Vector3 BarrelBase(int i)=>Placed(Spindle(i),rig.Sockets[2]);
+        internal Vector3 BarrelTip(int i)=>Placed(Spindle(i),rig.SpindleTip);
     }
 
     // Immutable for the lifetime of a published pose. Animation and heat
     // are applied later, so two suits may share a stance at different times.
     internal sealed class EffectMask {
         internal const int Width=64,Height=80,Area=Width*Height,Barrel=4;
-        internal const int LeftAnkle=5,RightAnkle=6,Cabin=7,Pelvis=8,Count=9;
+        internal const int LeftAnkle=5,RightAnkle=6,Cabin=7,Pelvis=8,PortBarrel=9,Count=10;
         // The same damaged cockpit or hip pose can be shared by two suits.
         // Start burning only on the one that has actually lost this part.
         internal static bool Active(int slot,Loss failed)=>slot switch{
@@ -62,7 +62,12 @@ namespace Patriot.Walker {
         // No full-screen depth copy or new pose is needed for an idle fire.
         internal void MaskEffects(Stride pose,ref EffectMask[] masks){
             int bits=(int)((pose.Damage|pose.Worn)&(Loss.Legs|Loss.Gun|Loss.Rockets));
-            if(pose.Heated&&(pose.Damage&Loss.Gun)==0)bits|=1<<EffectMask.Barrel;
+            for(int i=0;i<2;i++){
+                int hand=1<<i;
+                if(pose.Kits[i]==ArmWeapon.Empty)bits&=~hand;
+                if((pose.Heated&hand)!=0&&pose.Kits[i]==ArmWeapon.Gun&&((int)pose.Damage&hand)==0)
+                    bits|=1<<(i==0?EffectMask.Barrel:EffectMask.PortBarrel);
+            }
             if((pose.Damage&Loss.LeftLeg)!=0)bits|=1<<EffectMask.LeftAnkle;
             if((pose.Damage&Loss.RightLeg)!=0)bits|=1<<EffectMask.RightAnkle;
             if((pose.Damage&Loss.Hull)!=0)bits|=1<<EffectMask.Cabin;
@@ -74,10 +79,10 @@ namespace Patriot.Walker {
                     if(masks[slot]!=null)masks[slot].visible=false;
                     continue;
                 }
-                bool rotary=slot==EffectMask.Barrel;
+                bool rotary=slot is EffectMask.Barrel or EffectMask.PortBarrel;
                 var mask=masks[slot]??=new EffectMask(rotary);
                 mask.version++;mask.visible=false;
-                if(rotary){BarrelMask(mask,pose);continue;}
+                if(rotary){BarrelMask(mask,pose,slot==EffectMask.Barrel?0:1);continue;}
                 // Use the same leg for depth tests at knee and heel. Project
                 // the forward axis of each joint, so the leaks curl away
                 // from the plate in opposite directions as the foot turns.
@@ -156,14 +161,14 @@ namespace Patriot.Walker {
                 }
             }
         }
-        void BarrelMask(EffectMask mask,Stride pose){
+        void BarrelMask(EffectMask mask,Stride pose,int arm){
             // A texel here corresponds to exactly one painted sprite pixel.
             // Match both grids, even when the view has been shifted or resized.
             const int side=EffectMask.HotSide;
             float pixel=QuadWidth/Size;
             float pitch=mask.step=pixel*Stride.Unit;
-            var start=pose.BarrelBase;
-            var tip=pose.BarrelTip;
+            var start=pose.BarrelBase(arm);
+            var tip=pose.BarrelTip(arm);
             var axis=(tip-start)/Vector3.DistanceSquared(tip,start);
             var origin=new Vector2(OffsetX,OffsetY)*Stride.Unit;
             var mid=(Stride.Screen((start+tip)*.5f)-origin)/pitch;
@@ -174,7 +179,7 @@ namespace Patriot.Walker {
             for(int py=Math.Max(0,y0);py<Math.Min(Size,y0+side);py++){
                 float up=OffsetY+(py-(Size-1)*.5f)*pixel+Stride.Rise*Stride.Floor;
                 for(int px=Math.Max(0,x0),i=py*Size+px;px<Math.Min(Size,x0+side);px++,i++){
-                    if(continuous[i]!=26||paint[i]==Livery.Ink)continue;
+                    if(continuous[i]!=(arm==0?26:LeftBarrel)||paint[i]==Livery.Ink)continue;
                     float d=depth[i];
                     var point=new Vector3(OffsetX+(px-(Size-1)*.5f)*pixel,
                         Stride.Depth*up-Stride.Rise*d,Stride.Rise*up+Stride.Depth*d);

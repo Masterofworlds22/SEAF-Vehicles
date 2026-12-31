@@ -26,7 +26,7 @@ namespace Patriot {
             if(quiet&&Piloting)SetPoint(target);
 #endif
             if(!input.Accepts(target)){
-                if(!quiet)Reject(input.Armed?"The working weapons need a clear shot within 48 cells.":"Both weapon arms are destroyed.");return false;
+                if(!quiet)Reject(input.Armed?"The working weapons need a clear shot within 48 cells.":"There is no working arm weapon.");return false;
             }
             RelinquishAuto(unit);
             if(quiet&&input.Targeted&&input.Lead.targetInfo==target)return true;
@@ -88,7 +88,7 @@ namespace Patriot {
             defaultDesc="Release both targets and cancel pending shots. Esc also clears a locked aim.",action=ClearAim
         };
         static Command_Action AimCommand()=>new Command_Action{
-            Order=-80,defaultLabel=input.GunOK&&input.PodOK?"Aim both":input.GunOK?"Aim minigun":"Aim rockets",defaultDesc="Select a building, pawn or map cell. Each trigger fires separately.",
+            Order=-80,defaultLabel=input.GunOK&&input.PodOK?"Aim both":"Aim "+WeaponName(input.Kind(input.GunOK?0:1)),defaultDesc="Select a building, pawn or map cell. Each trigger fires separately.",
             icon=TexCommand.Attack,
             action=PickAim
         };
@@ -100,13 +100,13 @@ namespace Patriot {
             }
             if(Playing&&Launcher.Seated){
                 yield return PilotCommand();
+                if(unit.Fire.orders.Station!=Walker.RoofKit.Empty)yield return RoofCommand(unit);
                 if(!Piloting){
                     if(input.Armed)yield return AimCommand();
                     if(CanClearAim)yield return CancelAimCommand();
-                    yield return ArmCommand(0);
-                    yield return ArmCommand(1);
-                    yield return AutoCommand(unit,false);
-                    yield return AutoCommand(unit,true);
+                    for(int i=0;i<2;i++)if(input.Kind(i)!=ArmWeapon.Empty)yield return ArmCommand(i);
+                    if(input.Has(ArmWeapon.Gun))yield return AutoCommand(unit,false);
+                    if(input.Has(ArmWeapon.Rockets))yield return AutoCommand(unit,true);
                 }
                 foreach(var command in SupportCommands())yield return command;
                 if(Piloting)yield break;
@@ -114,12 +114,14 @@ namespace Patriot {
             foreach(var g in normal)yield return g;
         }
         static Command_Action ArmCommand(int i){
-            var arm=i==0?input.Gun:input.Pod;
+            var arm=input.Socket(i);
+            bool gun=input.Kind(i)==ArmWeapon.Gun;
             var cmd=new Command_Action {
-                defaultLabel=(i==0?"Burst  ":"Rocket  ")+(input.Working(i)?arm.shellCount.ToString():"--"),
-                defaultDesc=i==0?"Fire eight rounds from the right arm at the tracked target.":
-                    "Launch a single explosive rocket at the tracked target.",
-                icon=i==0?TD("Gun_Minigun").uiIcon:TD("SEAF_EXO45_Rocket").uiIcon,
+                groupable=false,
+                defaultLabel=(i==0?"R  ":"L  ")+(gun?"Burst  ":"Rocket  ")+(input.Working(i)?arm.shellCount.ToString():"--"),
+                defaultDesc=(i==0?"Right arm. ":"Left arm. ")+(gun?"Fire eight rounds at the tracked target.":
+                    "Launch a single explosive rocket at the tracked target."),
+                icon=gun?TD("Gun_Minigun").uiIcon:TD("SEAF_EXO45_Rocket").uiIcon,
                 Order=-79+i,action=()=>Pull(i)
             };
             if(!input.Working(i))cmd.Disable("Weapon arm destroyed.");

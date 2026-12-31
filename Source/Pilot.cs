@@ -26,7 +26,8 @@ namespace Patriot {
                 if(!LongEventHandler.ShouldWaitForEvent&&Piloting)WalkerPhysics.Follow(vehicle,input.Center);
             }
         }
-        static bool pilotMode,repeatRight,validCursor,overMap;
+        static bool pilotMode,validCursor,overMap;
+        static readonly bool[] held=new bool[2];
         static IntVec3 cursor=IntVec3.Invalid;
         static readonly int[] pending={-1,-1};
         static readonly IntVec3[] clicked={IntVec3.Invalid,IntVec3.Invalid};
@@ -80,8 +81,7 @@ namespace Patriot {
             !Find.WindowStack.AnyWindowAbsorbingAllInput;
         static bool LiveInput=>MovementInput&&!Find.Targeter.IsTargeting&&!SupportBusy;
         static void CancelPulls(){
-            ReleaseGun(true);
-            repeatRight=false;
+            for(int i=0;i<2;i++){ReleaseGun(i,true);held[i]=false;}
             pending[0]=pending[1]=-1;
             permits[0]=permits[1]=0;
         }
@@ -115,8 +115,12 @@ namespace Patriot {
             ResetInput();pilotMode=true;
         }
         static Command_Action PilotCommand(){
-            string guns=(input.GunOK?$"Minigun {input.Gun.shellCount} / 1000":"Minigun destroyed")+"    "+
-                (input.PodOK?$"Rockets {input.Pod.shellCount} / 14":"Rocket pod destroyed");
+            string guns=Rearm.Summary(vehicle);
+            string KeyHelp(int i){
+                if(!input.Working(i))return "";
+                string side=i==0?"Right":"Left";
+                return input.Kind(i)==ArmWeapon.Gun?side+" button fires the Gatling. "+GunHelp+" ":side+" button fires one missile. ";
+            }
             string movement=input.Limping
                 ?$"Limping at {GaitSpeed.LimpRate:P0} speed. Walls and closed doors block the suit. Columns, furniture, barricades, sandbags and fences still break on contact."
                 :"Walls, columns, fences, cover and furniture break on contact.";
@@ -124,7 +128,7 @@ namespace Patriot {
                 Order=-81,icon=vehicle.def.uiIcon,defaultLabel=Piloting?"Exit pilot":"Pilot mode",
                 defaultDesc=(Piloting?"Stop piloting and return to regular orders. Esc also exits.":
                     "WASD to move. Shift for full speed. Aim with the mouse. "+
-                    (input.PodOK?"Left fires a rocket. ":"")+(input.GunOK?GunHelp+" ":"")+
+                    KeyHelp(1)+KeyHelp(0)+
                     "Use the pilot’s stratagem commands to launch beacons.")+"\n"+guns+"\n"+movement
             };
             cmd.action=TogglePilot;
@@ -165,7 +169,10 @@ namespace Patriot {
             if(e==null||e.button<0||e.button>1)return true;
             var type=e.type;
             if(type!=EventType.MouseDown&&type!=EventType.MouseUp&&type!=EventType.MouseDrag)return true;
-            if(type==EventType.MouseUp&&e.button==1){repeatRight=false;ReleaseGun(false);}
+            if(type==EventType.MouseUp){
+                int i=1-e.button;
+                if(held[i]){held[i]=false;ReleaseGun(i,false);}
+            }
             if(type==EventType.MouseDown&&LiveInput&&PointerOnMap(PointerPos)){
                 int arm=e.button==0?1:0;
                 var cell=MouseTile;
@@ -176,7 +183,7 @@ namespace Patriot {
                     if(validCursor&&input.Working(arm)&&(arm==0?input.Gun:input.Pod).HasAmmo){
                         clicked[arm]=cell;
                         pending[arm]=Now+145;
-                        if(arm==0)repeatRight=true;
+                        if(input.Kind(arm)==ArmWeapon.Gun)held[arm]=true;
                     }
                 }
             }
@@ -196,7 +203,9 @@ namespace Patriot {
             WalkerPhysics.Wish=new Vector2((Key(KeyCode.D)?1:0)-(Key(KeyCode.A)?1:0),
                                            (Key(KeyCode.W)?1:0)-(Key(KeyCode.S)?1:0)).normalized;
             if(SupportBusy){SuspendWeapons();return;}
-            if(!(Input.GetMouseButton(1))){repeatRight=false;ReleaseGun(false);}
+            for(int i=0;i<2;i++)if(held[i]&&!Input.GetMouseButton(1-i)){
+                held[i]=false;ReleaseGun(i,false);
+            }
             var cell=MouseTile;
             overMap=PointerOnMap(PointerPos)&&cell.InBounds(Map);
             if(overMap)SetCursor(cell);
@@ -261,7 +270,7 @@ namespace Patriot {
             if(!Piloting||!overMap||!validCursor||!LiveInput||!input.Targeted||!OnCursor(input.Lead.targetInfo))return;
             for(int i=0;i<2;i++){
                 bool click=pending[i]>=Now&&cursor==clicked[i];
-                if((click||i==0&&repeatRight)&&Pull(i))pending[i]=-1;
+                if((click||held[i])&&Pull(i))pending[i]=-1;
             }
         }
     }

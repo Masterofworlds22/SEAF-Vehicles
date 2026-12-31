@@ -8,6 +8,12 @@
 !/CHANGELOG.md
 !/build.py
 !/build-info.json
+!/Tests/
+/Tests/*
+!/Tests/Probe.cs
+!/Tools/
+/Tools/*
+!/Tools/rearm_audio.py
 
 !/.github/
 /.github/*

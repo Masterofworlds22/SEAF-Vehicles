@@ -7,12 +7,13 @@ using V=System.Numerics.Vector3;
 namespace Patriot.Walker {
     // A display-only level of detail. Fit broad, closed panels to the stock
     // bind pose once. Never change the source mesh, bones or firing markers.
-    sealed class DisplayMesh {
+    sealed partial class DisplayMesh {
         internal const float RocketBack=1.567f;
         internal struct Vertex {
             internal V P;
             internal int Joint;
             internal byte Detail;
+            internal bool Aft;
         }
         // A flat bottom on the shin guard provides a clean opening for the
         // sliding rods. The sloping ankle plate lies forward of both strokes.
@@ -23,11 +24,31 @@ namespace Patriot.Walker {
         internal readonly struct Section {
             internal readonly int first,until,index,end;
             readonly Loss region;
+            readonly bool shoulder;
             readonly bool damaged;
-            internal Section(int first,int until,int index,int end,Loss region,bool damaged){
+            internal readonly Access.Kind equipment;
+            internal Section(int first,int until,int index,int end,Loss region,bool damaged,Access.Kind equipment,bool shoulder=false){
+                this.shoulder=shoulder;
+                this.equipment=equipment;
                 this.first=first;this.until=until;this.index=index;this.end=end;this.region=region;this.damaged=damaged;
             }
-            internal bool Visible(Loss state)=>((state&region)!=0)==damaged;
+            // Only intact arm hardware has a second instance. Damage and
+            // shoulder caps belong to the physical socket, even on a refit.
+            internal int Donor=>damaged?-1:region==Loss.Gun?0:region==Loss.Rockets?1:-1;
+            internal bool Show(Stride pose,int mirror,out int side){
+                int donor=Donor;
+                side=donor<0?-1:donor^mirror;
+                if(side<0)return mirror==0&&Visible(pose.Damage,pose.Chemfuel,pose.Supply.installed,pose.Roof);
+                return pose.Kits[side]==(ArmWeapon)donor&&((int)pose.Damage&(1<<side))==0
+                    &&(equipment!=Access.Kind.Supply||pose.Supply.installed);
+            }
+            internal bool Cap(Stride pose,int mirror){
+                if(mirror!=0||!shoulder)return false;
+                int side=region==Loss.Gun?0:region==Loss.Rockets?1:-1;
+                return side>=0&&pose.Kits[side]==ArmWeapon.Empty;
+            }
+            internal bool Visible(Loss state,bool fuel=false,bool rearm=false,RoofKit roof=RoofKit.Empty)=>
+                (equipment==Access.Kind.Auxiliary?roof!=RoofKit.Empty:equipment==Access.Kind.MGHead?roof==RoofKit.MachineGun:equipment==Access.Kind.LaserHead?roof==RoofKit.Laser:equipment==Access.Kind.FlamerHead?roof==RoofKit.Flamer:equipment==Access.Kind.Supply?rearm:equipment==Access.Kind.Shared||fuel==(equipment==Access.Kind.Tank))&&((state&region)!=0)==damaged;
         }
         internal readonly Section[] Sections;
         public DisplayMesh(RigData data){
@@ -42,8 +63,8 @@ namespace Patriot.Walker {
             // exclude it from the framing pass. No per-vehicle mesh copies.
             var sections=new List<Section>();
             int first=0,index=0;
-            void Finish(Loss part=Loss.None,bool damaged=false){
-                sections.Add(new Section(first,mesh.Vertices.Count,index,mesh.Indices.Count,part,damaged));
+            void Finish(Loss part=Loss.None,bool damaged=false,Access.Kind equipment=Access.Kind.Shared,bool shoulder=false){
+                sections.Add(new Section(first,mesh.Vertices.Count,index,mesh.Indices.Count,part,damaged,equipment,shoulder));
                 first=mesh.Vertices.Count;index=mesh.Indices.Count;
             }
             Shell(0,p=>p.Y<.44f);
@@ -53,6 +74,7 @@ namespace Patriot.Walker {
             Shell(24,p=>true,.015f);
             Finish();
             mesh.Pod(data);
+            mesh.MarkRear(data,first);
             Finish(Loss.Rockets);
             mesh.Cabin(data,housingOnly:true);
             Shell(2,p=>p.X<1.53f&&p.Z>=2.45f&&p.Z<2.96f);
@@ -75,17 +97,36 @@ namespace Patriot.Walker {
                 int start=mesh.Vertices.Count;
                 foreach(var p in patch.points)mesh.Point(patch.joint,p,patch.detail);
                 foreach(ushort ix in patch.indices)mesh.Indices.Add(start+ix);
+                if(patch.region==Loss.Hull&&patch.detail==10)mesh.DamagedLid(patch,start);
                 Finish(patch.region,true);
             }
             mesh.Cabin(data,true);
-            Finish(Loss.Hull,true);
+            Finish(Loss.Hull,true,Access.Kind.Doors);
+            mesh.Cabin(data,accessOnly:true);
+            Finish(Loss.Hull,false,Access.Kind.Doors);
+            mesh.FuelPack();
+            Finish(equipment:Access.Kind.Tank);
+            mesh.Cockpit();
+            Finish(equipment:Access.Kind.Tank);
             foreach(int side in new[]{-1,1}){
                 V At(float x)=>new V(x*side,-.10f,3.276f);
                 mesh.Tube(1,At(.86f),At(1.09f),.30f,12);
                 mesh.Tube(1,At(1.08f),At(1.14f),.204f,13);
                 mesh.Tube(1,At(1.13f),At(1.158f),.105f,14);
-                Finish(side<0?Loss.Rockets:Loss.Gun,true);
+                Finish(side<0?Loss.Rockets:Loss.Gun,true,shoulder:true);
             }
+            mesh.FeedPort();
+            Finish(Loss.Gun,false,Access.Kind.Supply);
+            mesh.MissileTray(data);
+            Finish(Loss.Rockets,false,Access.Kind.Supply);
+            mesh.Station(RoofKit.Empty);
+            Finish(equipment:Access.Kind.Auxiliary);
+            mesh.Station(RoofKit.MachineGun);
+            Finish(equipment:Access.Kind.MGHead);
+            mesh.Station(RoofKit.Laser);
+            Finish(equipment:Access.Kind.LaserHead);
+            mesh.Station(RoofKit.Flamer);
+            Finish(equipment:Access.Kind.FlamerHead);
             // The aerial is a single depth-tested stroke, included in framing.
             mesh.Point(1,new V(-.863f,-.91f,3.79f));
             mesh.Point(1,new V(-.863f,-.91f,4.84f));
@@ -95,7 +136,7 @@ namespace Patriot.Walker {
             Indices=mesh.Indices.ToArray();
         }
 
-        sealed class Builder {
+        sealed partial class Builder {
             internal readonly List<Vertex> Vertices=new List<Vertex>();
             internal readonly List<int> Indices=new List<int>();
             internal int Point(int joint,V p,byte detail=0){
@@ -125,7 +166,7 @@ namespace Patriot.Walker {
             }
             // Preserve the original cab, recessed viewport, cheeks, shoulder
             // and hatch. Omit the low loop, paired roof handles and aerial wires.
-            internal void Cabin(RigData data,bool doorsOnly=false,bool housingOnly=false){
+            internal void Cabin(RigData data,bool doorsOnly=false,bool housingOnly=false,bool accessOnly=false){
                 // The two aerial sockets poke through the single ink stroke
                 // as the roof turns. Drop the sockets together with the wires.
                 static bool Wire(V p)=>p.X>-.91f&&p.X<-.825f&&p.Y>-.965f&&p.Y<-.78f&&p.Z>3.76f;
@@ -193,15 +234,14 @@ namespace Patriot.Walker {
                     if((Grille(p)&Grille(q)&Grille(r))!=0)continue;
                     byte detail=Tank(p)&&Tank(q)&&Tank(r)?
                         (original[a].V<.13f?Livery.Rack:Livery.Can):(byte)8;
-                    Triangle(Copy(a,detail),Copy(b,detail),Copy(c,detail));
+                    bool stock=data.CabJoint[a] is 26 or 27||detail is Livery.Can or Livery.Rack;
+                    if(!doorsOnly&&!housingOnly&&stock!=accessOnly)continue;
+                    int va=Copy(a,detail),vb=Copy(b,detail),vc=Copy(c,detail);
+                    if(Access.IsLid(i)){Lid(va);Lid(vb);Lid(vc);}
+                    Triangle(va,vb,vc);
                 }
                 if(doorsOnly||housingOnly)return;
-                // A hairline seam between the lower cheek and its insert
-                // exposed the waist while turning. Back both seams from the
-                // inside, stopping short of the front grille and visor.
-                for(int sign=-1;sign<=1;sign+=2)
-                    Side(1,-.035f+sign*.450f,.112f,9,
-                         (.618f,2.063f),(.638f,2.063f),(.638f,2.57f),(.618f,2.57f));
+                if(accessOnly){
                 // Keep the lining immediately below the roof, so looking
                 // through a fastener slot cannot expose an offset copy of
                 // the black line around the hatch. Stop behind the glass.
@@ -210,6 +250,14 @@ namespace Patriot.Walker {
                 // Continue just under the raised hatch rim and fasteners.
                 Plate(1,9,new V(0,0,.050f),new[]{new V(-.551f,-.548f,3.767f),
                     new V(.483f,-.548f,3.767f),new V(.483f,.548f,3.627f),new V(-.551f,.548f,3.627f)});
+                    return;
+                }
+                // A hairline seam between the lower cheek and its insert
+                // exposed the waist while turning. Back both seams from the
+                // inside, stopping short of the front grille and visor.
+                for(int sign=-1;sign<=1;sign+=2)
+                    Side(1,-.035f+sign*.450f,.112f,9,
+                         (.618f,2.063f),(.638f,2.063f),(.638f,2.57f),(.618f,2.57f));
                 // The two bevels just ahead of the yellow hatch stripe end
                 // at Y .695–.699 and resume at .703–.705. From a crouch the
                 // subpixel slot exposes an interior panel. Back it from below

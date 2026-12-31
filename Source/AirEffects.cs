@@ -42,7 +42,7 @@ namespace Patriot {
         // Match the Gatling Sentry's seven wisps and 51-tick rise. Use the
         // same smoke material on the far side of the articulated cutout.
         internal const int VentTicks=6*4+51;
-        internal static void RotaryVent(Gunnery fire,int age,Thing vehicle){
+        internal static void RotaryVent(ArmAction fire,int age,Thing vehicle){
             if((uint)age>=VentTicks)return;
             var cell=fire.ventOrigin.ToIntVec3();
             if(!cell.InBounds(vehicle.Map)||cell.Fogged(vehicle.Map))return;

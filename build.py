@@ -25,7 +25,7 @@ def fingerprint(files):
 
 def check(label, actual, expected):
     if actual != expected:
-        raise SystemExit(f"{label} differs from {INFO['archive']}.\nExpected {expected}\nFound    {actual}")
+        raise SystemExit(f"{label} differs from {INFO['checkpoint']}.\nExpected {expected}\nFound    {actual}")
 
 
 def required(variable, relative=""):
@@ -81,7 +81,18 @@ def references(common, backend):
     return refs
 
 
-def compile_backend(csc, backend, sources, refs, verify):
+def source_files():
+    # The trial appended the retrofit sources after the original compiler list.
+    # Changing that order changes metadata tokens even if the C# is identical.
+    sources = {p.name: p for p in (ROOT / "Source").glob("*.cs")}
+    extra = INFO["appendSources"]
+    if len(set(extra)) != len(extra) or set(extra) - sources.keys():
+        raise SystemExit("Missing or duplicate checkpoint sources in appendSources.")
+    tail = [sources.pop(name) for name in extra]
+    return sorted(sources.values(), key=lambda p: p.name.casefold()) + tail
+
+
+def compile_backend(csc, backend, sources, refs, verify, probe):
     info = INFO["backends"][backend]
     if verify:
         by_name = {p.name: p for p in refs}
@@ -94,32 +105,38 @@ def compile_backend(csc, backend, sources, refs, verify):
 
     output = ROOT / "Build" / backend
     output.mkdir(parents=True, exist_ok=True)
-    # The two historical release layouts embed different logical PDB paths.
-    symbols = INFO["symbolDirectory"].format(backend=backend)
     with tempfile.TemporaryDirectory(dir=output) as folder:
         work = Path(folder)
-        dll = work / "SEAFVehicles.dll"
         response = work / "compile.rsp"
         options = [
             "-nostdlib+", "-nologo", "-target:library", "-langversion:10", "-parallel-",
-            "-optimize+", "-deterministic+", "-debug:portable",
+            "-optimize+", "-deterministic+",
             f"-define:RIMWORLD_1_7;SD_{backend.upper()}",
-            f'-pathmap:"{work}=/SuperDestroyer/{symbols},{ROOT}=/SuperDestroyer"',
-            f'-out:"{dll}"',
-            *(f'-r:"{path}"' for path in refs),
-            *(f'"{path}"' for path in sources),
+            f'-pathmap:"{ROOT}=/Vehicles"',
         ]
-        response.write_text("\n".join(options), encoding="utf-8")
-        print(f"Compiling {backend} with {len(sources)} sources and {len(refs)} references", flush=True)
-        result = subprocess.run(["dotnet", str(csc), "-noconfig", f"@{response}"], cwd=ROOT)
-        if result.returncode:
-            raise SystemExit(result.returncode)
-        actual = sha(dll)
-        if verify:
-            check(f"{backend} DLL", actual, info["dllSha256"])
-        for path in (dll.with_suffix(".pdb"), dll):
-            path.replace(output / path.name)
-        print(f"{actual}  Build/{backend}/{dll.name}")
+
+        def compile_dll(dll, inputs, libraries, hash_key):
+            args = [*options, f'-out:"{dll}"', *(f'-r:"{p}"' for p in libraries),
+                    *(f'"{p}"' for p in inputs)]
+            response.write_text("\n".join(args), encoding="utf-8")
+            print(f"Compiling {backend} {dll.name} with {len(inputs)} sources and "
+                  f"{len(libraries)} references", flush=True)
+            subprocess.run(["dotnet", str(csc), "-noconfig", f"@{response}"], cwd=ROOT, check=True)
+            digest = sha(dll)
+            if verify:
+                check(f"{backend} {dll.name}", digest, info[hash_key])
+            return digest
+
+        mod = work / "SEAFVehicles.dll"
+        built = {mod: compile_dll(mod, sources, refs, "dllSha256")}
+        if probe:
+            test = work / f"{backend}Proof.dll"
+            built[test] = compile_dll(test, [ROOT / "Tests/Probe.cs"], [*refs, mod], "probeDllSha256")
+        for path, digest in built.items():
+            destination = output if path == mod else ROOT / "Build" / "Tests"
+            destination.mkdir(parents=True, exist_ok=True)
+            path.replace(destination / path.name)
+            print(f"{digest}  {(destination / path.name).relative_to(ROOT).as_posix()}")
 
 
 def main():
@@ -127,6 +144,8 @@ def main():
     parser.add_argument("--backend", choices=("Vanilla", "CE", "both"), default="both")
     parser.add_argument("--verify", action="store_true",
                         help="Require the recorded source, XML, toolchain, references and output hashes.")
+    parser.add_argument("--probe", action="store_true",
+                        help="Also compile the separate range test assembly. Never starts the game.")
     args = parser.parse_args()
     backends = ("Vanilla", "CE") if args.backend == "both" else (args.backend,)
     game = required("RIMWORLD17", "Assembly-CSharp.dll").parent
@@ -134,12 +153,13 @@ def main():
     if not version.startswith("1.7."):
         raise SystemExit("RIMWORLD17 must point to RimWorld 1.7.")
     csc = compiler()
-    sources = sorted((ROOT / "Source").glob("*.cs"), key=lambda p: p.name.casefold())
-    if not sources:
-        raise SystemExit("No C# sources found in Source.")
+    sources = source_files()
     if args.verify:
         check("RimWorld", version, INFO["rimworld"])
         check("Roslyn", sha(csc), INFO["compilerSha256"])
+        check("Trial sources", fingerprint({p.name: p for p in sources}), INFO["trialSourceSha256"])
+        if args.probe:
+            check("Range probe", sha(ROOT / "Tests/Probe.cs"), INFO["probeSha256"])
         mod = ROOT / "Mod"
         texts = [*mod.rglob("*.xml"), mod / "README.txt"]
         for label, paths in (("source", sources), ("modText", texts)):
@@ -147,9 +167,9 @@ def main():
             check(label, fingerprint(files), INFO[label + "Sha256"])
     common = common_references(game)
     for backend in backends:
-        compile_backend(csc, backend, sources, references(common, backend), args.verify)
+        compile_backend(csc, backend, sources, references(common, backend), args.verify, args.probe)
     if args.verify:
-        print(f"Verified {', '.join(backends)} against the recorded hashes for {INFO['archive']}.")
+        print(f"Verified {', '.join(backends)} against the recorded hashes for {INFO['checkpoint']}.")
 
 
 if __name__ == "__main__":

@@ -1,236 +1,237 @@
-SEAF Vehicles: Patriot 0.1.21.3
-EXO-45 Patriot for RimWorld 1.7
-Experimental retrofit build
-
-This build uses the normal Patriot package ID. Keep the regular folder
-outside Mods while testing and load a copy of your colony. To go back,
-restore the regular folder and the save you made before this test.
-Do not load a converted suit with the older mod.
-
-Install
-Extract the SEAFVehiclesPatriot folder into RimWorld/Mods. The path should end in
-Mods/SEAFVehiclesPatriot/About/About.xml. Enable SEAF Vehicles: Patriot after Super Destroyer,
-Vehicle Framework and Vehicle Physics. Harmony must be active. Leave the
-Patriot practice range disabled.
-
-Retrofitting a Patriot
-Park the suit, shut down the engine and let the pilot out. Select the
-Patriot and open Customize. Choose any retrofit and start the work.
-Haulers bring materials and constructors fit them. All three can be
-installed together, in any order. They use the standard Vehicle Framework
-interface. The steel retrofit changes the finish of the existing armor.
-Chemfuel and rearm keep their current appearance.
-
-Customize shows how much each retrofit adds to the suit's market value.
-The increase takes effect when installation finishes and goes away when
-the retrofit is removed. At standard material prices the three kits add
-2,707 silver together. Labor and any supplies loaded later are separate.
-
-Steel retrofit (+857 silver)
-350 steel and 6 components.
-The suit weighs 2,640 kg instead of 2,200 kg. Steel reduces sharp and
-blunt armor by 20% on every section. Health and heat protection stay the
-same. Have a constructor repair the suit, including any broken limbs.
-Replacing the alloy leaves all existing damage in place. Look for the
-darker steel finish, mixed rivet heads and interlocking welds running
-across the roof and down the sides of the cab.
-
-Chemfuel retrofit (+1,159 silver)
-150 steel, 12 components, 10 plasteel and 2 advanced components.
-The new tank starts empty. Allow haulers to refuel it with chemfuel.
-Set the target on the fuel gauge. Acceleration drops by 20% in
-Vehicle Physics. Top speed drops from 3.70 to 2.96
-cells per second before terrain and gait modifiers. The sealed E-710
-reserve stays with the suit. Removing the retrofit reconnects that exact
-reserve and discards any remaining chemfuel. Drain the tank first if
-you want to recover the chemfuel.
-
-Rearm retrofit (+691 silver)
-100 steel, 8 components, 5 plasteel and 1 advanced component.
-Research Machining. Make Patriot ammunition at a machining table.
-  250 rotary rounds cost 14 steel and 2 chemfuel.
-  2 rockets cost 14 steel and 8 chemfuel.
-Leave Auto-rearm on and keep the suit parked. Haulers take ammunition
-from the map directly to each working arm. They can top up a partly used
-magazine. Placing rounds in cargo does not load them. Broken arms need
-repairs before they can accept ammunition.
-
-Explosion and landing effects
-For the full Hellbomb fireball, mushroom cloud and debris, use Cinematic
-Combat Effects (CCE) 1.0.0 RC 3 and the Super Destroyer 0.4.96 build
-with RC 3 support, or a later compatible pair. CCE draws the cloud.
-If either interface is missing, the Hellbomb shows one vanilla flash.
-The fuse, blast radius, damage and sound are the same either way.
-
-Use Super Destroyer 0.4.96 and CCE with GroundMarksV1 for optional
-ground marks. Only the full Hellbomb leaves a crater. Landing dust
-remains with either setup. The landing print
-lasts seven seconds with CCE. Earlier Super Destroyer builds keep their
-original landing print. Set crater lifetime and optional Home area
-cleaning in CCE. Saving without CCE on Super Destroyer 0.4.96 removes
-previous Super Destroyer cosmetic craters from that save.
-
-The same folder works with vanilla combat and Combat Extended. Use the
-RimWorld 1.7 build of each dependency. For CE, enable Combat Extended before
-Super Destroyer and SEAF Vehicles: Patriot. Keep the combat setup unchanged for that save.
-SEAF Weapons Lite is optional. No range launcher or starter save is needed.
-
-First delivery
-1. Research Microelectronics and open Architect > Misc. Build the Galactic
-   War table with 250 steel and 8 components. It needs 400 W and a builder
-   with Construction 6. Keep it out of the rain.
-2. Use Plan loadouts and send a colonist who can fight and manipulate objects.
-   Give them a free path to the table and accessible, unforbidden silver.
-3. Open a loadout square, choose Supply, then EXO-45 Patriot Exosuit. Scroll
-   down if necessary. The ship costs 1,000 silver and the Patriot adds 2,500.
-   The total for just the ship and the Patriot is 3,500 silver.
-   That buys one Patriot delivery for this operator's hire. Wait for the
-   operator to reach the table, then pay and ready the loadout.
-4. Move that colonist outdoors. Use Call destroyer and throw the first
-   signal ball. Wait for the on-station message.
-5. Use EXO-45 Patriot and throw a second beacon within 45 cells. Check all
-   nine landing cells. The drop crushes friendlies, buildings and items.
-   Water, impassable terrain and overhead mountains block the landing.
-6. Select the suit, choose Board Patriot, then pick an eligible colonist.
-   You can also select the colonist first and target the empty suit. Wait
-   for startup. Use Turn on if the suit is undrafted.
-
-Lights
-An able pilot and fuel in the active tank power the front
-light bars and rear lamps. The red lamps on the hips sit below the two
-dark red fuel cans. They brighten under braking, including in reverse.
-The lamp faces stay lit after dark and cast no light on the map. A damaged
-chassis or hip assembly loses its lamps when its broken shell appears.
-
-Controls
-Use ordinary vehicle orders to move. Aim both tracks a pawn, building or
-cell. Burst fires the right arm. Rocket fires the left. Cancel aim or Escape
-clears the target. Stop and choose Disembark to leave the suit.
-
-A drafted pilot uses the minigun against visible hostiles by default.
-Auto rockets starts off. Enable it separately for each suit. Both settings
-survive saving and loading. Turn both off to hold fire. Manual aim takes
-priority until you cancel it. Automatic fire pauses during pilot mode and
-when using a stratagem. Keep friendlies clear of the line of fire and splash.
-
-Pilot mode uses WASD to walk, Shift for full speed and the mouse to aim.
-Zoom stays centered on your suit until you leave Pilot mode.
-Left click fires a rocket. Right click fires a minigun burst in vanilla.
-Hold to repeat. With CE, hold the right button to spin up and fire continuously.
-Releasing it stops the stream. Fire follows the barrels as they turn. Cover and
-friendlies in the line of fire can be hit. Keep clear of your own settlement
-while walking. Footfalls can kill, and walls, fences and furniture can break.
-
-Manual aim reaches the first free cell outside the 3 x 3 footprint. A pawn
-under the pointer takes priority over the floor. Pointing at a standing
-pawn's head selects the pawn. In CE, hold the minigun on a moving pawn and
-the gun leads its motion slightly. Aim at open ground to lead manually
-or shoot into cover. Rounds follow the barrel during a sweep. A target
-can dodge after launch. Rockets can hit the suit or friendlies with splash.
-Automatic fire keeps its own clearance and friendly-fire checks.
-
-The minigun tips glow red during sustained fire. A hot gun vents a wisp
-of smoke on spin-down and cools over roughly 12 seconds of game time.
-Heat is visual and never locks the trigger.
-
-Use the mounted stratagem buttons for the pilot's own active contract.
-The buttons use Super Destroyer's status colors, frames and stock counts.
-Select another stratagem and its tile to add it to the queue, even on pause.
-Each type can appear once in the queue. The pilot enters codes and fires
-in selection order. The numbered Q labels show the waiting positions.
-Hover Stratagem queue to see the targets. Click it to cancel unthrown calls.
-Right-click while picking a tile to back out without clearing earlier calls.
-Keep walking while the pilot enters codes. The suit faces the current target.
-If a target becomes invalid, the next call gets its turn. For a large turn the
-launcher can wait up to three extra seconds for the suit to face the throw.
-The beacon still needs a clear path and a target in range at release.
-In pilot mode Escape backs out of targeting first, then cancels any queue,
-then exits pilot mode. The mouse is the aiming point.
-The left gauge shows rockets and the right shows minigun rounds.
-A fresh suit has 14 rockets and 1,000 rounds.
-Throwing the EXO-45 beacon spends the hire's only charge. Canceling before
-release or choosing an invalid target keeps it. Once the beacon is thrown,
-the command shows 0/1, even after the suit is lost or the save is reloaded.
-Another delivery requires a separate paid loadout with a Patriot.
-
-Field limits
-The armored cockpit keeps incoming fire off the seated pilot. The hull still
-takes damage. Destruction and the Hellbomb can kill the pilot, and boarding
-does not stop bleeding or heal existing injuries.
-
-The right arm carries the minigun and the left carries the rockets. A lost
-arm disables its weapon permanently. Its gauge shows --. The other arm and
-the beacon launcher keep working while the pilot can operate the suit.
-
-A destroyed leg slows the suit to 65% of its normal speed. The left foot
-drags on a forward step. The right leg makes a quicker, higher recovery
-when damaged. The chassis shifts its weight even while aiming. Damage to
-both legs combines the two motions and applies the speed penalty once.
-Shift cannot bypass it. Walls and closed doors stop a limping Patriot.
-It still crushes columns, fences, barricades, sandbags and furniture.
-Removing a column can bring down an unsupported roof.
-
-Vehicle Framework combines the six zones into 2,940 HP. The chassis
-includes the cockpit and power unit. There is no separate engine to lose.
-A breached hip assembly alone cannot stall the suit.
-
-Zone             Health       CE sharp armor    Vanilla sharp armor
-Chassis            1080            25 mm             125%
-Hips                240            25 mm             125%
-Each arm            480            12 mm              75%
-Each leg            330            12 mm              75%
-
-In CE, stopped bullets with penetration up to 40% of the effective plate
-rating leave no structural damage. Stronger hits can wear down the plate.
-At half health or less, a component occasionally throws sparks.
-The chassis and hips also show visible damage at half health.
-When a part fails, it throws sparks and debris with a short mechanical crack.
-Each ruined leg burns at the knee and heel. A lost arm burns at its mount.
-The hull and hips catch fire only when that section fails. These effects
-do not deal damage or ignite nearby tiles.
-
-Existing saves retain the condition of each exterior zone. Older saves
-with a single shell use its remaining percentage across all six zones.
-The change does not replenish fuel or ammunition.
-Keep this experimental save separate from your regular colony.
-
-A factory EXO-45 runs on E-710. Its refining process is a Super Earth
-trade secret. The factory tank cannot be refilled. Each service option
-requires its own retrofit.
-The 600-unit tank holds about two game days of steady walking at the
-default rate of 300 units per day. A powered suit at rest uses a quarter
-of that rate. Shut down while parked to save fuel and quiet the engine.
-World travel uses fuel from the active tank. Older tanks keep their remaining percentage.
-At 20% the pilot gets a warning. At zero the engine and guns shut down.
-The pilot can still disembark and the Hellbomb has independent power.
-
-Self-destruct
-Click Self-destruct once to arm the Hellbomb. You have 30 seconds to click
-Start countdown. If you do nothing, the charge disarms. Losing the suit
-while armed or counting down detonates it immediately.
-
-The second click starts an irreversible 10-second countdown. Both clicks
-work while moving. The pilot stays inside. To get out, stop and choose
-Disembark, then order the pilot to run clear. The blast follows the suit.
-Hover over the button to see its 24-cell radius. An armed suit must stay
-on the map. Both timers use game time and persist through saving and loading.
-Pausing stops the clock. Fast-forward leaves less real time to escape.
-Listen for the locking mechanism, rising charge and warning clicks. The
-clicks speed up in the last three seconds. The blast has two sound variants.
-The blast can start fires and break through walls, natural rock and ore.
-Each layer's remaining hit points reduce the blast's reach. A wall or rock
-face that stays standing still protects the space behind it. Losing roof
-supports can cause cave-ins. Move everyone beyond 24 cells before
-detonation. Self-destruct never refunds the delivery.
-
-Settings
-Options > Mod settings > SEAF Vehicles: Patriot has an optional limit per
-map. It starts disabled. Try 8 or 4 suits if movement becomes slow. Parked,
-piloted and inbound suits count. Lowering a limit can cancel an incoming
-drop without refunding the charge. Existing suits stay in place.
-
-Compatibility
-Built for RimWorld 1.7.5041, Harmony 3.0.5.0, Vehicle Framework 1.7.2537,
-Vehicle Physics 1.3.5 and Super Destroyer 0.4.96.1.
-Combat Extended is optional (tested with 17.8).
-Keep SEAF Vehicles: Patriot enabled in saves containing its contracts or vehicles.
+LOCAL ARMAMENT STUDY
+SEAF Vehicles: Patriot 0.1.21.3
+EXO-45 Patriot for RimWorld 1.7
+Experimental retrofit build
+
+This build uses the normal Patriot package ID. Keep the regular folder
+outside Mods while testing and load a copy of your colony. To go back,
+restore the regular folder and the save you made before this test.
+Do not load a converted suit with the older mod.
+
+Install
+Extract the SEAFVehiclesPatriot folder into RimWorld/Mods. The path should end in
+Mods/SEAFVehiclesPatriot/About/About.xml. Enable SEAF Vehicles: Patriot after Super Destroyer,
+Vehicle Framework and Vehicle Physics. Harmony must be active. Leave the
+Patriot practice range disabled.
+
+Retrofitting a Patriot
+Park the suit, shut down the engine and let the pilot out. Select the
+Patriot and open Customize. Choose any retrofit and start the work.
+Haulers bring materials and constructors fit them. All three can be
+installed together, in any order. They use the standard Vehicle Framework
+interface. The steel retrofit changes the finish of the existing armor.
+Chemfuel and rearm keep their current appearance.
+
+Customize shows how much each retrofit adds to the suit's market value.
+The increase takes effect when installation finishes and goes away when
+the retrofit is removed. At standard material prices the three kits add
+2,707 silver together. Labor and any supplies loaded later are separate.
+
+Steel retrofit (+857 silver)
+350 steel and 6 components.
+The suit weighs 2,640 kg instead of 2,200 kg. Steel reduces sharp and
+blunt armor by 20% on every section. Health and heat protection stay the
+same. Have a constructor repair the suit, including any broken limbs.
+Replacing the alloy leaves all existing damage in place. Look for the
+darker steel finish, mixed rivet heads and interlocking welds running
+across the roof and down the sides of the cab.
+
+Chemfuel retrofit (+1,159 silver)
+150 steel, 12 components, 10 plasteel and 2 advanced components.
+The new tank starts empty. Allow haulers to refuel it with chemfuel.
+Set the target on the fuel gauge. Acceleration drops by 20% in
+Vehicle Physics. Top speed drops from 3.70 to 2.96
+cells per second before terrain and gait modifiers. The sealed E-710
+reserve stays with the suit. Removing the retrofit reconnects that exact
+reserve and discards any remaining chemfuel. Drain the tank first if
+you want to recover the chemfuel.
+
+Rearm retrofit (+691 silver)
+100 steel, 8 components, 5 plasteel and 1 advanced component.
+Research Machining. Make Patriot ammunition at a machining table.
+  250 rotary rounds cost 14 steel and 2 chemfuel.
+  2 rockets cost 14 steel and 8 chemfuel.
+Leave Auto-rearm on and keep the suit parked. Haulers take ammunition
+from the map directly to each working arm. They can top up a partly used
+magazine. Placing rounds in cargo does not load them. Broken arms need
+repairs before they can accept ammunition.
+
+Explosion and landing effects
+For the full Hellbomb fireball, mushroom cloud and debris, use Cinematic
+Combat Effects (CCE) 1.0.0 RC 3 and the Super Destroyer 0.4.96 build
+with RC 3 support, or a later compatible pair. CCE draws the cloud.
+If either interface is missing, the Hellbomb shows one vanilla flash.
+The fuse, blast radius, damage and sound are the same either way.
+
+Use Super Destroyer 0.4.96 and CCE with GroundMarksV1 for optional
+ground marks. Only the full Hellbomb leaves a crater. Landing dust
+remains with either setup. The landing print
+lasts seven seconds with CCE. Earlier Super Destroyer builds keep their
+original landing print. Set crater lifetime and optional Home area
+cleaning in CCE. Saving without CCE on Super Destroyer 0.4.96 removes
+previous Super Destroyer cosmetic craters from that save.
+
+The same folder works with vanilla combat and Combat Extended. Use the
+RimWorld 1.7 build of each dependency. For CE, enable Combat Extended before
+Super Destroyer and SEAF Vehicles: Patriot. Keep the combat setup unchanged for that save.
+SEAF Weapons Lite is optional. No range launcher or starter save is needed.
+
+First delivery
+1. Research Microelectronics and open Architect > Misc. Build the Galactic
+   War table with 250 steel and 8 components. It needs 400 W and a builder
+   with Construction 6. Keep it out of the rain.
+2. Use Plan loadouts and send a colonist who can fight and manipulate objects.
+   Give them a free path to the table and accessible, unforbidden silver.
+3. Open a loadout square, choose Supply, then EXO-45 Patriot Exosuit. Scroll
+   down if necessary. The ship costs 1,000 silver and the Patriot adds 2,500.
+   The total for just the ship and the Patriot is 3,500 silver.
+   That buys one Patriot delivery for this operator's hire. Wait for the
+   operator to reach the table, then pay and ready the loadout.
+4. Move that colonist outdoors. Use Call destroyer and throw the first
+   signal ball. Wait for the on-station message.
+5. Use EXO-45 Patriot and throw a second beacon within 45 cells. Check all
+   nine landing cells. The drop crushes friendlies, buildings and items.
+   Water, impassable terrain and overhead mountains block the landing.
+6. Select the suit, choose Board Patriot, then pick an eligible colonist.
+   You can also select the colonist first and target the empty suit. Wait
+   for startup. Use Turn on if the suit is undrafted.
+
+Lights
+An able pilot and fuel in the active tank power the front
+light bars and rear lamps. The red lamps on the hips sit below the two
+dark red fuel cans. They brighten under braking, including in reverse.
+The lamp faces stay lit after dark and cast no light on the map. A damaged
+chassis or hip assembly loses its lamps when its broken shell appears.
+
+Controls
+Use ordinary vehicle orders to move. Aim both tracks a pawn, building or
+cell. R and L indicate which arm will fire. Cancel aim or Escape
+clears the target. Stop and choose Disembark to leave the suit.
+
+A drafted pilot uses the minigun against visible hostiles by default.
+Auto rockets starts off. Enable it separately for each suit. Both settings
+survive saving and loading. Turn both off to hold fire. Manual aim takes
+priority until you cancel it. Automatic fire pauses during pilot mode and
+when using a stratagem. Keep friendlies clear of the line of fire and splash.
+
+Pilot mode uses WASD to walk, Shift for full speed and the mouse to aim.
+Zoom stays centered on your suit until you leave Pilot mode.
+Left click fires the left weapon. Right click fires the right weapon. Each missile needs a click.
+Hold either Gatling trigger to repeat bursts in vanilla or spin up and fire continuously with CE.
+Releasing it stops the stream. Fire follows the barrels as they turn. Cover and
+friendlies in the line of fire can be hit. Keep clear of your own settlement
+while walking. Footfalls can kill, and walls, fences and furniture can break.
+
+Manual aim reaches the first free cell outside the 3 x 3 footprint. A pawn
+under the pointer takes priority over the floor. Pointing at a standing
+pawn's head selects the pawn. In CE, hold the minigun on a moving pawn and
+the gun leads its motion slightly. Aim at open ground to lead manually
+or shoot into cover. Rounds follow the barrel during a sweep. A target
+can dodge after launch. Rockets can hit the suit or friendlies with splash.
+Automatic fire keeps its own clearance and friendly-fire checks.
+
+The minigun tips glow red during sustained fire. A hot gun vents a wisp
+of smoke on spin-down and cools over roughly 12 seconds of game time.
+Heat is visual and never locks the trigger.
+
+Use the mounted stratagem buttons for the pilot's own active contract.
+The buttons use Super Destroyer's status colors, frames and stock counts.
+Select another stratagem and its tile to add it to the queue, even on pause.
+Each type can appear once in the queue. The pilot enters codes and fires
+in selection order. The numbered Q labels show the waiting positions.
+Hover Stratagem queue to see the targets. Click it to cancel unthrown calls.
+Right-click while picking a tile to back out without clearing earlier calls.
+Keep walking while the pilot enters codes. The suit faces the current target.
+If a target becomes invalid, the next call gets its turn. For a large turn the
+launcher can wait up to three extra seconds for the suit to face the throw.
+The beacon still needs a clear path and a target in range at release.
+In pilot mode Escape backs out of targeting first, then cancels any queue,
+then exits pilot mode. The mouse is the aiming point.
+Each gauge matches its trigger. Empty sockets show an empty bar without a weapon icon or number. An unloaded weapon reads 0. A destroyed weapon displays --.
+A fresh suit has 14 rockets and 1,000 rounds.
+Throwing the EXO-45 beacon spends the hire's only charge. Canceling before
+release or choosing an invalid target keeps it. Once the beacon is thrown,
+the command shows 0/1, even after the suit is lost or the save is reloaded.
+Another delivery requires a separate paid loadout with a Patriot.
+
+Field limits
+The armored cockpit keeps incoming fire off the seated pilot. The hull still
+takes damage. Destruction and the Hellbomb can kill the pilot, and boarding
+does not stop bleeding or heal existing injuries.
+
+Factory arms carry the Gatling on the right and missiles on the left. After the rearm retrofit, fit an alternate weapon or leave either socket empty. Alternate weapons start empty. Detached magazines are retained. A lost
+arm disables its weapon permanently. Its gauge shows --. The other arm and
+the beacon launcher keep working while the pilot can operate the suit.
+
+A destroyed leg slows the suit to 65% of its normal speed. The left foot
+drags on a forward step. The right leg makes a quicker, higher recovery
+when damaged. The chassis shifts its weight even while aiming. Damage to
+both legs combines the two motions and applies the speed penalty once.
+Shift cannot bypass it. Walls and closed doors stop a limping Patriot.
+It still crushes columns, fences, barricades, sandbags and furniture.
+Removing a column can bring down an unsupported roof.
+
+Vehicle Framework combines the six zones into 2,940 HP. The chassis
+includes the cockpit and power unit. There is no separate engine to lose.
+A breached hip assembly alone cannot stall the suit.
+
+Zone             Health       CE sharp armor    Vanilla sharp armor
+Chassis            1080            25 mm             125%
+Hips                240            25 mm             125%
+Each arm            480            12 mm              75%
+Each leg            330            12 mm              75%
+
+In CE, stopped bullets with penetration up to 40% of the effective plate
+rating leave no structural damage. Stronger hits can wear down the plate.
+At half health or less, a component occasionally throws sparks.
+The chassis and hips also show visible damage at half health.
+When a part fails, it throws sparks and debris with a short mechanical crack.
+Each ruined leg burns at the knee and heel. A lost arm burns at its mount.
+The hull and hips catch fire only when that section fails. These effects
+do not deal damage or ignite nearby tiles.
+
+Existing saves retain the condition of each exterior zone. Older saves
+with a single shell use its remaining percentage across all six zones.
+The change does not replenish fuel or ammunition.
+Keep this experimental save separate from your regular colony.
+
+A factory EXO-45 runs on E-710. Its refining process is a Super Earth
+trade secret. The factory tank cannot be refilled. Each service option
+requires its own retrofit.
+The 600-unit tank holds about two game days of steady walking at the
+default rate of 300 units per day. A powered suit at rest uses a quarter
+of that rate. Shut down while parked to save fuel and quiet the engine.
+World travel uses fuel from the active tank. Older tanks keep their remaining percentage.
+At 20% the pilot gets a warning. At zero the engine and guns shut down.
+The pilot can still disembark and the Hellbomb has independent power.
+
+Self-destruct
+Click Self-destruct once to arm the Hellbomb. You have 30 seconds to click
+Start countdown. If you do nothing, the charge disarms. Losing the suit
+while armed or counting down detonates it immediately.
+
+The second click starts an irreversible 10-second countdown. Both clicks
+work while moving. The pilot stays inside. To get out, stop and choose
+Disembark, then order the pilot to run clear. The blast follows the suit.
+Hover over the button to see its 24-cell radius. An armed suit must stay
+on the map. Both timers use game time and persist through saving and loading.
+Pausing stops the clock. Fast-forward leaves less real time to escape.
+Listen for the locking mechanism, rising charge and warning clicks. The
+clicks speed up in the last three seconds. The blast has two sound variants.
+The blast can start fires and break through walls, natural rock and ore.
+Each layer's remaining hit points reduce the blast's reach. A wall or rock
+face that stays standing still protects the space behind it. Losing roof
+supports can cause cave-ins. Move everyone beyond 24 cells before
+detonation. Self-destruct never refunds the delivery.
+
+Settings
+Options > Mod settings > SEAF Vehicles: Patriot has an optional limit per
+map. It starts disabled. Try 8 or 4 suits if movement becomes slow. Parked,
+piloted and inbound suits count. Lowering a limit can cancel an incoming
+drop without refunding the charge. Existing suits stay in place.
+
+Compatibility
+Built for RimWorld 1.7.5041, Harmony 3.0.5.0, Vehicle Framework 1.7.2537,
+Vehicle Physics 1.3.5 and Super Destroyer 0.4.96.1.
+Combat Extended is optional (tested with 17.8).
+Keep SEAF Vehicles: Patriot enabled in saves containing its contracts or vehicles.

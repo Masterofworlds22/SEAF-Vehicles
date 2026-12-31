@@ -93,7 +93,7 @@ namespace Patriot {
             vehicle=v;unit=next;input=next.Input;marker.hull=v.thingIDNumber;
             unit.TakeControl();
             input.Sample();
-            spent[0]=loaded[0]-input.Gun.shellCount;spent[1]=loaded[1]-input.Pod.shellCount;
+            for(int i=0;i<2;i++)spent[i]=input.Working(i)?input.Socket(i).def.magazineCapacity-input.Socket(i).shellCount:0;
             Launcher.Bind(unit,Occupant(v));
             DriveCockpit(unit);
             heldControls=Launcher.Seated;
@@ -116,7 +116,7 @@ namespace Patriot {
                 var d=pair.Value;
                 DriveCockpit(d);
                 d.Input.Sample();
-                WeaponTick(d);d.Advance();FootSounds(d);
+                WeaponTick(d);d.Advance();RoofTick(d);FootSounds(d);
                 if(Entering!=null&&Occupant(v)==Entering)ActivateSuit(v);
             }
             foreach(var v in retired)Retire(v);

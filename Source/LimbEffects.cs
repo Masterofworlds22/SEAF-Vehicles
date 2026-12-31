@@ -112,7 +112,7 @@ namespace Patriot.Walker {
         }
         internal static int SparkFrame(int tick,int seed,int slot,bool failed){
             // The ankles share their knee's damage. A hot barrel isn't a fault.
-            if(slot is EffectMask.Barrel or EffectMask.LeftAnkle or EffectMask.RightAnkle)return -1;
+            if(slot is EffectMask.Barrel or EffectMask.PortBarrel or EffectMask.LeftAnkle or EffectMask.RightAnkle)return -1;
             uint salt=Mix(unchecked((uint)seed*17+(uint)slot));
             uint period=failed?103u:181u;
             uint time=(uint)tick+salt%period,burst=Mix(unchecked(salt+time/period));
@@ -190,7 +190,7 @@ namespace Patriot.Walker {
             if(mask==null||!mask.visible)return false;
             var m=mask.coverage;
             bool any=false;
-            if(slot==EffectMask.Barrel){
+            if(slot is EffectMask.Barrel or EffectMask.PortBarrel){
                 if(heat<=BarrelHeat.Visible)return false;
                 float power=Ease((heat-BarrelHeat.Visible)/(1-BarrelHeat.Visible));
                 for(int i=0;i<m.Length;i++){

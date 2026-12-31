@@ -24,8 +24,13 @@ namespace Patriot
         internal Loss Worn=>armor.Worn;
         internal void ReadDamage()=>Damage=armor.Read();
         internal bool Limping=>(Damage&Loss.Legs)!=0;
-        internal bool GunOK=>(Damage&Loss.Gun)==0;
-        internal bool PodOK=>(Damage&Loss.Rockets)==0;
+        // Gun and Pod are VF socket identities retained for save compatibility.
+        internal VehicleTurret Socket(int i)=>i==0?Gun:Pod;
+        internal ArmWeapon Kind(int i)=>((SealedTank)Vehicle.CompFueledTravel).Installed(i);
+        internal bool Has(ArmWeapon w,bool workingOnly=false)=>
+            Kind(0)==w&&(!workingOnly||GunOK)||Kind(1)==w&&(!workingOnly||PodOK);
+        internal bool GunOK=>(Damage&Loss.Gun)==0&&Kind(0)!=ArmWeapon.Empty;
+        internal bool PodOK=>(Damage&Loss.Rockets)==0&&Kind(1)!=ArmWeapon.Empty;
         internal bool Working(int i)=>i==0?GunOK:PodOK;
         internal bool Armed=>GunOK||PodOK;
         internal VehicleTurret Lead=>GunOK?Gun:Pod;

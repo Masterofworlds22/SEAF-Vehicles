@@ -16,6 +16,56 @@
     </projectile>
   </ThingDef>
   <ThingDef ParentName="BaseBullet">
+    <defName>SEAF_EXO45_AuxRound</defName>
+    <label>Patriot roof MG round</label>
+    <thingClass>Patriot.RoofBullet</thingClass>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Small</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>9</damageAmountBase>
+      <armorPenetrationBase>0.19</armorPenetrationBase>
+      <speed>133</speed>
+    </projectile>
+  </ThingDef>
+  <ThingDef ParentName="BaseBullet">
+  <defName>SEAF_EXO45_AuxBeam</defName>
+  <label>Patriot roof laser</label>
+  <thingClass>Patriot.RoofLaser</thingClass>
+  <graphicData>
+    <color>(0,0,0,0)</color>
+    <texPath>Things/Projectile/Bullet_Small</texPath>
+    <graphicClass>Graphic_Single</graphicClass>
+  </graphicData>
+  <projectile>
+    <damageDef>Bullet</damageDef>
+    <damageAmountBase>2</damageAmountBase>
+    <armorPenetrationBase>0.22</armorPenetrationBase>
+    <speed>150</speed>
+    <explosionRadius>0</explosionRadius>
+  </projectile>
+</ThingDef>
+  <ThingDef ParentName="BaseBullet">
+  <defName>SEAF_EXO45_AuxFlame</defName>
+  <label>Patriot flame stream</label>
+  <thingClass>Patriot.RoofJet</thingClass>
+  <graphicData>
+    <color>(0,0,0,0)</color>
+    <texPath>Things/Projectile/Bullet_Small</texPath>
+    <graphicClass>Graphic_Single</graphicClass>
+  </graphicData>
+  <projectile>
+    <damageDef>Flame</damageDef>
+    <damageAmountBase>3</damageAmountBase>
+    <armorPenetrationBase>0</armorPenetrationBase>
+    <speed>37</speed>
+    <ai_IsIncendiary>true</ai_IsIncendiary>
+    <explosionRadius>0</explosionRadius>
+  </projectile>
+</ThingDef>
+  <ThingDef ParentName="BaseBullet">
     <defName>SEAF_EXO45_Rocket</defName>
     <label>Patriot rocket</label>
     <thingClass>Patriot.PatriotRocket</thingClass>
@@ -51,7 +101,7 @@
   <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
     <defName>SEAF_EXO45_Gun</defName>
     <label>Patriot minigun</label>
-    <description>Rotary cannon. The pilot can fire a short burst from the right arm.</description>
+    <description>Rotary cannon. The pilot can fire a short burst from the equipped arm.</description>
     <projectile>SEAF_EXO45_Round</projectile>
     <shotSound>SEAF_Patriot_Rotary</shotSound>
     <magazineCapacity>1000</magazineCapacity>
@@ -75,7 +125,7 @@
   <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
     <defName>SEAF_EXO45_Pod</defName>
     <label>Patriot rocket pod</label>
-    <description>Left arm rack with fourteen launch tubes. Fires one explosive rocket per trigger.</description>
+    <description>Missile rack with fourteen launch tubes. Fires one explosive rocket per trigger.</description>
     <projectile>SEAF_EXO45_Rocket</projectile>
     <shotSound>SEAF_Patriot_Rocket</shotSound>
     <magazineCapacity>14</magazineCapacity>
@@ -215,7 +265,7 @@
       </li>
       <li>
         <key>ArmLeft</key>
-        <label>left arm (rockets)</label>
+        <label>left arm</label>
         <health>480</health>
         <depth>External</depth>
         <armor>
@@ -230,7 +280,7 @@
       </li>
       <li>
         <key>ArmRight</key>
-        <label>right arm (minigun)</label>
+        <label>right arm</label>
         <health>480</health>
         <depth>External</depth>
         <armor>
@@ -342,7 +392,7 @@
   <ThingDef ParentName="SEAF_PatriotAmmo">
     <defName>Ammo_SEAF_EXO45_AP</defName>
     <label>Patriot rotary round</label>
-    <description>An armor-piercing round for the EXO-45's right arm.</description>
+    <description>An armor-piercing round for EXO-45 Gatlings and roof machine guns.</description>
     <graphicData>
       <texPath>Things/Projectile/Bullet_Small</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -355,7 +405,7 @@
   <ThingDef ParentName="SEAF_PatriotAmmo">
     <defName>Ammo_SEAF_EXO45_HEAT</defName>
     <label>Patriot rocket</label>
-    <description>An explosive rocket for the EXO-45's left arm.</description>
+    <description>An explosive rocket for EXO-45 missile pods.</description>
     <graphicData>
       <texPath>Things/Projectile/Rocket_Big</texPath>
       <graphicClass>Graphic_Single</graphicClass>

@@ -40,15 +40,16 @@ namespace Patriot {
                 if(dt!=0||pilotOrder!=target){sampleTick=Now;sampledCenter=center;}
                 // Steer the visible gun before firing. The native turn rate,
                 // bore at release, cover and CE flight still decide the hit.
-                if(repeatRight&&input.GunOK&&OnCursor(target)&&velocity.sqrMagnitude>1e-6f){
-                    float speed=input.Gun.def.projectile.projectile.speed;
-                    float range=(center-ExitFor(vehicle,0,input.Center)).magnitude;
+                int side=held[0]&&input.GunOK?0:held[1]&&input.PodOK?1:-1;
+                if(side>=0&&OnCursor(target)&&velocity.sqrMagnitude>1e-6f){
+                    float speed=input.Socket(side).def.projectile.projectile.speed;
+                    float range=(center-ExitFor(vehicle,side,input.Center)).magnitude;
                     // The pointer sample feeds the pose before the visible
                     // bore can fire. Allow one tick for sampling and up to
                     // two for the pose and first release (CE crossing test).
                     float ticks=range*60f/Mathf.Max(1f,speed)+3f;
                     var prediction=center+Vector3.ClampMagnitude(velocity*ticks,1.5f);
-                    if(prediction.ToIntVec3().InBounds(Map)&&SafePoint(input.Gun,prediction)&&
+                    if(prediction.ToIntVec3().InBounds(Map)&&(!input.GunOK||SafePoint(input.Gun,prediction))&&
                        (!input.PodOK||SafePoint(input.Pod,prediction))){
                         pilotPoint=prediction;leading=true;
                     }
@@ -59,7 +60,7 @@ namespace Patriot {
         // Leading across a cell edge must keep the pawn's CE elevation.
         // While sweeping past it the bore can still be pointed elsewhere.
         internal static bool AtIntercept(VehiclePawn source,Pawn pawn,Vector3 bore)=>
-            source==vehicle&&Piloting&&leading&&repeatRight&&pilotOrder.Thing==pawn&&
+            source==vehicle&&Piloting&&leading&&(held[0]||held[1])&&pilotOrder.Thing==pawn&&
             (bore-pilotPoint).sqrMagnitude<=.25f*.25f;
         internal static void DirectMount(VehicleTurret mount){
             if(!ManualPoint(mount,mount.targetInfo,out var point))return;

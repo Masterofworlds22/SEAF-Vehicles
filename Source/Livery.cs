@@ -20,6 +20,9 @@ namespace Patriot.Walker {
             return Max(Max(x,y),.7071f*(x+y+bevel));
         }
         internal static uint Paint(int joint,Vector3 p,byte detail,out byte part){
+            if(detail>=RoofMount.First)return RoofMount.Paint(p,detail,out part);
+            if(detail>=Loader.First)return Loader.Paint(p,detail,out part);
+            if(detail>=Access.First)return Access.Paint(p,detail,out part);
             part=(byte)(joint+1);
             float x=p.X,y=p.Y,z=p.Z;
             if(detail>=10){

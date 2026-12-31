@@ -60,7 +60,8 @@ namespace Patriot {
             if(launcher is not VehiclePawn v||!Scene.InFleet(v)||!intendedTarget.IsValid){
                 base.Launch(launcher,origin,shotAngle,shotRotation,shotHeight,shotSpeed,equipment,distance);return;
             }
-            int arm=def.defName=="SEAF_EXO45_Round"?0:1;
+            bool rocket=def.defName!="SEAF_EXO45_Round";
+            int arm=Scene.LaunchSide(launcher,rocket?ArmWeapon.Rockets:ArmWeapon.Gun);
             Vector3 native=new(origin.x,0,origin.y);
             var muzzle=Scene.ExitFor(launcher,arm,native);
             var requested=intendedTarget;
@@ -75,7 +76,7 @@ namespace Patriot {
                 if(requested.Thing is Pawn pawn){
                     var bounds=CE_Utility.GetBoundsFor(pawn);
                     onPawn=bounds.Contains(focus.WithY(bounds.center.y))||
-                        arm==0&&Scene.AtIntercept(v,pawn,focus);
+                        !rocket&&Scene.AtIntercept(v,pawn,focus);
                 }
                 if(!onPawn&&focus.ToIntVec3()!=requested.Cell&&!(requested.Thing is Building building&&GenAdj.OccupiedRect(building).Contains(focus.ToIntVec3())))
                     intendedTarget=new LocalTargetInfo(focus.ToIntVec3());
@@ -90,7 +91,7 @@ namespace Patriot {
             if((target-muzzle).sqrMagnitude>.0001f){
                 shotRotation=worker.ShotRotation(ballistics,from,to);
                 shotAngle=worker.ShotAngle(ballistics,from,to,shotSpeed);
-                if(arm==1)shotAngle=RocketAim.Correct(def,worker,from,to,shotSpeed,shotAngle);
+                if(rocket)shotAngle=RocketAim.Correct(def,worker,from,to,shotSpeed,shotAngle);
             }
             base.Launch(launcher,new Vector2(muzzle.x,muzzle.z),shotAngle,shotRotation,shotHeight,shotSpeed,equipment,distance);
             Scene.Fired(this,launcher,arm,native,muzzle,target,requested,intendedTarget);
@@ -109,13 +110,13 @@ namespace Patriot {
         internal static bool BorePoint(VehiclePawn v,int arm,LocalTargetInfo order,Vector3 muzzle,out Vector3 focus){
             focus=default;
             if(v!=vehicle||!unit.Pose.Tracking)return false;
-            if(arm!=0||!Sweeping)return ManualPoint(arm==0?input.Gun:input.Pod,order,out focus);
+            if(!Sweeping(arm))return ManualPoint(arm==0?input.Gun:input.Pod,order,out focus);
             // Read the exact pose that supplied ExitFor. VF can have a new
             // target for a tick before its turret begins crossing. Resolve
             // against the arm's current focal plane, never the future lock.
             var pose=unit.Pose;
-            var bore=pose.Rays[0];
-            var length=System.Numerics.Vector3.Dot(pose.AimPlane[0]-pose.Muzzles[0],bore);
+            var bore=pose.Rays[arm];
+            var length=System.Numerics.Vector3.Dot(pose.AimPlane[arm]-pose.Muzzles[arm],bore);
             var axis=new Vector3(bore.X,0,bore.Y*Stride.Depth)*Stride.Unit;
             focus=muzzle+axis*Math.Max(.01f,length);
             return true;

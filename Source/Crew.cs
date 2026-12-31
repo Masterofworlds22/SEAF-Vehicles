@@ -29,7 +29,7 @@ namespace Patriot {
             if(input==null||!vehicle.Spawned||!stopWalking&&unit.Fire.Automatic)return;
             if(Busy)CancelVolley(unit);
             ClearAim();
-            unit.Fire.firstInBurst=false;
+            foreach(var arm in unit.Fire.arms)arm.firstInBurst=false;
         }
         static void CrewUpdate(){
             DriveCockpit(unit);

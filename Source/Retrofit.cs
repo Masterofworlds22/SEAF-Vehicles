@@ -6,7 +6,7 @@ using Vehicles;
 using Verse;
 
 namespace Patriot {
-    public enum RetrofitKind { Steel, Chemfuel, Rearm }
+    public enum RetrofitKind { Steel, Chemfuel, Rearm, Seamless, AuxMachineGun, AuxLaser, AuxFlamer }
 
     // Upgrade instances belong to shared defs. VF saves the node keys on the
     // vehicle and replays them after its comps and damage have been restored.
@@ -17,6 +17,7 @@ namespace Patriot {
         public override void Refund(VehiclePawn vehicle)=>Apply(vehicle,false,false);
         public override void Init(UpgradeNode owner){
             base.Init(owner);
+            if(kind is RetrofitKind.Seamless or RetrofitKind.AuxMachineGun or RetrofitKind.AuxLaser or RetrofitKind.AuxFlamer)return;
             // VF 1.7 draws the node description but skips UpgradeDescription.
             // Wait for the ingredient defs and translations before pricing it.
             LongEventHandler.ExecuteWhenFinished(()=>{
@@ -25,6 +26,7 @@ namespace Patriot {
             });
         }
         internal static float MaterialValue(UpgradeNode node){
+            if(node.ingredients==null)return 0f;
             float value=0f;
             foreach(var item in node.ingredients)value+=item.count*item.thingDef.BaseMarketValue;
             return value;
@@ -51,8 +53,22 @@ namespace Patriot {
                         else list.NotifyVehicleRepaired(v);
                     }
                     break;
+                case RetrofitKind.Seamless:
+                    // VF replays parent and child in either order. Resolve
+                    // their effective appearance on the vehicle at draw time.
+                    tank.seamless=installed;
+                    return; // No market value changes to invalidate.
                 case RetrofitKind.Chemfuel:
                     tank.SwitchFuel(installed,loading);
+                    break;
+                case RetrofitKind.AuxMachineGun:
+                    tank.roofMG=installed;
+                    break;
+                case RetrofitKind.AuxLaser:
+                    tank.roofLaser=installed;
+                    break;
+                case RetrofitKind.AuxFlamer:
+                    tank.roofFlamer=installed;
                     break;
                 case RetrofitKind.Rearm:
                     tank.rearm=installed;
@@ -74,6 +90,7 @@ namespace Patriot {
             foreach(var node in tree.Props.def.nodes){
                 if(!tree.NodeUnlocked(node)||node.upgrades?.Exists(u=>u is Retrofit)!=true)continue;
                 float price=Retrofit.MaterialValue(node);
+                if(price<=0f)continue;
                 total+=price;
                 details?.AppendLine().Append(node.label).Append("  ").Append(price.ToStringMoneyOffset());
             }

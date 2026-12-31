@@ -141,7 +141,7 @@ namespace Patriot {
                 CrewUpdate();UpdateFlights();TrackOrders();
                 Launcher.Poll();
                 if(Piloting)FreeLookTick();
-                WeaponTick(unit);unit.Advance();
+                WeaponTick(unit);unit.Advance();RoofTick(unit);
                 FootSounds(unit);AdvanceParked();
                 if(Piloting)PilotTick();
             }catch(Exception e){LeavePilot();Log.ErrorOnce("[SEAF Vehicles] Patriot update failed. "+e,4505051);}

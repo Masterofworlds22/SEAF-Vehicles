@@ -38,19 +38,23 @@ namespace Patriot {
         }
         static void Gauge(float x,float y,int arm,int count){
             const float length=72;
-            bool rocket=arm==1;
-            int dir=rocket?-1:1;
-            float edge=x-dir*6-1,tip=rocket?edge-10:edge;
-            float icon=x+dir*15;
-            bool gone=!input.Working(arm);
-            if(gone)count=0;
-            var tone=count>0?GaugeWhite:GaugeEmpty;
+            int dir=arm==1?-1:1;
+            float edge=x-dir*6-1,tip=arm==1?edge-10:edge;
             Ink(edge-1,y-1,4,length+4,GaugeShade);
             Ink(tip-1,y-1,14,4,GaugeShade);Ink(tip-1,y+length-1,14,4,GaugeShade);
             Ink(edge,y,2,length+2,GaugeRail);
             Ink(tip,y,12,2,GaugeRail);Ink(tip,y+length,12,2,GaugeRail);
             Ink(x-4,y+3,8,length-4,GaugeShade);
-            float fill=Mathf.Round(Mathf.Clamp01(count/(float)loaded[arm])*(length-6));
+            // Keep the cursor bracket even when this socket has no weapon.
+            // An installed gun at zero and a disabled gun still have icons.
+            var kind=input.Kind(arm);
+            if(kind==ArmWeapon.Empty)return;
+            bool rocket=kind==ArmWeapon.Rockets;
+            float icon=x+dir*15;
+            bool gone=!input.Working(arm);
+            if(gone)count=0;
+            var tone=count>0?GaugeWhite:GaugeEmpty;
+            float fill=Mathf.Round(Mathf.Clamp01(count/(float)input.Socket(arm).def.magazineCapacity)*(length-6));
             if(count>0){
                 fill=Mathf.Max(1f,fill);
                 Ink(x-3,y+length-2-fill,6,fill,tone);

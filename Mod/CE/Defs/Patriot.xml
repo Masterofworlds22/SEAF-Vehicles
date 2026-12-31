@@ -17,7 +17,7 @@
   <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
     <defName>SEAF_EXO45_Gun</defName>
     <label>Patriot minigun</label>
-    <description>Rotary cannon. Hold the right trigger in pilot mode to spin up and fire continuously.</description>
+    <description>Rotary cannon. Hold the corresponding trigger in pilot mode to spin up and fire continuously.</description>
     <projectile>SEAF_EXO45_Round</projectile>
     <shotSound>SEAF_Patriot_Rotary</shotSound>
     <magazineCapacity>1000</magazineCapacity>
@@ -51,7 +51,7 @@
   <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
     <defName>SEAF_EXO45_Pod</defName>
     <label>Patriot rocket pod</label>
-    <description>Left arm rack with fourteen launch tubes. Fires one explosive rocket per trigger.</description>
+    <description>Missile rack with fourteen launch tubes. Fires one explosive rocket per trigger.</description>
     <projectile>SEAF_EXO45_Rocket</projectile>
     <shotSound>SEAF_Patriot_Rocket</shotSound>
     <magazineCapacity>14</magazineCapacity>
@@ -219,7 +219,7 @@
       </li>
       <li>
         <key>ArmLeft</key>
-        <label>left arm (rockets)</label>
+        <label>left arm</label>
         <health>480</health>
         <depth>External</depth>
         <armor>
@@ -243,7 +243,7 @@
       </li>
       <li>
         <key>ArmRight</key>
-        <label>right arm (minigun)</label>
+        <label>right arm</label>
         <health>480</health>
         <depth>External</depth>
         <armor>
@@ -389,7 +389,7 @@
     <menuHidden>false</menuHidden>
     <destroyOnDrop>false</destroyOnDrop>
     <label>Patriot rotary round (AP)</label>
-    <description>Armor-piercing ammunition for the right arm of the EXO-45.</description>
+    <description>Armor-piercing ammunition for EXO-45 miniguns and roof machine guns.</description>
     <graphicData>
       <texPath>Things/Ammo/Rifle/Battlerifle/AP</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>
@@ -455,6 +455,77 @@
       <weaponDeteriorationChance>0</weaponDeteriorationChance>
     </projectile>
   </ThingDef>
+  <ThingDef ParentName="BaseBullet">
+    <defName>SEAF_EXO45_AuxRound</defName>
+    <label>Patriot roof MG round</label>
+    <thingClass>Patriot.RoofBullet</thingClass>
+    <drawOffscreen>true</drawOffscreen>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Small</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.085,0.56)</drawSize>
+    </graphicData>
+    <projectile Class="CombatExtended.ProjectilePropertiesCE">
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>9</damageAmountBase>
+      <armorPenetrationSharp>8</armorPenetrationSharp>
+      <armorPenetrationBlunt>38</armorPenetrationBlunt>
+      <speed>133</speed>
+      <castShadow>false</castShadow>
+      <gravityFactor>1</gravityFactor>
+      <mass>1</mass>
+      <diameter>1</diameter>
+      <ballisticCoefficient>1</ballisticCoefficient>
+      <trajectoryWorker>CombatExtended.LerpedTrajectoryWorker</trajectoryWorker>
+      <suppressionFactor>0.65</suppressionFactor>
+      <tickToTruePos>4</tickToTruePos>
+      <dropsCasings>true</dropsCasings>
+      <weaponDeteriorationChance>0</weaponDeteriorationChance>
+    </projectile>
+  </ThingDef>
+  <ThingDef ParentName="BaseLaserBulletTextured" Class="CombatExtended.Lasers.LaserBeamDefCE">
+  <defName>SEAF_EXO45_AuxBeam</defName>
+  <label>Patriot roof laser</label>
+  <thingClass>Patriot.RoofLaser</thingClass>
+  <lifetime>6</lifetime>
+  <beamWidth>0.15</beamWidth>
+  <causefireChance>0</causefireChance>
+  <graphicData><color>(255,239,85)</color></graphicData>
+  <projectile Class="CombatExtended.ProjectilePropertiesCE">
+    <damageDef>Bullet</damageDef>
+    <damageAmountBase>3</damageAmountBase>
+    <armorPenetrationSharp>11</armorPenetrationSharp>
+    <armorPenetrationBlunt>0</armorPenetrationBlunt>
+    <speed>150</speed>
+    <pelletCount>1</pelletCount>
+    <isInstant>true</isInstant>
+    <damageFalloff>false</damageFalloff>
+    <explosionRadius>0</explosionRadius>
+    <dropsCasings>false</dropsCasings>
+  </projectile>
+</ThingDef>
+  <ThingDef ParentName="BaseBullet">
+  <defName>SEAF_EXO45_AuxFlame</defName>
+  <label>Patriot flame stream</label>
+  <thingClass>Patriot.RoofJet</thingClass>
+  <graphicData>
+    <color>(0,0,0,0)</color>
+    <texPath>Things/Projectile/Bullet_Small</texPath>
+    <graphicClass>Graphic_Single</graphicClass>
+  </graphicData>
+  <projectile Class="CombatExtended.ProjectilePropertiesCE">
+    <damageDef>PrometheumFlame</damageDef>
+    <damageAmountBase>4</damageAmountBase>
+    <armorPenetrationSharp>0</armorPenetrationSharp>
+    <armorPenetrationBlunt>0</armorPenetrationBlunt>
+    <suppressionFactor>0.18</suppressionFactor>
+    <damageFalloff>false</damageFalloff>
+    <dropsCasings>false</dropsCasings>
+    <speed>37</speed>
+    <ai_IsIncendiary>true</ai_IsIncendiary>
+    <explosionRadius>0</explosionRadius>
+  </projectile>
+</ThingDef>
   <ThingDef ParentName="BaseBullet">
     <defName>SEAF_EXO45_Rocket</defName>
     <label>Patriot rocket</label>

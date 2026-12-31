@@ -14,9 +14,12 @@ namespace Patriot.Walker
         uint[] reduced;
         public static int UploadSide(int size)=>size==280?140:size;
         readonly DisplayMesh rig;
+        readonly SteelLayout layout;
         readonly float[] depth;
         readonly uint[] paint;
         readonly Point[] points;
+        Point[] reflected;
+        const byte LeftBarrel=253;
         readonly float scale;
         readonly int outline;
         readonly int[] brush;
@@ -37,7 +40,7 @@ namespace Patriot.Walker
         public Raster(RigData data,int size):this(new DisplayMesh(data),size){}
         public Raster(Raster other,int size):this(other.rig,size){}
         Raster(DisplayMesh mesh,int size){
-            rig=mesh;Size=size;scale=size/Width;
+            rig=mesh;layout=SteelLayout.For(mesh);Size=size;scale=size/Width;
             outline=Math.Max(2,(int)MathF.Round(size*.0078f));
             // Fill the octagon between the original axis and diagonal taps.
             // Half-widths at the two game sizes are 2,1,0 and 4,3,3,3,0.
@@ -57,22 +60,37 @@ namespace Patriot.Walker
             if(Headlights!=null)Headlights.visible=false;
             if(TailLights!=null)TailLights.visible=false;
             Array.Fill(depth,Far);Array.Clear(RGBA);Array.Clear(paint);Array.Clear(parts);
-            var p=points;
+            int passes=pose.Kits[0]==ArmWeapon.Rockets||pose.Kits[1]==ArmWeapon.Gun?2:1;
+            if(passes==2)reflected??=new Point[points.Length];
             var source=rig.Vertices;
             float xMin=Size,xMax=0,yMin=Size,yMax=0;
+            for(int mirror=0;mirror<passes;mirror++)
             foreach(ref readonly var section in rig.Sections.AsSpan()){
-                if(!section.Visible(pose.Damage))continue;
+                bool cap=section.Cap(pose,mirror);
+                if(!section.Show(pose,mirror,out int side)&&!cap)continue;
+                var p=mirror==0?points:reflected;
                 for(int j=section.first;j<section.until;j++){
                     ref var v=ref source[j];
-                    ref var m=ref pose.Joints[v.Joint];
-                    var a=Vector3.Transform(v.P,m);
+                    // Local paint and weld coordinates stay on the donor.
+                    // Only the articulated projection is reflected.
+                    int joint=v.Joint==Access.Lid&&!pose.Chemfuel?1:v.Joint;
+                    var local=v.P;
+                    if(mirror!=0){
+                        if(joint==1)local.X=-local.X;
+                        joint=joint switch{
+                            2 or 3=>2+side,25=>Stride.Spindle(side),
+                            Loader.Box or Loader.Tray=>Loader.Box+side,_=>joint
+                        };
+                    }
+                    var a=Vector3.Transform(local,pose.Joints[joint]);
+                    if(v.Aft&&pose.Supply.installed)a+=pose.Rays[side]*Loader.Recess;
                     ref var b=ref p[j];
                     b.X=.5f*Size+scale*a.X-.5f;
                     b.Y=(Ground+Stride.Depth*a.Y+Stride.Rise*(a.Z-Stride.Floor))*scale-.5f;
                     xMin=Min(xMin,b.X);xMax=Max(xMax,b.X);
                     yMin=Min(yMin,b.Y);yMax=Max(yMax,b.Y);
                     b.D=Vector3.Dot(a,view);
-                    b.Local=v.P;b.Joint=v.Joint;b.Detail=v.Detail;
+                    b.Local=v.P;b.Joint=v.Joint==Access.Lid?1:v.Joint;b.Detail=cap&&v.Detail==14?(byte)13:v.Aft&&v.Detail==3&&pose.Supply.installed?Loader.Socket:v.Detail;
                 }
             }
             QuadWidth=Width;OffsetX=0;OffsetY=Width*.5f-Ground;
@@ -86,7 +104,10 @@ namespace Patriot.Walker
                     (.5f*(Size-1)-.5f*(a+b)*factor):
                     a<pad?Ceiling(pad-a):b>hiEdge?Floor(hiEdge-b):0;
                 float dx=translate(xMin,xMax),dy=translate(yMin,yMax);
-                for(int j=0;j<p.Length;j++){p[j].X=p[j].X*factor+dx;p[j].Y=p[j].Y*factor+dy;}
+                for(int pass=0;pass<passes;pass++){
+                    var p=pass==0?points:reflected;
+                    for(int j=0;j<p.Length;j++){p[j].X=p[j].X*factor+dx;p[j].Y=p[j].Y*factor+dy;}
+                }
                 QuadWidth=Width/factor;
                 float mid=(Size-1)*.5f;
                 OffsetX+=((mid-dx)/factor-mid)/scale;
@@ -97,12 +118,15 @@ namespace Patriot.Walker
             }
             int count=0;
             var ix=rig.Indices;
+            for(int mirror=0;mirror<passes;mirror++)
             foreach(ref readonly var section in rig.Sections.AsSpan()){
-                if(!section.Visible(pose.Damage))continue;
+                bool cap=section.Cap(pose,mirror);
+                if(!section.Show(pose,mirror,out int side)&&!cap)continue;
+                var p=mirror==0?points:reflected;
                 for(int j=section.index;j<section.end;j+=3){
                     ref var a=ref p[ix[j]];
-                    ref var b=ref p[ix[j+1]];
-                    ref var c=ref p[ix[j+2]];
+                    ref var b=ref p[ix[j+1+mirror]];
+                    ref var c=ref p[ix[j+2-mirror]];
                     float dx=b.X-a.X,dy=b.Y-a.Y,ex=c.X-a.X,ey=c.Y-a.Y;
                     float area=dx*ey-dy*ex;
                     if(area<.018f)continue;
@@ -113,7 +137,9 @@ namespace Patriot.Walker
                     if(x1<x0||y1<y0)continue;
                     count++;
                     int joint=a.Joint; // Each display triangle belongs to one bone.
-                    bool steel=pose.Steel&&Livery.Armor(joint,a.Detail);
+                    ref readonly var surface=ref layout.Find(j);
+                    bool steel=pose.Steel&&(Livery.Armor(joint,a.Detail)||surface.part!=Case.None);
+                    bool fixedShell=steel&&layout.Fixed(j);
                     var du=b.Local-a.Local;var dv=c.Local-a.Local;
                     float inverse=1f/area;
                     float ux=ey*inverse,uy=-ex*inverse,vx=-dy*inverse,vy=dx*inverse;
@@ -129,7 +155,9 @@ namespace Patriot.Walker
                             depth[idx]=d;
                             var local=a.Local+u*du+v*dv;
                             uint color=Livery.Paint(joint,local,a.Detail,out parts[idx]);
-                            paint[idx]=steel?Livery.Refinish(color,local,parts[idx]):color;
+                            if(mirror!=0&&parts[idx]==26)parts[idx]=LeftBarrel;
+                            if(steel)paint[idx]=SteelLayout.Paint(surface,fixedShell,joint,a.Detail,local,parts[idx],color,pose.Finish,out RGBA[idx]);
+                            else {paint[idx]=color;if(pose.Steel)RGBA[idx]=0;}
                         }
                     }
                 }
@@ -221,7 +249,7 @@ namespace Patriot.Walker
             if(side is not (2 or 27 or 28)||parts[b]!=side||continuous[a]!=side)return false;
             if(depth[i]+.10f>=Min(depth[a],depth[b]))return false;
             continuous[i]=side;
-            paint[i]=paint[a];
+            paint[i]=paint[a];RGBA[i]=RGBA[a];
             depth[i]=(depth[a]+depth[b])*.5f;
             return true;
         }
@@ -249,7 +277,7 @@ namespace Patriot.Walker
                     if(gap>1&&((raw[i-gap]!=here&&Bridge(i,gap))||(raw[i-vertical]!=here&&Bridge(i,vertical))))continue;
                     byte l=raw[i-inset];
                     if(l!=2&&l!=27&&l!=28||raw[i]==l||raw[i+inset]!=l||raw[i-stride]!=l||raw[i+stride]!=l)continue;
-                    mask[i]=l;dst[i]=dst[i-inset];
+                    mask[i]=l;dst[i]=dst[i-inset];RGBA[i]=RGBA[i-inset];
                 }
             }
             for(int y=bottom;y<top;y++)for(int x=left,i=y*Size+left;x<right;x++,i++){
@@ -265,11 +293,15 @@ namespace Patriot.Walker
                             if(mask[at]==0)dst[at]=Livery.Ink;
                     }
                 }
-                int h=here==26||Size==280?1:2,v=h*Size;
+                int h=here==26||here>=RoofMount.First||Size==280?1:2,v=h*Size;
                 if(w!=here||e!=here||n!=here||s!=here||
                    h>1&&(mask[i-h]!=here||mask[i+h]!=here||mask[i-v]!=here||mask[i+v]!=here))
-                    dst[i]=Livery.Ink;
+                    Stroke(i,mask,h,v);
             }
+#if STUDY
+            if(Audit)InspectInk(left,right,bottom,top);
+            if(internalInk)CountRestored(left,right,bottom,top);
+#endif
             Aerial();
             // A narrow coverage filter softens the primary outline at maximum
             // zoom. Uniform paint stays exact. The scene generates its own mips.
@@ -285,6 +317,7 @@ namespace Patriot.Walker
                 uint color=((rb>>4)&pair)|(((ga>>4)&pair)<<8);
                 RGBA[i]=color<0xff000000u?(color&0xff000000u)|(Livery.Ink&0xffffffu):color;
             }
+            RestoreMask();
             BorderPixels=border;
         }
     }

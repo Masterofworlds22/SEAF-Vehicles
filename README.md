@@ -1,10 +1,12 @@
 # SEAF Vehicles: Patriot
 
-**RimWorld 1.7** · **0.1.21.3** · **Steel finish experiment** · **Vanilla and Combat Extended**
+**RimWorld 1.7** · **Armory 13 source checkpoint** · **Vanilla and Combat Extended**
+
+The experimental branch contains the full source for `armory13-local`. The trial retained the package ID and version of the [0.1.21.3 steel experiment](https://github.com/Masterofworlds22/SEAF-Vehicles/commit/a67b0cd697677e3ab78c1e3719730d2f86cfd690). No new player package was issued. Use the commit and [build record](build-info.json) to identify this checkpoint. The source tree builds independently of the earlier research folders.
 
 [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22** adds the EXO-45 Patriot to Super Destroyer's Galactic War Table. Hire a destroyer, reserve a Patriot in a colonist's loadout and mark an outdoor landing site. One beacon delivers one single-seat exosuit. Keep the entire 3 × 3 landing area clear.
 
-- Give vehicle orders or take direct control. In Pilot mode, use WASD to walk, Shift for full speed and the mouse to aim. Left click fires a rocket. Right click fires the minigun in bursts with vanilla combat or continuously after spin-up with CE.
+- Give vehicle orders or take direct control. In Pilot mode, use WASD to walk, Shift for full speed and the mouse to aim. Left click fires the left arm and right click fires the right. Hold a Gatling trigger for repeated bursts in vanilla or continuous fire after spin-up in CE. A missile pod fires once per click.
 - Queue mounted stratagems while moving. The torso tracks the target while the legs can step sideways or backwards.
 - Manage a sealed supply of E-710, 14 rockets and 1,000 minigun rounds. A disabled arm loses its weapon. Leg damage slows the suit. A factory suit stays sealed until you install the corresponding retrofit.
 - Arm the Hellbomb with one click and start its ten-second countdown with a second. The pilot stays aboard until ordered out. Destroying an armed suit detonates it immediately.
@@ -13,9 +15,9 @@
 
 Use a copy of a colony. This experimental build replaces the regular Patriot for the duration of the test and shares its package ID. To return to production, restore the normal mod and the pre-test save. Avoid opening an experimental save with an older build.
 
-Park the Patriot, disembark and open **Customize**. Choose any of the three upgrades in any order. Haulers deliver the materials and constructors do the work. Vehicle Framework provides the upgrade tree. Each suit retains its own configuration.
+Park the Patriot, disembark and open **Customize**. Choose any of the three base retrofits in any order. Haulers deliver the materials and constructors do the work. Vehicle Framework provides the upgrade tree. Each suit retains its own configuration.
 
-The steel retrofit replaces the original alloy. Look for darker gray steel, mixed rivet heads and two interlocking welds running across the roof and down the sides of the cab. The hull keeps its original shape and markings. Removing steel restores the factory finish. Chemfuel and rearm still use the original visuals.
+The steel retrofit adds interlocking seams and rivets to the cab, limbs and weapon housings. Seamless welds remove the visible welds while retaining the structural outlines. Chemfuel adds a rear tank and moves access to the roof. Rearm adds a swinging cassette door to each missile pod and a belt port to each Gatling.
 
 | Upgrade | Steel | Components | Plasteel | Advanced components | Added market value |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -32,17 +34,31 @@ If you load a save from 0.1.21.1, completed retrofits stay installed. For unfini
 
 - Steel enables repairs, including destroyed limbs. It adds 440 kg and reduces sharp and blunt armor by 20%. Existing damage remains.
 - Chemfuel enables refueling. The new tank starts empty. Acceleration drops by 20%. Top speed falls from 3.70 to 2.96 cells per second before movement modifiers.
-- Rearm enables direct ammunition deliveries to both functional arms while parked. Capacity and weapon performance stay the same.
+- Rearm enables ammunition deliveries to working arms and eligible roof weapons while parked. It also unlocks the four arm changes below.
 
 Removing the chemfuel system restores the exact sealed E-710 reserve. Drain any remaining chemfuel before removing the system to avoid losing it. The fuel gauge controls the refueling target.
 
 With **Auto-rearm** enabled, haulers take matching ammunition to the weapons directly. At a machining table, 14 steel and 2 chemfuel make 250 Patriot rotary rounds. Another bill uses 14 steel and 8 chemfuel to make 2 Patriot rockets. Cargo space stays at 80 kg.
 
+## Arm and roof choices
+
+Each side can hold a Gatling, a missile pod or an empty socket. The factory fit is left missiles and right Gatling. Refund a change in Customize to restore that side's factory weapon. New alternatives start empty. Stowed magazines keep their ammunition. Fitting a different weapon leaves any damage to the physical arm in place. The pilot sees an empty bar for an unused socket, a red 0 for an unloaded weapon and red dashes for a broken arm.
+
+Each arm change costs 2,100 work in this trial. Material costs for arm swaps and roof weapons remain open. Outside Pilot mode, the gunner can fire Gatlings automatically. Automatic rocket fire requires opt-in.
+
+The roof mount tracks nearby hostiles independently. Fit one of the following weapons.
+
+| Weapon | Supply |
+| --- | --- |
+| Machine gun | 175 Patriot rotary rounds, separate from both arm magazines |
+| Laser | Heat and cooldown |
+| Flamethrower | 120 shots, ten per whole unit of chemfuel, separate from engine fuel |
+
 ## What this checkout contains
 
-This is the source for `mow.seafvehicles.patriot` version 0.1.21.3. See the [version history](CHANGELOG.md) and [build record](build-info.json) for the matching package.
+This checkout contains the original C# and definitions used by the trial, plus a separate [native test probe](Tests/Probe.cs). The [version history](CHANGELOG.md) distinguishes the trial from the earlier steel build. The [archived guide](Mod/README.txt) and About.xml retain their original bytes, including older descriptions and the guide's doubled carriage returns. Use this page for the experimental controls and equipment.
 
-**A clone can compile both assemblies but cannot run as a standalone mod.** The game also needs five model and animation data files, textures and sounds. These are excluded along with game files and third-party binaries. The [player guide](Mod/README.txt) describes a complete packaged installation. Keep the source checkout outside the game's Mods directory.
+**A clone can compile both assemblies but cannot run as a standalone mod.** The game also needs five model and animation data files, textures and sounds. These are excluded along with game files and third-party binaries. Keep the source checkout outside the game's Mods directory.
 
 ## Dependencies and saves
 
@@ -74,9 +90,14 @@ python build.py --verify
 - Use `python build.py` to compile with compatible local inputs when exact release hashes are unnecessary.
 - Pass `--backend Vanilla` or `--backend CE` to build one assembly. Vanilla alone requires no CE installation. For CE, `CE17` must contain `Assemblies/CombatExtended.dll`.
 - `SD17` is the Super Destroyer root containing `Vanilla/Assemblies/SuperDestroyer.dll` and `CE/Assemblies/SuperDestroyer.dll`. The optional `SD17_VANILLA` and `SD17_CE` roots override it individually.
-- Results go to `Build/Vanilla/SEAFVehicles.dll` and `Build/CE/SEAFVehicles.dll` with portable debug symbols. Choose only the backend appropriate to the game session.
+- Results go to `Build/Vanilla/SEAFVehicles.dll` and `Build/CE/SEAFVehicles.dll`. The trial used deterministic compilation without debug symbols.
+- Use `python build.py --verify --probe` to verify the final range probe as well. It compiles into `Build/Tests/` and stays separate from gameplay. This command never launches the game. Running the probe requires the private range harness, fixtures and assets. Keep it out of normal colonies.
 
-Verification checks the source, package text, game version, compiler, reference set and resulting DLLs against [build-info.json](build-info.json). The original ZIP is unnecessary. The aggregate fingerprints hash UTF-8 lines of `<sha256>  <name>` in name order, with a trailing LF per entry. Source and mod paths are relative to this checkout with forward slashes. References use file names. The historical `/SuperDestroyer` debug path is intentional. Preserving it and the original line endings makes identical builds possible.
+Verification checks the source, mod text, game version, compiler, reference set and resulting DLLs against [build-info.json](build-info.json). The original ZIP is unnecessary. The aggregate fingerprints hash UTF-8 lines of `<sha256>  <name>` in name order, with a trailing LF per entry. Source and mod paths are relative to this checkout with forward slashes. References and the original trial source fingerprint use bare file names. The compiler processes the original source names in case-insensitive order and then the 17 entries in `appendSources` in the recorded order.
+
+### Optional rearm sounds
+
+With NumPy installed, run `python Tools/rearm_audio.py "<local Common/Sounds/Patriot directory>"` against a matching local sound bank. The [mixing script](Tools/rearm_audio.py) checks ten source recordings and verifies the eight resulting cues in memory. Supply `--write` to save a local copy into a new `Build/RearmAudio` folder. Existing output is never overwritten. The recordings remain subject to the [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Source guide
 
@@ -86,6 +107,8 @@ Verification checks the source, package text, game version, compiler, reference 
 | Movement and pilot controls | [WalkerPhysics](Source/WalkerPhysics.cs), [Pilot](Source/Pilot.cs), [PilotAim](Source/PilotAim.cs) |
 | Retrofits and service | [Upgrade nodes](Mod/Integration/Defs/PatriotRetrofits.xml), [Retrofit](Source/Retrofit.cs), [SealedTank](Source/SealedTank.cs), [Rearm](Source/Rearm.cs), [Jobs and bills](Mod/Integration/Defs/PatriotService.xml) |
 | Damage and weapons | [Armor](Source/Armor.cs), [Weapons](Source/Weapons.cs), [AutomaticFire](Source/AutomaticFire.cs) |
+| Arm loadouts and pilot gauges | [Armament](Source/Armament.cs), [PilotAmmo](Source/PilotAmmo.cs), [Loader](Source/Loader.cs), [Service](Source/Service.cs) |
+| Roof station | [RoofMount](Source/RoofMount.cs), [Auxiliary](Source/Auxiliary.cs), [Ballistics](Source/Ballistics.cs), [Laser](Source/Laser.cs), [Flamer](Source/Flamer.cs) |
 | Drawing and effects | [RigData](Source/RigData.cs), [Raster](Source/Raster.cs), [Lamps](Source/Lamps.cs) |
 | Definitions | [Common](Mod/Common/Defs/), [Integration](Mod/Integration/Defs/), [Vanilla](Mod/Vanilla/Defs/), [CE](Mod/CE/Defs/) |
 

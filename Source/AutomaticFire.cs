@@ -13,13 +13,20 @@ namespace Patriot {
 
     // VF owns both magazines, motion, cooldowns and the actual burst queue.
     // One pilot gives both arms the same target but grants fire separately.
-    internal sealed class Gunnery {
+    internal sealed class ArmAction {
         internal readonly Rotor rotor=new();
-        internal int brakeTick=-1,smokeUntil=-1,nextScan;
+        internal int brakeTick=-1,smokeUntil=-1;
         internal int ventTick=-1;
         internal float ventHeat;
         internal Vector3 ventOrigin;
         internal bool firstInBurst;
+#if SD_CE
+        internal int winding=-1;
+#endif
+    }
+    internal sealed class Gunnery {
+        internal readonly ArmAction[] arms={new(),new()};
+        internal int nextScan;
         internal IAttackTarget target;
         internal bool Automatic=>target!=null;
         internal SealedTank orders;
@@ -31,9 +38,6 @@ namespace Patriot {
                 if(things[i] is Pawn p&&p!=hull&&!p.HostileTo(hull))return false;
             return true;
         }
-#if SD_CE
-        internal int winding=-1;
-#endif
     }
 
     static partial class Scene {
@@ -65,11 +69,14 @@ namespace Patriot {
             if(!f.Automatic)return;
             var mark=f.target.Thing;
             f.target=null;f.orders.automaticOrder=-1;
-            f.firstInBurst=false;f.nextScan=Now+7;
+            f.nextScan=Now+7;
+            foreach(var arm in f.arms){
+                arm.firstInBurst=false;
 #if SD_CE
-            if(f.winding>=0&&Now-f.winding>=4)Play("SpinDown",f.hull.Position,.55f);
-            f.winding=-1;
+                if(arm.winding>=0&&Now-arm.winding>=4)Play("SpinDown",f.hull.Position,.55f);
+                arm.winding=-1;
 #endif
+            }
             if(!f.hull.Spawned)return;
             CancelVolley(d);
             if(keepAim)return;
@@ -94,13 +101,18 @@ namespace Patriot {
                     d.Fire.nextScan=Now+1;
                 }
             };
-            if(!d.Input.Working(rocket?1:0))command.Disable("Weapon arm destroyed.");
+            if(!d.Input.Has(rocket?ArmWeapon.Rockets:ArmWeapon.Gun,true))command.Disable("Weapon arm destroyed.");
             return command;
+        }
+        static bool AutomaticSocket(LiveDriver d,int i){
+            var a=d.Input;
+            return a.Working(i)&&a.Socket(i).HasAmmo&&
+                (a.Kind(i)==ArmWeapon.Gun?d.Fire.orders.automaticGun:d.Fire.orders.automaticRockets);
         }
         static bool CanEngage(LiveDriver d){
             var a=d.Input;var v=a.Vehicle;var orders=d.Fire.orders;
             if(Map!=Find.CurrentMap||!LocalHull(v)||!v.Drafted||!d.Cab.Online||orders.EmptyTank||
-                !(orders.automaticGun&&a.GunOK&&a.Gun.HasAmmo||orders.automaticRockets&&a.PodOK&&a.Pod.HasAmmo))return false;
+                !AutomaticSocket(d,0)&&!AutomaticSocket(d,1))return false;
             if(d==unit&&(Piloting||SupportBusy||aimPicking||Spooling||permits[0]>0||permits[1]>0))return false;
             return Fit(Occupant(v))&&a.Lead.IsManned;
         }
@@ -115,10 +127,11 @@ namespace Patriot {
             if(!d.Fire.Automatic&&!d.Input.Accepts(t))return false;
             return GenSight.LineOfSight(v.Position,t.Position,Map,true,d.Fire.safeLane);
         }
-        static bool ClearShot(LiveDriver d,bool rocket){
+        static bool ClearShot(LiveDriver d,int side){
+            bool rocket=d.Input.Kind(side)==ArmWeapon.Rockets;
             var f=d.Fire;
             var to=f.target.Thing.Position;
-            var muzzle=ExitFor(f.hull,rocket?1:0,f.hull.DrawPos).ToIntVec3();
+            var muzzle=ExitFor(f.hull,side,f.hull.DrawPos).ToIntVec3();
             if(!muzzle.InBounds(Map)||!f.Clear(muzzle)||!f.Clear(to)||
                 !GenSight.LineOfSight(muzzle,to,Map,false,f.safeLane))return false;
             if(!rocket)return true;
@@ -158,35 +171,40 @@ namespace Patriot {
                 return;
             }
             if(!CanEngage(d)||!Eligible(d,f.target)||!a.Targeted||a.Lead.targetInfo.Thing!=f.target.Thing||
-               a.Gun.queuedToFire&&!ClearShot(d,false)||
-               a.Pod.queuedToFire&&!ClearShot(d,true)){
+               a.Gun.queuedToFire&&!ClearShot(d,0)||
+               a.Pod.queuedToFire&&!ClearShot(d,1)){
                 RelinquishAuto(d);return;
             }
             if(!Locked(d))return;
-            if(f.orders.automaticRockets&&a.PodOK&&a.Pod.HasAmmo&&!a.Pod.queuedToFire&&a.Pod.ReadyToFire&&!a.Pod.OnCooldown)
-                a.Pod.StartTicking();
-            if(!f.orders.automaticGun||!a.GunOK||!a.Gun.HasAmmo||a.Gun.queuedToFire||!a.Gun.ReadyToFire||a.Gun.OnCooldown)return;
+            for(int i=0;i<2;i++){
+                var mount=a.Socket(i);
+                if(!AutomaticSocket(d,i)||mount.queuedToFire||!mount.ReadyToFire||mount.OnCooldown)continue;
 #if SD_CE
-            if(f.winding<0){
-                f.winding=Now;
-                Play("SpinUp",f.hull.Position);
-            }
-            d.Pose.Spin+=WindDegrees(Now-f.winding);
-            if(Now-f.winding<SpinTime-2)return;
+                if(a.Kind(i)==ArmWeapon.Gun){
+                    var arm=f.arms[i];
+                    if(arm.winding<0){
+                        arm.winding=Now;
+                        Play("SpinUp",f.hull.Position);
+                    }
+                    d.Pose.Spin[i]+=WindDegrees(Now-arm.winding);
+                    if(Now-arm.winding<SpinTime-2)continue;
+                }
 #endif
-            a.Gun.StartTicking();
+                mount.StartTicking();
+            }
         }
         static bool AdmitAuto(LiveDriver d,VehicleTurret mount){
-            var f=d.Fire;bool rocket=mount==d.Input.Pod;
-            if(!d.Input.Working(rocket?1:0)||!(rocket?f.orders.automaticRockets:f.orders.automaticGun)||!CanEngage(d)||!Locked(d)||
-               !mount.IsManned||mount.TurretDisabled||!mount.HasAmmo||mount.queuedToFire||
-               mount.targetInfo.Thing!=f.target.Thing||!Eligible(d,f.target)||!ClearShot(d,rocket))return false;
-            if(rocket)return true;
+            var f=d.Fire;int i=mount==d.Input.Gun?0:1;
+            if(d.Input.Socket(i)!=mount||!AutomaticSocket(d,i)||!CanEngage(d)||!Locked(d)||
+               !mount.IsManned||mount.TurretDisabled||mount.queuedToFire||
+               mount.targetInfo.Thing!=f.target.Thing||!Eligible(d,f.target)||!ClearShot(d,i))return false;
+            if(d.Input.Kind(i)==ArmWeapon.Rockets)return true;
+            var arm=f.arms[i];
 #if SD_CE
-            if(f.winding<0||Now-f.winding<SpinTime-1)return false;
-            f.winding=-1;
+            if(arm.winding<0||Now-arm.winding<SpinTime-1)return false;
+            arm.winding=-1;
 #endif
-            f.firstInBurst=true;
+            arm.firstInBurst=true;
             return true;
         }
     }

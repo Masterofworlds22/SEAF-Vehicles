@@ -68,19 +68,20 @@ namespace Patriot {
         Layer[] layers;
         void DrawEffects(float y){
             var masks=frame.masks;
-            if(masks==null&&Fire.ventTick<0&&!frame.HasLamps)return;
+            if(masks==null&&Fire.arms[0].ventTick<0&&Fire.arms[1].ventTick<0&&!frame.HasLamps)return;
             var v=Input.Vehicle;
             if(v.Position.Fogged(v.Map))return;
             if(frame.HasLamps)frame.DrawLamps(Input.Center.WithY(y+.011f));
             int tick=Find.TickManager.TicksGame;
-            if(Fire.ventTick>=0)AirEffects.RotaryVent(Fire,tick-Fire.ventTick,v);
+            foreach(var arm in Fire.arms)if(arm.ventTick>=0)AirEffects.RotaryVent(arm,tick-arm.ventTick,v);
             if(masks==null)return;
-            float heat=Cab.heat.At(tick);
             for(int i=0;i<masks.Length;i++){
                 var mask=masks[i];
                 if(mask==null||!mask.visible)continue;
-                bool gun=i==EffectMask.Barrel;
-                if(gun&&(!Input.GunOK||heat<=BarrelHeat.Visible))continue;
+                bool gun=i is EffectMask.Barrel or EffectMask.PortBarrel;
+                int arm=i==EffectMask.Barrel?0:1;
+                float heat=gun?Cab.heat[arm].At(tick):0;
+                if(gun&&(!Input.Working(arm)||Input.Kind(arm)!=ArmWeapon.Gun||heat<=BarrelHeat.Visible))continue;
                 bool failed=EffectMask.Active(i,Input.Failed);
                 int spark=LimbEffects.SparkFrame(tick,v.thingIDNumber,i,failed);
                 if(!failed&&spark<0)continue;

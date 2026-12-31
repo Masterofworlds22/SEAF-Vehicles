@@ -118,12 +118,19 @@ namespace Patriot {
     // the weapon breaks. Stop that arm before the next shot, including on load.
     [HarmonyPatch(typeof(VehicleTurret),nameof(VehicleTurret.FireTurret))]
     static class BrokenArm {
-        static bool Prefix(VehicleTurret __instance){
+        [System.ThreadStatic]internal static VehicleTurret firing;
+        static void Finalizer(VehicleTurret __state)=>firing=__state;
+        static bool Prefix(VehicleTurret __instance,out VehicleTurret __state){
+            __state=firing;
+            firing=null;
             var v=__instance.vehicle;
             if(!SealedTank.Orbital(v))return true;
             if(__instance.key!="rotary"&&__instance.key!="rockets")return true;
             var part=v.statHandler.GetComponent(__instance.key=="rotary"?"ArmRight":"ArmLeft");
-            return part==null||part.HealthPercent>0f;
+            int side=__instance.key=="rotary"?0:1;
+            if(part?.HealthPercent<=0f||((SealedTank)v.CompFueledTravel).Installed(side)==ArmWeapon.Empty)return false;
+            firing=__instance;
+            return true;
         }
     }
 
@@ -146,14 +153,10 @@ namespace Patriot {
 #endif
             if(d==unit){
                 permits[i]=0;pending[i]=-1;
-                if(i==0){repeatRight=false;ReleaseGun(true);}
+                held[i]=false;ReleaseGun(i,true);
             }
-            if(i==0){
-                d.Fire.firstInBurst=false;
-#if SD_CE
-                d.Fire.winding=-1;
-#endif
-            }
+            d.Fire.arms[i]=new ArmAction();
+            d.Cab.heat[i]=default;
             var comp=a.Vehicle.CompVehicleTurrets;
             var queue=NativeQueue(comp);
             if(queue!=null&&queue.Count!=0)

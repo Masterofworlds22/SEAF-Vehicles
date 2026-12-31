@@ -9,7 +9,7 @@
         <description>Replace the titanium alloy with locally repairable steel. Constructors can repair the hull and rebuild broken limbs. The heavier plates add 440 kg and reduce sharp and blunt protection by 20%. Fitting them leaves existing damage in place.</description>
         <icon>UI/Gizmos/Gizmo_RepairVehicles</icon>
         <work>4200</work>
-        <gridCoordinate>(10, 5)</gridCoordinate>
+        <gridCoordinate>(4, 4)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <displayLabel>true</displayLabel>
         <upgrades>
@@ -32,7 +32,7 @@
         <description>Fit a refillable chemfuel tank. It starts empty. Top speed and acceleration drop by 20%. Drain the tank before removing it or lose the remaining chemfuel. Removal reconnects the sealed E-710 reserve.</description>
         <icon>Things/Item/Resource/Chemfuel</icon>
         <work>3200</work>
-        <gridCoordinate>(10, 11)</gridCoordinate>
+        <gridCoordinate>(4, 18)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <displayLabel>true</displayLabel>
         <upgrades>
@@ -48,10 +48,10 @@
       <li>
         <key>SEAF_Rearm</key>
         <label>Rearm retrofit</label>
-        <description>Fit service ports on both arms. Haulers can replenish the parked suit with Patriot rotary rounds and rockets made at a machining table. Broken arms need repairs first. The existing ammunition stays in place.</description>
+        <description>Fit service ports. Haulers restock parked, undrafted suits with Patriot rotary rounds for miniguns and the roof MG, rockets for missile arms, and one chemfuel per ten flamer shots. The canister is independent of the engine. Broken arms need repair before reloading.</description>
         <icon>UI/Gizmos/Reload</icon>
         <work>2400</work>
-        <gridCoordinate>(10, 17)</gridCoordinate>
+        <gridCoordinate>(20, 11)</gridCoordinate>
         <drawSize>(80, 80)</drawSize>
         <displayLabel>true</displayLabel>
         <upgrades>
@@ -63,6 +63,133 @@
           <Plasteel>5</Plasteel>
           <ComponentSpacer>1</ComponentSpacer>
         </ingredients>
+      </li>
+      <li>
+        <key>SEAF_SeamlessWelds</key>
+        <label>Seamless Welds</label>
+        <description>A constructor grinds the welds flush on the hull, weapon housings and leg guards. Requires 2,100 work and no materials. Weight, armor, repairability and market value stay the same.</description>
+        <icon>UI/Designators/SmoothSurface</icon>
+        <work>2100</work>
+        <gridCoordinate>(4, 11)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <prerequisiteNodes>
+          <li>SEAF_Steel</li>
+        </prerequisiteNodes>
+        <upgrades>
+          <li Class="Patriot.Retrofit"><kind>Seamless</kind></li>
+        </upgrades>
+      </li>
+      <li>
+        <key>SEAF_AuxMachineGun</key>
+        <disableIfUpgradeNodesEnabled>
+          <li>SEAF_AuxLaser</li>
+          <li>SEAF_AuxFlamer</li>
+        </disableIfUpgradeNodesEnabled>
+        <label>Auxiliary machine gun</label>
+        <description>Install a compact machine gun above the missile arm. While the suit is drafted and occupied, it fires at the nearest visible hostile in a clear lane. Both guns can engage the same enemy. Its 175-round belt is separate from the minigun. With the rearm retrofit, haulers replenish the belt using Patriot rotary rounds.</description>
+        <icon>Things/Item/Equipment/WeaponRanged/LMG</icon>
+        <work>2100</work>
+        <gridCoordinate>(37, 4)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.Retrofit"><kind>AuxMachineGun</kind></li>
+        </upgrades>
+      </li>
+      <li>
+        <key>SEAF_AuxLaser</key>
+        <disableIfUpgradeNodesEnabled>
+          <li>SEAF_AuxMachineGun</li>
+          <li>SEAF_AuxFlamer</li>
+        </disableIfUpgradeNodesEnabled>
+        <label>Auxiliary laser</label>
+        <description>Fit a compact beam weapon to the roof station. It tracks the nearest visible hostile independently of the pilot. The emitter pauses at 90% heat and resumes at 35%. Remove any other roof weapon first. This trial uses work only.</description>
+        <icon>Things/Item/Equipment/WeaponRanged/ChargeRifle</icon>
+        <work>2100</work>
+        <gridCoordinate>(37, 11)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.Retrofit"><kind>AuxLaser</kind></li>
+        </upgrades>
+      </li>
+      <li>
+        <key>SEAF_AuxFlamer</key>
+        <disableIfUpgradeNodesEnabled>
+          <li>SEAF_AuxMachineGun</li>
+          <li>SEAF_AuxLaser</li>
+        </disableIfUpgradeNodesEnabled>
+        <label>Auxiliary flamethrower</label>
+        <description>Fit a short-range incendiary projector on the shared roof mount. Tracks the nearest hostile independently. Holds fire for friendly pawns near the stream. Burning ground can still spread fire. With the rearm retrofit, haulers replenish the separate 120-shot canister with one chemfuel per ten shots. Remove any other roof weapon first. This trial uses work only.</description>
+        <icon>Things/Item/Equipment/WeaponRanged/IncendiaryLauncher</icon>
+        <work>2100</work>
+        <gridCoordinate>(37, 18)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.Retrofit"><kind>AuxFlamer</kind></li>
+        </upgrades>
+      </li>
+      <li>
+        <key>SEAF_LeftGatling</key>
+        <label>Left Gatling</label>
+        <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
+        <disableIfUpgradeNodesEnabled><li>SEAF_LeftBlank</li></disableIfUpgradeNodesEnabled>
+        <description>Mount a Gatling on the left. New weapons arrive empty. Haulers load them while parked. Stowed weapons keep their ammunition. Removing this modification restores the factory arm. The socket retains any damage. This trial uses work only.</description>
+        <icon>Things/Item/Equipment/WeaponRanged/Minigun</icon>
+        <work>2100</work>
+        <gridCoordinate>(12, 4)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.ArmFit"><side>1</side><weapon>Gun</weapon></li>
+        </upgrades>
+      </li>
+      <li>
+        <key>SEAF_RightMissiles</key>
+        <label>Right missile pod</label>
+        <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
+        <disableIfUpgradeNodesEnabled><li>SEAF_RightBlank</li></disableIfUpgradeNodesEnabled>
+        <description>Mount a missile pod on the right. New weapons arrive empty. Haulers load them while parked. Stowed weapons keep their ammunition. Removing this modification restores the factory arm. The socket retains any damage. This trial uses work only.</description>
+        <icon>Things/Item/Equipment/WeaponRanged/RocketLauncher</icon>
+        <work>2100</work>
+        <gridCoordinate>(28, 4)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.ArmFit"><side>0</side><weapon>Rockets</weapon></li>
+        </upgrades>
+      </li>
+      <li>
+        <key>SEAF_LeftBlank</key>
+        <label>Remove left weapon</label>
+        <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
+        <disableIfUpgradeNodesEnabled><li>SEAF_LeftGatling</li></disableIfUpgradeNodesEnabled>
+        <description>Leave the left socket empty. Stowed weapons keep their ammunition. Removing this modification restores the factory arm. The socket retains any damage. This trial uses work only.</description>
+        <icon>UI/Designators/Deconstruct</icon>
+        <work>2100</work>
+        <gridCoordinate>(12, 18)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.ArmFit"><side>1</side><weapon>Empty</weapon></li>
+        </upgrades>
+      </li>
+      <li>
+        <key>SEAF_RightBlank</key>
+        <label>Remove right weapon</label>
+        <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
+        <disableIfUpgradeNodesEnabled><li>SEAF_RightMissiles</li></disableIfUpgradeNodesEnabled>
+        <description>Leave the right socket empty. Stowed weapons keep their ammunition. Removing this modification restores the factory arm. The socket retains any damage. This trial uses work only.</description>
+        <icon>UI/Designators/Deconstruct</icon>
+        <work>2100</work>
+        <gridCoordinate>(28, 18)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.ArmFit"><side>0</side><weapon>Empty</weapon></li>
+        </upgrades>
       </li>
     </nodes>
   </Vehicles.UpgradeTreeDef>

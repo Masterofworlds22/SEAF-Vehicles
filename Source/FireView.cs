@@ -75,24 +75,26 @@ namespace Patriot {
             var view=Find.CameraDriver.CurrentViewRect.ExpandedBy(5);
             var sky=SDMapLighting.AmbientTintFor(Map);
             Wind(view,sky);
+            DrawLasers(y,px,view);
+            DrawJets(y,view);
             foreach(var s in flights.Values){
                 var at=s.point.WithY(y);
                 var dir=(s.point-s.tail).Yto0();
                 if(dir.sqrMagnitude<.00001f)dir=(s.dest+Vector3.forward*Stride.PlateRise-s.screen).Yto0();
                 dir=dir.normalized;
                 int age=Now-s.tick;
-                if(age<(s.arm==0?2:4)&&view.Contains(s.screen.ToIntVec3())){
-                    var muzzle=s.source.Project(s.source.Pose.Muzzles[s.arm]).WithY(y);
-                    if(s.arm!=0||VisibleMuzzle(s.source.Input.Vehicle,muzzle))
-                        Flare(muzzle,dir,(s.arm==0?1.06f:1.54f)*(1-.18f*age),s.serial,s.arm==0?rotaryFlash:(flash,flame,core));
+                if(age<(s.rocket?4:2)&&view.Contains(s.screen.ToIntVec3())){
+                    var muzzle=s.source.Project(s.arm==RoofShot?s.source.Pose.RoofTip:s.source.Pose.Muzzles[s.arm]).WithY(y);
+                    if(s.rocket||VisibleMuzzle(s.source.Input.Vehicle,muzzle))
+                        Flare(muzzle,dir,(s.arm==RoofShot?.72f:s.rocket?1.54f:1.06f)*(1-.18f*age),s.serial,!s.rocket?rotaryFlash:(flash,flame,core));
                 }
-                if(s.arm==1&&age<24&&view.Contains(s.rear.ToIntVec3())){
+                if(s.rocket&&age<24&&view.Contains(s.rear.ToIntVec3())){
                     AirEffects.BackBlast(s.rear,(s.screen-s.rear).Yto0().normalized,age,s.serial,sky);
                 }
                 if(!view.Contains(at.ToIntVec3()))continue;
                 if(s.end>=0){
                     int after=Now-s.end;
-                    if(s.arm==0&&after<4){
+                    if(!s.rocket&&after<4){
                         var p=at+Vector3.forward*Stride.PlateRise;
                         Quad(heat,p,.64f-.09f*after,.64f-.09f*after);
                         if(after<2)Quad(core,p,.083f,.078f);
@@ -102,10 +104,10 @@ namespace Patriot {
                 float length=(s.point-s.screen).Yto0().magnitude;
                 // The first vanilla update can move a fraction of a pixel. A
                 // shutter trace needs length. A burning motor already has thrust.
-                if(length<.025f&&(s.arm==0||age==0))continue;
-                if(s.arm==0){
+                if(length<.025f&&(!s.rocket||age==0))continue;
+                if(!s.rocket){
                     // A short shutter trace. Never draw a full barrel-to-target line.
-                    float len=Mathf.Min(length,.99f);
+                    float len=Mathf.Min(length,s.arm==RoofShot?.78f:.99f);
                     Segment(at-dir*len,at,trail,Mathf.Max(.050f,1.92f*px));
                     Segment(at-dir*len*.84f,at,amber,Mathf.Max(.039f,1.43f*px));
                     Segment(at-dir*len*.59f,at,lit,Mathf.Max(.026f,1.05f*px));

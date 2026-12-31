@@ -29,9 +29,10 @@ namespace Patriot {
     public sealed class PatriotRound:Bullet {
         public override void Launch(Thing launcher,Vector3 origin,LocalTargetInfo usedTarget,LocalTargetInfo intendedTarget,
             ProjectileHitFlags hitFlags,bool preventFriendlyFire=false,Thing equipment=null,ThingDef targetCoverDef=null) {
-            var src=Scene.ExitFor(launcher,0,origin);
+            int arm=Scene.LaunchSide(launcher,ArmWeapon.Gun);
+            var src=Scene.ExitFor(launcher,arm,origin);
             base.Launch(launcher,src,usedTarget,intendedTarget,hitFlags,preventFriendlyFire,equipment,targetCoverDef);
-            Scene.Fired(this,launcher,0,origin,src,destination,intendedTarget,usedTarget);
+            Scene.Fired(this,launcher,arm,origin,src,destination,intendedTarget,usedTarget);
         }
         protected override void DrawAt(Vector3 drawLoc,bool flip=false){
             if(!Scene.Managed(this))base.DrawAt(drawLoc,flip);
@@ -44,9 +45,10 @@ namespace Patriot {
     public sealed class PatriotRocket:Projectile_Explosive {
         public override void Launch(Thing launcher,Vector3 origin,LocalTargetInfo usedTarget,LocalTargetInfo intendedTarget,
             ProjectileHitFlags hitFlags,bool preventFriendlyFire=false,Thing equipment=null,ThingDef targetCoverDef=null) {
-            var src=Scene.ExitFor(launcher,1,origin);
+            int arm=Scene.LaunchSide(launcher,ArmWeapon.Rockets);
+            var src=Scene.ExitFor(launcher,arm,origin);
             base.Launch(launcher,src,usedTarget,intendedTarget,hitFlags,preventFriendlyFire,equipment,targetCoverDef);
-            Scene.Fired(this,launcher,1,origin,src,destination,intendedTarget,usedTarget);
+            Scene.Fired(this,launcher,arm,origin,src,destination,intendedTarget,usedTarget);
         }
         protected override void DrawAt(Vector3 drawLoc,bool flip=false){
             if(!Scene.Managed(this))base.DrawAt(drawLoc,flip);
@@ -59,10 +61,11 @@ namespace Patriot {
 
 #endif
     static partial class Scene {
-        internal static ThingDef Magazine(VehicleTurret t)=>TD(t.key=="rotary"?"Ammo_SEAF_EXO45_AP":"Ammo_SEAF_EXO45_HEAT");
+        internal static ThingDef Magazine(VehicleTurret t)=>TD(t.def.defName=="SEAF_EXO45_Gun"?"Ammo_SEAF_EXO45_AP":"Ammo_SEAF_EXO45_HEAT");
         sealed class Shot {
             internal ProjectileActor actor;
             internal int tick,arm,serial,end=-1;
+            internal bool rocket;
             internal Vector3 ground,screen,dest,point,tail,rear;
             internal LiveDriver source;
         }
@@ -83,18 +86,18 @@ namespace Patriot {
             if(!Playing||!Launcher.Seated||!input.Working(i)||SupportBusy||permits[i]==0||!LockForFire||!mount.HasAmmo||!mount.IsManned||mount.TurretDisabled)return false;
             if(Now>permits[i])return false;
             permits[i]=0;
-            if(i==0)unit.Fire.firstInBurst=true;
+            if(input.Kind(i)==ArmWeapon.Gun)unit.Fire.arms[i].firstInBurst=true;
             return true;
         }
         static bool CanPull(int arm) {
             var turret=arm==0?input.Gun:input.Pod;
-            return (arm!=0||!Spooling)&&Playing&&Launcher.Seated&&input.Working(arm)&&!turret.TurretDisabled&&!turret.queuedToFire&&permits[arm]==0&&LockForFire&&turret.HasAmmo&&turret.IsManned&&
+            return !Winding(arm)&&Playing&&Launcher.Seated&&input.Working(arm)&&!turret.TurretDisabled&&!turret.queuedToFire&&permits[arm]==0&&LockForFire&&turret.HasAmmo&&turret.IsManned&&
                 turret.ReadyToFire&&!turret.OnCooldown&&!SupportBusy;
         }
         static bool Pull(int arm){
             if(!CanPull(arm))return false;
             RelinquishAuto(unit,keepAim:true);
-            if(arm==0&&RequestSpin())return true;
+            if(input.Kind(arm)==ArmWeapon.Gun&&RequestSpin(arm))return true;
             return Prime(arm);
         }
         static bool Prime(int arm){
@@ -107,27 +110,30 @@ namespace Patriot {
             CheckArms(d);
             bool active=d==unit;
             if(active)for(int i=0;i<2;i++)if(permits[i]!=0&&Now>permits[i])permits[i]=0;
-            var fire=d.Fire;
-            if(fire.ventTick>=0&&Now-fire.ventTick>=AirEffects.VentTicks)fire.ventTick=-1;
-            if(fire.brakeTick>=0&&Now>=fire.brakeTick&&!d.Input.Gun.queuedToFire){
-                fire.brakeTick=-1;
-                // Only a real burst schedules the brake. Capture the muzzle
-                // once so movement and retargeting leave the smoke behind.
-                float heat=d.Cab.heat.At(Now);
-                if(d.Input.GunOK&&heat>.12f){
-                    fire.ventTick=Now;
-                    fire.ventHeat=heat;
-                    fire.ventOrigin=d.Project(d.Pose.BarrelTip).Yto0();
-                }
-                Play("SpinDown",d.Input.Vehicle.Position);
-            }
             var p=d.Pose;
-            p.Spin=fire.rotor.At(Now);
-            if(active)p.Spin=SpinTick(p.Spin);
+            for(int i=0;i<2;i++){
+                var fire=d.Fire.arms[i];
+                if(fire.ventTick>=0&&Now-fire.ventTick>=AirEffects.VentTicks)fire.ventTick=-1;
+                if(fire.brakeTick>=0&&Now>=fire.brakeTick&&!d.Input.Socket(i).queuedToFire){
+                    fire.brakeTick=-1;
+                    // Only a real burst schedules the brake. Capture the muzzle
+                    // once so movement and retargeting leave the smoke behind.
+                    float heat=d.Cab.heat[i].At(Now);
+                    if(d.Input.Working(i)&&d.Input.Kind(i)==ArmWeapon.Gun&&heat>.12f){
+                        fire.ventTick=Now;
+                        fire.ventHeat=heat;
+                        fire.ventOrigin=d.Project(p.BarrelTip(i)).Yto0();
+                    }
+                    Play("SpinDown",d.Input.Vehicle.Position);
+                }
+                float angle=fire.rotor.At(Now);
+                p.Spin[i]=active?SpinTick(i,angle):angle;
+                if(d.Input.Kind(i)==ArmWeapon.Rockets&&Now>fire.smokeUntil)
+                    p.RocketPort[i]=Mathf.Clamp(d.Input.Socket(i).def.magazineCapacity-d.Input.Socket(i).shellCount,0,13);
+            }
             AutoTick(d);
             bool aimingUp=active&&Launcher.Preparing;
             p.Elevation=Mathf.MoveTowards(p.Elevation,aimingUp?20f:0f,aimingUp?.62f:.72f);
-            if(Now>fire.smokeUntil)p.RocketPort=Mathf.Clamp(loaded[1]-d.Input.Pod.shellCount,0,13);
         }
         internal static Vector3 ExitFor(Thing actor,int arm,Vector3 fallback){
             if(!Active||actor is not VehiclePawn v||!fleet.TryGetValue(v,out var d))return fallback;
@@ -140,17 +146,17 @@ namespace Patriot {
             if(!Active||launcher is not VehiclePawn v||!fleet.TryGetValue(v,out var gunner))return;
             bool active=v==vehicle;
             var pose=gunner.Pose;var m=gunner.Project(pose.Muzzles[arm]);
-            var trail=new Shot{actor=p,source=gunner,arm=arm,serial=active?++spent[arm]:p.thingIDNumber,ground=ground,screen=m,point=m,tail=m,dest=dest,tick=Now};
+            var trail=new Shot{actor=p,source=gunner,arm=arm,rocket=gunner.Input.Kind(arm)==ArmWeapon.Rockets,serial=active?++spent[arm]:p.thingIDNumber,ground=ground,screen=m,point=m,tail=m,dest=dest,tick=Now};
             flights.Add(p.thingIDNumber,trail);
             gunner.Kick(arm,Now);
-            if(arm==1){
-                gunner.Fire.smokeUntil=Now+14;
-                trail.rear=gunner.Project(pose.Vent);
+            if(trail.rocket){
+                gunner.Fire.arms[arm].smokeUntil=Now+14;
+                trail.rear=gunner.Project(pose.Vent(arm));
             }
             else{
-                var fire=gunner.Fire;
+                var fire=gunner.Fire.arms[arm];
                 fire.rotor.Release(Now);
-                gunner.Cab.heat.Emit(Now);
+                gunner.Cab.heat[arm].Emit(Now);
                 fire.brakeTick=Now+Rotor.Period;
                 if(fire.firstInBurst){
                     fire.firstInBurst=false;
@@ -163,7 +169,7 @@ namespace Patriot {
             var shot=flights[p.thingIDNumber];
             if(shot.end>=0)return;
             shot.end=Now;shot.point=p.Position.ToVector3Shifted();
-            if(shot.arm==1&&!shield)RocketContact(shot,p.Position);
+            if(shot.rocket&&!shield)RocketContact(shot,p.Position);
         }
         static readonly List<int> spentFlights=new();
         static void UpdateFlights(){
@@ -172,7 +178,7 @@ namespace Patriot {
             foreach(var pair in flights){
                 var s=pair.Value;
                 if(s.end>=0){
-                    if(Now-s.end>(s.arm==0?5:24))spentFlights.Add(pair.Key);
+                    if(Now-s.end>(s.rocket?24:5))spentFlights.Add(pair.Key);
                     continue;
                 }
                 if(!s.actor.Spawned){spentFlights.Add(pair.Key);continue;}
@@ -181,7 +187,7 @@ namespace Patriot {
                 float u=Mathf.Clamp01(Vector3.Dot(p-s.ground,s.dest-s.ground)/den);
                 s.tail=s.point;
                 s.point=p+Vector3.forward*Mathf.Lerp(s.screen.z-s.ground.z,Stride.PlateRise,u);
-                if(s.arm==1)RecordWake(s);
+                if(s.rocket)RecordWake(s);
             }
             foreach(var key in spentFlights)flights.Remove(key);
             spentFlights.Clear();

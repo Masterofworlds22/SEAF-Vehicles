@@ -13,12 +13,13 @@ using Verse.AI;
 
 namespace Patriot {
     // Keep one comp for the lifetime of the hull, including its saved gun orders.
-    public sealed class SealedTank:CompFueledTravel {
+    public sealed partial class SealedTank:CompFueledTravel {
         const string Dry="E-710 depleted. Super Earth keeps the formula a trade secret. This tank cannot be refilled.";
         // A bypassed E-710 reserve stays sealed. Never turn it into tradable fuel.
         float reserve=-1f;
         CompProperties_FueledTravel factory;
-        internal bool steel,rearm,autoRearm=true;
+        internal bool steel,seamless,rearm,autoRearm=true;
+        internal JobDriver_RearmPatriot Service;
         internal bool Chemfuel=>factory!=null;
         internal static bool Converted(VehiclePawn v)=>Orbital(v)&&v.CompFueledTravel is SealedTank { Chemfuel:true };
         internal static bool Repairable(VehiclePawn v)=>!Orbital(v)||v.CompFueledTravel is SealedTank { steel:true };
@@ -86,6 +87,8 @@ namespace Patriot {
             Scribe_Values.Look(ref autoRearm,"seafAutoRearm",true);
             Scribe_Values.Look(ref automaticGun,"seafAutoGun",true);
             Scribe_Values.Look(ref automaticRockets,"seafAutoRockets",false);
+            ExposeRoofGun();
+            ExposeArms();
             Scribe_Values.Look(ref automaticOrder,"seafAutoOrder",-1);
             if(Scribe.mode==LoadSaveMode.PostLoadInit){
                 // VF serializes an absolute amount. Normalize pre-0.1.7 tanks

@@ -41,8 +41,8 @@ namespace Patriot.Walker
         // Keep the two leaks apart in profile. The front of the torn knee
         // and the back of the heel plate move independently during a limp.
         internal Vector3 BurnPoint(int slot)=>slot switch{
-            0 when (Worn&Loss.Gun)!=0=>Placed(2,new Vector3(1.56f,-.02f,2.91f)),
-            1 when (Worn&Loss.Rockets)!=0=>Placed(3,new Vector3(-1.56f,-.14f,3.64f)),
+            0 or 1 when ((int)Worn&(1<<slot))!=0=>Placed(2+slot,Kits[slot]==ArmWeapon.Gun?
+                new Vector3(1.56f,-.02f,2.91f):new Vector3(-1.56f,-.14f,3.64f)),
             EffectMask.LeftAnkle=>Placed(7,new Vector3(-.87f,-.64f,.19f)),
             EffectMask.RightAnkle=>Placed(17,new Vector3(.87f,-.64f,.19f)),
             EffectMask.Cabin=>Placed(1,new Vector3(.61f,-.43f,3.70f)),
@@ -50,7 +50,7 @@ namespace Patriot.Walker
             _=>Wound((Loss)(1<<slot))
         };
         Vector3 Placed(int bone,Vector3 local)=>Vector3.Transform(local,Joints[bone]);
-        public readonly Matrix4x4[] Joints=new Matrix4x4[28];
+        public readonly Matrix4x4[] Joints=new Matrix4x4[LeftSpindle+1];
         public readonly Vector3[] Muzzles=new Vector3[2],Rays=new Vector3[2];
         public readonly float[] Miss=new float[2],GunTurn=new float[2];
         public Vector3 Position,Target;

@@ -63,6 +63,7 @@ namespace Patriot.Walker {
         public CabPose Cabin;
         void Doors(){
             float t=Cabin.Doors;
+            Joints[Access.Lid]=Access.Open(t)*Joints[1];
             for(int i=0;i<2;i++){
                 var axis=rig.Hinges[i];
                 float angle=i==0?-113.2f:93.7f;

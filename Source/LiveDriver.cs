@@ -90,6 +90,8 @@ namespace Patriot
         internal void TakeControl(){current=Input.Vehicle;}
         internal void Dispose(){
             SilenceMotors();
+            StopLaser(false);
+            StopJet(false);
             if(layers!=null)foreach(var layer in layers)layer?.Dispose();
             groundDrawn=false;
             if(Owns(Input.Vehicle))current=null;
@@ -98,10 +100,22 @@ namespace Patriot
         public readonly Stride Pose;
         public Raster Painter=>distantView?small:scratch;
         readonly Vector3 origin;
-        int gunKick=-100,rackKick=-100;
-        internal void Kick(int arm,int tick){
-            if(arm==0)gunKick=tick;
-            else rackKick=tick;
+        readonly int[] lastKick={-100,-100};
+        internal void Kick(int arm,int tick)=>lastKick[arm]=tick;
+        internal void ClearKick(int arm)=>lastKick[arm]=-100;
+        internal void RefreshArms(){
+            bool changed=false;
+            for(int i=0;i<2;i++){
+                var weapon=Input.Kind(i);
+                if(Pose.Kits[i]==weapon)continue;
+                Pose.Kits[i]=weapon;
+                Pose.Spin[i]=Pose.Setback[i]=0;
+                Pose.Heated&=~(1<<i);
+                var t=Input.Socket(i);
+                Pose.RocketPort[i]=weapon==ArmWeapon.Rockets?Mathf.Clamp(t.def.magazineCapacity-t.shellCount,0,13):0;
+                changed=true;
+            }
+            if(changed){Pose.PositionArms();revision++;}
         }
         int revision,painted=-1;
         int warnings;
@@ -117,6 +131,7 @@ namespace Patriot
             origin=input.Center;
             var rig=Rig(files);
             Pose=new Stride(rig,0,0,input.Heading);
+            RefreshArms();
             PainterFor(rig);
         }
         Vector3 previousTarget;
@@ -166,10 +181,14 @@ namespace Patriot
             Pose.SlewPoint[0]=transfer?AimDuringTransfer(g):null;
             Pose.SlewPoint[1]=transfer?AimDuringTransfer(r):null;
             int tick=Find.TickManager.TicksGame;
-            Pose.Heated=Input.GunOK&&Cab.heat.At(tick)>BarrelHeat.Visible;
-            Pose.GunSetback=(tick-gunKick) switch{0=>.018f,1=>.034f,2=>.014f,_=>0f};
-            Pose.PodSetback=(tick-rackKick) switch{
-                0=>.018f,1=>.045f,2=>.062f,3=>.055f,4=>.039f,5=>.023f,6=>.012f,7=>.005f,_=>0f};
+            Pose.Heated=0;
+            for(int i=0;i<2;i++){
+                bool gun=Input.Kind(i)==ArmWeapon.Gun;
+                if(gun&&Input.Working(i)&&Cab.heat[i].At(tick)>BarrelHeat.Visible)Pose.Heated|=1<<i;
+                int since=tick-lastKick[i];
+                Pose.Setback[i]=gun?since switch{0=>.018f,1=>.034f,2=>.014f,_=>0f}:since switch{
+                    0=>.018f,1=>.045f,2=>.062f,3=>.055f,4=>.039f,5=>.023f,6=>.012f,7=>.005f,_=>0f};
+            }
             Pose.Cabin=Cab.Pose;
             var cell=Launcher.LandingFor(this);
             P? beacon=cell.IsValid?new P(cell.x+.5f-origin.x,cell.z+.5f-origin.z):null;
@@ -205,8 +224,15 @@ namespace Patriot
         bool NeedsPaint(){
             // Seats and upgrades can change while paused. Sample the vehicle
             // here before the revision shortcut, away from the raster workers.
-            bool steel=Input.Vehicle.CompFueledTravel is SealedTank { steel:true };
-            if(steel!=Pose.Steel){Pose.Steel=steel;revision++;}
+            var tank=Input.Vehicle.CompFueledTravel as SealedTank;
+            var finish=Finishes.Visible(tank?.steel==true,tank?.seamless==true);
+            bool chemfuel=tank?.Chemfuel==true;
+            if(finish!=Pose.Finish||chemfuel!=Pose.Chemfuel){
+                Pose.Finish=finish;Pose.Chemfuel=chemfuel;revision++;
+            }
+            RefreshArms();
+            if(Pose.SetSupply(tank?.rearm==true,tank?.Service?.Extension??0))revision++;
+            if(Pose.SetRoof(tank?.Station??RoofKit.Empty))revision++;
             var lamps=Pose.LightsFor(Scene.LampsPowered(Input.Vehicle));
             if(lamps!=Pose.Lamps){Pose.Lamps=lamps;revision++;}
             int pixels=SpritePixels;

@@ -15,22 +15,18 @@ namespace Patriot.Walker
         public readonly V?[] SlewPoint=new V?[2];
         public readonly V[] AimPlane=new V[2];
         float spring,filtered;
-        public int RocketPort{get;set;}
-        public float Spin{get;set;}
-        public float GunSetback{get;set;}
-        public float PodSetback{get;set;}
-        public float Runout=>V.Distance(V.Transform(rig.SpindleTip,Joints[25]),V.Transform(rig.SpindleTip,Joints[2]));
-        public float ApertureError(int bore)=>V.Distance(V.Transform(rig.Bores[bore],Joints[25]),Muzzles[0]);
+        internal readonly ArmWeapon[] Kits={ArmWeapon.Gun,ArmWeapon.Rockets};
+        internal readonly int[] RocketPort=new int[2];
+        internal readonly float[] Spin=new float[2],Setback=new float[2];
+        internal const int LeftSpindle=RoofMount.Head+1;
+        internal static int Spindle(int side)=>side==0?25:LeftSpindle;
+        internal static readonly M Mirror=M.CreateScale(-1,1,1);
         public float Elevation{get;set;}
-        public V Vent{
-            get{
-                V center=default;
-                for(int i=3;i<rig.Sockets.Length;i++)center+=rig.Sockets[i];
-                center/=rig.Sockets.Length-3;
-                V axis=Normal(rig.Bind[27]),port=rig.Sockets[3+RocketPort];
-                return V.Transform(port+axis*(V.Dot(center-port,axis)-DisplayMesh.RocketBack),Joints[3]);
-            }
+        internal V Vent(int arm){
+            V f=Normal(rig.Bind[27]);
+            return V.Transform(Loader.Port(rig,RocketPort[arm],Loader.Center(rig),f),Joints[2+arm]);
         }
+        internal float Runout(int arm)=>V.Distance(V.Transform(rig.SpindleTip,Joints[Spindle(arm)]),V.Transform(rig.SpindleTip,Joints[2+arm]));
         public V SignalExit=>V.Transform(rig.Sockets[1],Joints[24]);
         static V Normal(V v)=>V.Normalize(v);
         static V Rot(V v,Q r)=>V.Transform(v,r);
@@ -110,12 +106,22 @@ namespace Patriot.Walker
             Doors();
             ReachMargin=10;
             foreach(var f in Feet)Leg(f,yaw);
-            Arm(0,body,rightLag);
-            Arm(1,body,leftLag);
+            lastBody=body;lastRight=rightLag;lastLeft=leftLag;
             // Bind-space offsets rotate first, then inherit the live body and weapon poses.
             var socket=rig.Sockets;
             Joints[24]=Pivoted(socket[0],socket[0],Q.CreateFromAxisAngle(V.UnitX,Elevation*Rad))*Joints[1];
-            Joints[25]=Pivoted(socket[2],socket[2],Q.CreateFromAxisAngle(rig.SpinAxis,Spin*Rad))*Joints[2];
+            PositionArms();
+        }
+        Q lastBody=Q.Identity;
+        float lastRight,lastLeft;
+        internal void PositionArms(){
+            Arm(0,lastBody,lastRight);
+            Arm(1,lastBody,lastLeft);
+            var pin=rig.Sockets[2];
+            for(int i=0;i<2;i++)Joints[Spindle(i)]=Kits[i]==ArmWeapon.Gun?
+                Pivoted(pin,pin,Q.CreateFromAxisAngle(rig.SpinAxis,Spin[i]*Rad))*Joints[i+2]:M.Identity;
+            PositionLoaders();
+            StowRoof();
             MaxArmError=Max(Miss[0],Miss[1]);
         }
         void Leg(Shoe f,Q yaw){
@@ -170,7 +176,13 @@ namespace Patriot.Walker
         }
         void Arm(int arm,Q body,float lag){
             var b=rig.Bind;
-            V pivot=Placed(arm+2,1),offset=(arm==0?rig.GunExit:rig.Sockets[3+RocketPort])-b[arm+2],ray=b[26+arm];
+            // Mirror the donor's attachment, not the opposite arm's pivot.
+            int donor=Kits[arm]==ArmWeapon.Empty?arm:(int)Kits[arm];
+            bool mirror=donor!=arm;
+            var sign=mirror?new V(-1,1,1):V.One;
+            var pin=b[2+donor]*sign;
+            V pivot=Placed(1,pin),ray=b[26+donor]*sign;
+            V offset=(donor==0?rig.GunExit:rig.Sockets[3+RocketPort[arm]])*sign-pin;
             Q q=body;
             V objective=Target-Position;
             if(Tracking){
@@ -190,8 +202,9 @@ namespace Patriot.Walker
             AimPlane[arm]=objective;
             var axis=Rays[arm]=Normal(Rot(ray,q));
             // Moving along the live bore leaves convergence unchanged.
-            pivot-=axis*(arm==0?GunSetback:PodSetback);
-            Joints[arm+2]=Pivoted(b[arm+2],pivot,q);
+            pivot-=axis*Setback[arm];
+            var joint=Pivoted(pin,pivot,q);
+            Joints[arm+2]=mirror?Mirror*joint:joint;
             var muzzle=Muzzles[arm]=pivot+Rot(offset,q);
             var to=Target-Position-muzzle;
             Miss[arm]=Tracking?Unit*(to-axis*Max(0,V.Dot(axis,to))).Length():0;

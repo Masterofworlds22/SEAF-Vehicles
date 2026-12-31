@@ -51,9 +51,10 @@ namespace Patriot.Walker {
         void PaintLamps(Stride pose,bool separate){
             var state=pose.Lamps;
             if((state&LampState.Head)!=0)Pair(pose.Joints[1],true,false,separate,ref Headlights);
-            if((state&LampState.Tail)!=0)Pair(pose.Joints[0],false,(state&LampState.Brake)!=0,separate,ref TailLights);
+            if((state&LampState.Tail)!=0)
+                Pair(pose.Joints[pose.Chemfuel?1:0],false,(state&LampState.Brake)!=0,separate,ref TailLights,pose.Chemfuel);
         }
-        void Pair(in Matrix4x4 bone,bool front,bool braking,bool separate,ref LampPatch patch){
+        void Pair(in Matrix4x4 bone,bool front,bool braking,bool separate,ref LampPatch patch,bool rail=false){
             float facing=Vector3.Dot(Vector3.TransformNormal(Vector3.UnitY,bone),view)*(front?1:-1);
             if(facing<=.08f)return;
             float fade=Math.Clamp((facing-.08f)/.32f,0,1);
@@ -64,10 +65,11 @@ namespace Patriot.Walker {
             float az=Vector3.Dot(a,view),bz=Vector3.Dot(b,view);
             float pixel=QuadWidth/Size,inv=pixel/(ax*by-ay*bx);
             float aaX=Abs(inv)*Sqrt(by*by+bx*bx),aaZ=Abs(inv)*Sqrt(ay*ay+ax*ax);
-            float w=front?.059f:.072f,h=front?.026f:.048f;
+            float w=front?.059f:rail?.107f:.072f,h=front?.026f:rail?.04f:.048f;
+            byte surface=rail?Access.Guard:(byte)(front?2:1);
             float rx=(Abs(ax)*w+Abs(bx)*h)/pixel+2,ry=(Abs(ay)*w+Abs(by)*h)/pixel+2;
-            var leftLens=front?new Vector3(-.58f-.0343f,.934f,3.3486f):new Vector3(-.248f,-.944f,2.485f);
-            var rightLens=front?new Vector3(.58f-.0343f,.9323f,3.3486f):new Vector3(.248f,-.944f,2.485f);
+            var leftLens=front?new Vector3(-.58f-.0343f,.934f,3.3486f):rail?Access.RailLamp(-1):new Vector3(-.248f,-.944f,2.485f);
+            var rightLens=front?new Vector3(.58f-.0343f,.9323f,3.3486f):rail?Access.RailLamp(1):new Vector3(.248f,-.944f,2.485f);
             int left=0,bottom=0;
             if(separate){
                 // A 1.28 m pair spans at most 92 texels at 560. Reserve a
@@ -94,7 +96,7 @@ namespace Patriot.Walker {
                 for(int y=yMin;y<=yMax;y++)for(int x=xMin,i=y*Size+x;x<=xMax;x++,i++){
                     // Only the source face can carry light. Reject repaired
                     // seams, exterior strokes and nearer armor.
-                    if(continuous[i]!=(front?2:1)||parts[i]!=continuous[i])continue;
+                    if(continuous[i]!=surface||parts[i]!=continuous[i])continue;
                     float dx=x-x0,dy=y-y0;
                     float u=(by*dx-bx*dy)*inv,v=(ax*dy-ay*dx)*inv;
                     float gap=(depth[i]-z0-u*az-v*bz)*facing;

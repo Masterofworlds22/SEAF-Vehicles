@@ -15,7 +15,7 @@ namespace Patriot {
         internal int id,operatorId=-1,began;
         internal CabMotion motion;
         internal bool soundPending;
-        internal BarrelHeat heat;
+        internal readonly BarrelHeat[] heat=new BarrelHeat[2];
         internal List<Pawn> underfoot=new();
         CabPose origin;
         internal bool Online=>motion==CabMotion.Stand;
@@ -42,8 +42,10 @@ namespace Patriot {
             Scribe_Values.Look(ref motion,"motion");
             Scribe_Values.Look(ref soundPending,"startCue");
             Scribe_Values.Look(ref began,"began");
-            Scribe_Values.Look(ref heat.last,"rotaryShotTick");
-            Scribe_Values.Look(ref heat.energy,"rotaryHeat");
+            Scribe_Values.Look(ref heat[0].last,"rotaryShotTick");
+            Scribe_Values.Look(ref heat[0].energy,"rotaryHeat");
+            Scribe_Values.Look(ref heat[1].last,"leftRotaryShotTick");
+            Scribe_Values.Look(ref heat[1].energy,"leftRotaryHeat");
             Scribe_Collections.Look(ref underfoot,"underfoot",LookMode.Reference);
             underfoot??=new List<Pawn>();
             float h=origin.Height,y=origin.Forward,x=origin.Pitch,b=origin.Bend,d=origin.Doors;
