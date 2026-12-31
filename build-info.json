@@ -1,17 +1,18 @@
 {
   "version": "0.1.21.3",
-  "checkpoint": "armory13-local",
+  "checkpoint": "hangar14-local",
+  "parentCommit": "9df28b28b63a6487954c6b2f83d45322c93eae5e",
   "packageId": "mow.seafvehicles.patriot",
   "baseCommit": "a67b0cd697677e3ab78c1e3719730d2f86cfd690",
   "baseArchiveSha256": "09e587adb33cb75943eeb8bdc2d968d0c33cd3e2375a38d0d77ad0513c94a545",
   "rimworld": "1.7.5041 rev1065",
   "sdk": "6.0.202",
   "compilerSha256": "33b1337b694dc86af59e2a5c0ea8fd52c98da3a0fc06b84c1da098f9c52b612d",
-  "sourceSha256": "dd05cf88d5d41b741bf08b4cfcf961e5713276baa0be4cf334512d01358541e2",
-  "modTextSha256": "bbaccd2c4e3e895a7032461d3a346a52dc3bc6df3435dce54a7f162fd658eb7f",
-  "trialSourceSha256": "b776b735a069d6c8136bcbf6e71c332826f24711bd99355b8bd6e4476e1a2885",
-  "trialReceiptSha256": "05454c76bea6b358d6a4ac4b4d5fea06d43d714acf4b12733b077e1dfd952d51",
-  "trialStageSha256": "f81dbd08c703721ed79d9c09f71574d73355e3dce4996b560790b360f1db797a",
+  "sourceSha256": "0195b10cd6d7f598dce4e5bde2dcaa1caf51dfae5afa93a3997861acd3055f5e",
+  "modTextSha256": "16de6205849b9c76c84450ca53945169504442e31b44438726c85d72190af585",
+  "trialSourceSha256": "8ad719a246b48e120a2913cc728842932e1528317d42c58ec54aefb0704e0814",
+  "trialReceiptSha256": "2062af8ba17ff096b82d2cf00c93db540f2828aa3218321067b9d59ffb5d15c6",
+  "trialStageSha256": "79edbca4aa4d1337906ffefed929e404777a05acb8a866b3d6869ca790ca4155",
   "appendSources": [
     "Adapter.cs",
     "ShellPaint.cs",
@@ -31,15 +32,15 @@
     "Plume.cs",
     "Armament.cs"
   ],
-  "probeSha256": "10a32758e6e180e301b87d68f0e393573dd05f6f491789ac489acbfc9cfeae99",
+  "probeSha256": "49e0320e513f275d116c14d10f2737fcac12a47292161a2f4c80463c4a8a7641",
   "backends": {
     "Vanilla": {
       "superDestroyer": "0.4.96.1",
       "superDestroyerSha256": "728100fc579e06f87d12a4670a166244d0cb401468600f4eee710a96538bd706",
       "referenceCount": 195,
       "referencesSha256": "15c7e86bbb0b1c291405ae7c59b36459ee6d83c1b5cebe0cc007925d88a0ed50",
-      "dllSha256": "921ab14d1f14dac1c21d72b282d62c1a111b12d8060e35519a878e990129c733",
-      "probeDllSha256": "acda40bd6a3b1ffc8e282da8d0d1d136277094340f5bb3f1ef78fc6674bf4992"
+      "dllSha256": "7eb7a13046e8be72be276b5fe0e846a9074a9ff1655207b019c5b96f0aa848b4",
+      "probeDllSha256": "ec52917064e0df27fea592281614f768df36593e63cf6295367c802487af208d"
     },
     "CE": {
       "superDestroyer": "0.4.96.1",
@@ -48,8 +49,8 @@
       "combatExtendedSha256": "7c2b02aaadba7b26ff6020a0ae2eee6e3d12d58dc8815625f91ccce8f4f2eb46",
       "referenceCount": 196,
       "referencesSha256": "9a4ef55141fdc8c34efcb3c3ba3394a6a2830e2686b4ede617516e1f232c53dd",
-      "dllSha256": "1beac01519aeb3db8ccd27e5f7635637518ba7a3755d4850f8fa2e25849cd478",
-      "probeDllSha256": "baebf06ecbfb41966202f4162820be3fefe41a5b033343381ce89b9b00c79058"
+      "dllSha256": "dfcf654aa9f3ff3f38e8234d7ff6c7282832aa78ef12732205c108cf8d8deda6",
+      "probeDllSha256": "9cd4a2f2c4411f1b0e6c7216bb04d840d5db9880fac72e8ad2deb3a8d1dde0b5"
     }
   },
   "vehiclePhysics": "1.3.5",

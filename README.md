@@ -1,21 +1,33 @@
 # SEAF Vehicles: Patriot
 
-**RimWorld 1.7** · **Armory 13 source checkpoint** · **Vanilla and Combat Extended**
+**RimWorld 1.7** · **Hangar 14 source checkpoint** · **Vanilla and Combat Extended**
 
-The experimental branch contains the full source for `armory13-local`. The trial retained the package ID and version of the [0.1.21.3 steel experiment](https://github.com/Masterofworlds22/SEAF-Vehicles/commit/a67b0cd697677e3ab78c1e3719730d2f86cfd690). No new player package was issued. Use the commit and [build record](build-info.json) to identify this checkpoint. The source tree builds independently of the earlier research folders.
+The experimental branch contains the full source for `hangar14-local`. The trial retained the package ID and version of the [0.1.21.3 steel experiment](https://github.com/Masterofworlds22/SEAF-Vehicles/commit/a67b0cd697677e3ab78c1e3719730d2f86cfd690). No new player package was issued. Use the commit and [build record](build-info.json) to identify this checkpoint. The source tree builds independently of the earlier research folders.
 
 [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22** adds the EXO-45 Patriot to Super Destroyer's Galactic War Table. Hire a destroyer, reserve a Patriot in a colonist's loadout and mark an outdoor landing site. One beacon delivers one single-seat exosuit. Keep the entire 3 × 3 landing area clear.
 
 - Give vehicle orders or take direct control. In Pilot mode, use WASD to walk, Shift for full speed and the mouse to aim. Left click fires the left arm and right click fires the right. Hold a Gatling trigger for repeated bursts in vanilla or continuous fire after spin-up in CE. A missile pod fires once per click.
 - Queue mounted stratagems while moving. The torso tracks the target while the legs can step sideways or backwards.
-- Manage a sealed supply of E-710, 14 rockets and 1,000 minigun rounds. A disabled arm loses its weapon. Leg damage slows the suit. A factory suit stays sealed until you install the corresponding retrofit.
+- Manage a sealed supply of E-710, 14 rockets and 1,000 minigun rounds. A disabled arm loses its weapon. A destroyed leg makes the suit limp. A factory suit stays sealed until you install the corresponding retrofit.
 - Arm the Hellbomb with one click and start its ten-second countdown with a second. The pilot stays aboard until ordered out. Destroying an armed suit detonates it immediately.
 
 ## Testing the retrofits
 
 Use a copy of a colony. This experimental build replaces the regular Patriot for the duration of the test and shares its package ID. To return to production, restore the normal mod and the pre-test save. Avoid opening an experimental save with an older build.
 
-Park the Patriot, disembark and open **Customize**. Choose any of the three base retrofits in any order. Haulers deliver the materials and constructors do the work. Vehicle Framework provides the upgrade tree. Each suit retains its own configuration.
+Park the Patriot, undraft it and have the pilot disembark. Select the suit and open **Customize**. Click a part on the front view or its label. The pilot's left arm appears on your right. The highlighted silhouette shows the equipment fitted to this suit. Selecting an option lets you read its effects and cost before placing an order.
+
+| Select | Choices |
+| --- | --- |
+| Chassis → Core refits | Steel, Chemfuel and Rearm can be fitted in any order. Seamless Welds requires Steel. |
+| Chassis → Armor | Current plating and an early look at bolted, welded, spaced and reactive armor. No additional protection is implemented. |
+| Left arm or Right arm | No arm, Gatling or Missiles. Fitting a different arm or leaving a socket empty requires Rearm. |
+| Roof | None, Machine gun, Laser or Flamer. The stratagem launcher keeps its own mount. |
+| Legs | Current condition of each leg. Motor upgrades are reserved for later. |
+
+**View Steel** and **View Rearm** open a missing prerequisite. **Install** or **Replace** starts a Vehicle Framework job. Haulers deliver the listed materials and constructors do the work. Each suit takes one order at a time. You can browse other parts, return with **View job**, or cancel before completion. A previous weapon stays in place until its replacement is ready.
+
+To undo an arm change, select the original weapon, then **Restore factory**. To clear the roof, choose **None** and **Remove weapon**. Undo dependent changes before removing their parent. For example, remove Seamless Welds before Steel. Removing a material-based retrofit asks for confirmation and returns only part of its cost.
 
 The steel retrofit adds interlocking seams and rivets to the cab, limbs and weapon housings. Seamless welds remove the visible welds while retaining the structural outlines. Chemfuel adds a rear tank and moves access to the roof. Rearm adds a swinging cassette door to each missile pod and a belt port to each Gatling.
 
@@ -42,9 +54,9 @@ With **Auto-rearm** enabled, haulers take matching ammunition to the weapons dir
 
 ## Arm and roof choices
 
-Each side can hold a Gatling, a missile pod or an empty socket. The factory fit is left missiles and right Gatling. Refund a change in Customize to restore that side's factory weapon. New alternatives start empty. Stowed magazines keep their ammunition. Fitting a different weapon leaves any damage to the physical arm in place. The pilot sees an empty bar for an unused socket, a red 0 for an unloaded weapon and red dashes for a broken arm.
+Each side can hold a Gatling, a missile pod or an empty socket. The factory fit is left missiles and right Gatling. New alternatives start empty. Stowed magazines keep their ammunition. Fitting a different weapon leaves any damage to the physical arm in place. The pilot sees an empty bar for an unused socket, a red 0 for an unloaded weapon and red dashes for a broken arm.
 
-Each arm change costs 2,100 work in this trial. Material costs for arm swaps and roof weapons remain open. Outside Pilot mode, the gunner can fire Gatlings automatically. Automatic rocket fire requires opt-in.
+Each arm change costs 35 displayed work units in this trial (2,100 internal work). Material costs for arm swaps and roof weapons remain open. Outside Pilot mode, the gunner can fire Gatlings automatically. Automatic rocket fire requires opt-in.
 
 The roof mount tracks nearby hostiles independently. Fit one of the following weapons.
 
@@ -99,12 +111,31 @@ Verification checks the source, mod text, game version, compiler, reference set 
 
 With NumPy installed, run `python Tools/rearm_audio.py "<local Common/Sounds/Patriot directory>"` against a matching local sound bank. The [mixing script](Tools/rearm_audio.py) checks ten source recordings and verifies the eight resulting cues in memory. Supply `--write` to save a local copy into a new `Build/RearmAudio` folder. Existing output is never overwritten. The recordings remain subject to the [third-party notices](THIRD_PARTY_NOTICES.md).
 
+### Extending the equipment menu
+
+The Patriot uses `ArmoryProperties` to replace its own inspect tab. Vehicle Framework still stores the installed node keys, prerequisites, ingredients and jobs. The diagram uses a cached front view of the suit's local model. It redraws only when fitted equipment changes.
+
+Add a `Patriot.ExoNode` in [PatriotRetrofits.xml](Mod/Integration/Defs/PatriotRetrofits.xml) with the usual Vehicle Framework fields and these menu fields.
+
+| Field | Purpose |
+| --- | --- |
+| `slot` | `Core`, `Armor`, `LeftArm`, `RightArm`, `Roof` or `Legs` |
+| `caption` | Short label below the icon. Keep the full name in `label`. |
+| `order` | Ascending display order within that section. Put lighter armor first. |
+
+The first visible Armor or Legs node replaces its preview. Four choices fit on each page. For mutually exclusive equipment, declare reciprocal `replaces` entries for every alternative on the same mount. Keep independent mounts separate. The standard arms and empty roof are represented by the absence of a modification. A new weapon still needs its own gameplay and art support.
+
+### Verifying the tab
+
+The optional range probe exercises the actual inspect tab at 720p and 1080p. Its input hooks exist only in the separate test assembly, inside a private headless game with an explicitly selected test profile. `hangar` and `hangarfull` cover navigation, prerequisites, ordering and cancellation. `hangarjob` and `hangarresume` exercise materials, construction, reload and arm changes. `hangarsets` covers a Steel-equipped fixture, roof changes and switching vehicles. `hangarlegacy` checks an earlier Armory 13 save.
+
 ## Source guide
 
 | Area | Entry points |
 | --- | --- |
 | Loadout, drop and beacon queue | [DropCall](Source/DropCall.cs), [Orbital](Source/Orbital.cs), [MountedLauncher](Source/MountedLauncher.cs) |
 | Movement and pilot controls | [WalkerPhysics](Source/WalkerPhysics.cs), [Pilot](Source/Pilot.cs), [PilotAim](Source/PilotAim.cs) |
+| Customize tab | [Menu](Source/PatriotUpgrades.cs), [Slot and job rules](Source/Armory.cs), [Silhouette](Source/ArmoryDiagram.cs) |
 | Retrofits and service | [Upgrade nodes](Mod/Integration/Defs/PatriotRetrofits.xml), [Retrofit](Source/Retrofit.cs), [SealedTank](Source/SealedTank.cs), [Rearm](Source/Rearm.cs), [Jobs and bills](Mod/Integration/Defs/PatriotService.xml) |
 | Damage and weapons | [Armor](Source/Armor.cs), [Weapons](Source/Weapons.cs), [AutomaticFire](Source/AutomaticFire.cs) |
 | Arm loadouts and pilot gauges | [Armament](Source/Armament.cs), [PilotAmmo](Source/PilotAmmo.cs), [Loader](Source/Loader.cs), [Service](Source/Service.cs) |

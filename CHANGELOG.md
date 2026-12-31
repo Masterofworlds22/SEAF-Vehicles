@@ -1,5 +1,15 @@
 # SEAF Vehicles version history
 
+## Hangar 14 · Experimental source checkpoint
+
+This trial follows [Armory 13](https://github.com/Masterofworlds22/SEAF-Vehicles/commit/9df28b28b63a6487954c6b2f83d45322c93eae5e) and retains its 0.1.21.3 metadata.
+
+- Open the Patriot's **Customize** tab to browse the chassis, arms, roof and legs from a front view of the fitted suit.
+- Inspect live material costs, work, prerequisites and installed equipment. Jump to a missing Steel or Rearm retrofit. Track and cancel the current Vehicle Framework order.
+- Change weapons in one job per mount, keep the previous fit until completion, and restore factory weapons through their own cards. Empty sockets remain clickable.
+- Show current plating and leg condition. Reserve additional armor and motor upgrades for later.
+- Add headless inspection, save, construction and equipment checks for both combat backends.
+
 ## Armory 13 · Experimental source checkpoint
 
 This unversioned trial builds on 0.1.21.3. The package metadata retains that version.

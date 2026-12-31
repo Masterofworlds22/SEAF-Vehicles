@@ -37,6 +37,7 @@ namespace RetrofitProof {
             seed=Environment.GetEnvironmentVariable("PR_SEED");backend=Environment.GetEnvironmentVariable("PR_BACKEND");
             LogLine("Begin "+backend+" "+mode+" seed="+seed);
             Listen(h);
+            if(HangarTest)HangarHooks(h);
             h.Patch(AccessTools.Method(typeof(UIRoot_Play),nameof(UIRoot_Play.UIRootOnGUI)),prefix:new HarmonyMethod(typeof(Program),nameof(Hide)));
             h.Patch(AccessTools.Method(typeof(Root_Play),"Update"),postfix:new HarmonyMethod(typeof(Program),nameof(Update)){priority=Priority.Last});
         }
@@ -50,7 +51,7 @@ namespace RetrofitProof {
                     test=Run().GetEnumerator();
                 }
                 if(++frame<14)return;
-                if(mode=="ui")TooltipHandler.ClearTooltipsFrom(new Rect(0,0,UI.screenWidth,UI.screenHeight));
+                if(mode=="ui"||HangarTest)TooltipHandler.ClearTooltipsFrom(new Rect(0,0,UI.screenWidth,UI.screenHeight));
                 if(test.MoveNext())return;
                 LogLine("Checks "+assertions+" frame "+frame+" tick "+Tick+"\nPASS");
                 done=0;
@@ -109,7 +110,7 @@ namespace RetrofitProof {
                 yield return 0;
             }
         }
-        static bool Hide()=>mode=="ui";
+        static bool Hide()=>mode=="ui"||HangarTest;
         static object Get(object obj,string name)=>AccessTools.Field(obj.GetType(),name).GetValue(obj);
         static object Driver(VehiclePawn v)=>((System.Collections.IDictionary)AccessTools.Field(Scene,"fleet").GetValue(null))[v];
         static (object frame,byte[] bytes) Paint(VehiclePawn v,int mask,int pixels){
@@ -681,8 +682,8 @@ const string Reload="SEAF_RearmPatriot";
             Find.Selector.ClearSelection();
             Find.Selector.Select(v,false,false);
             foreach(var f in Wait(4))yield return 0;
-            var tab=InspectPaneUtility.OpenTab(typeof(ITab_Vehicle_Upgrades));
-            Require(tab is ITab_Vehicle_Upgrades,"VF upgrade UI");
+            var tab=InspectPaneUtility.OpenTab(typeof(PatriotUpgrades));
+            Require(tab is PatriotUpgrades,"VF upgrade UI");
             foreach(var f in Shot("retrofits"))yield return 0;
             var page=(MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow;
             Require(page.OpenTabType==tab.GetType(),"VF upgrades still open");
@@ -993,7 +994,7 @@ const string Reload="SEAF_RearmPatriot";
             Check(suit,0,ArmWeapon.Gun,1000);Check(suit,1,ArmWeapon.Rockets,14);
             Gun(suit).shellCount=995;Pod(suit).shellCount=10;
             Unlock(suit,Gat);
-            Require(suit.CompUpgradeTree.Disabled(Node(suit,EmptyLeft))&&!suit.CompUpgradeTree.Disabled(Node(suit,Missile)),"exclusive left");
+            Require(Node(suit,EmptyLeft).replaces.Contains(Node(suit,Gat).key)&&!suit.CompUpgradeTree.Disabled(Node(suit,EmptyLeft))&&!suit.CompUpgradeTree.Disabled(Node(suit,Missile)),"exclusive left");
             Check(suit,1,ArmWeapon.Gun,0);
             foreach(var f in Step(10))yield return 0;
             foreach(var f in Deliver(p,suit,0,5,"right-feed"))yield return 0;
@@ -1001,7 +1002,7 @@ const string Reload="SEAF_RearmPatriot";
             Uninstall(suit,Gat);
             Check(suit,1,ArmWeapon.Rockets,10);
             Unlock(suit,Missile);
-            Require(suit.CompUpgradeTree.Disabled(Node(suit,EmptyRight))&&!suit.CompUpgradeTree.Disabled(Node(suit,Gat)),"exclusive right");
+            Require(Node(suit,EmptyRight).replaces.Contains(Node(suit,Missile).key)&&!suit.CompUpgradeTree.Disabled(Node(suit,EmptyRight))&&!suit.CompUpgradeTree.Disabled(Node(suit,Gat)),"exclusive right");
             Check(suit,0,ArmWeapon.Rockets,0);
             foreach(var f in Step(10))yield return 0;
             foreach(var f in Deliver(p,suit,0,14,"right-pod"))yield return 0;
@@ -1108,6 +1109,367 @@ const string Reload="SEAF_RearmPatriot";
             LogLine("5 reversals, preserved factory R1000 L14, stowed R13 L50, no extra ammo.");
         }
 
-        static IEnumerable<int> Run()=>mode switch{"retake"=>Retake(),"combined"=>SupplyAndFire(),"ui"=>UpgradeView(),"lineup"=>Lineup(),"service"=>ShowService(),"auto"=>AutoTest(),"held"=>HoldSave(),"ordered"=>OrderedSave(),"queues"=>OrderedLoad(),"matrix" or "reel"=>Matrix(),"modules"=>Modules(),"modload"=>ModuleLoad(),"damaged"=>DamagedLoad(),"roof"=>Initial(),"resume"=>Next(),"finish"=>Finish(),_=>throw new Exception(mode)};
+        // Only this assembly, under the private -NoWindow guard, supplies
+        // deterministic IMGUI events to the game. No OS input is synthesized.
+        static bool HangarTest=>mode.StartsWith("hangar");
+        static Vector2 cursor14=new(1160,524);
+        static int press14;
+        static string received;
+        static readonly Dictionary<string,Vector2> controls=new();
+        static readonly Dictionary<ExoSlot,Vector2> surfaces=new();
+        static PatriotUpgrades screen;
+        static ExoSlot[] lastMask;
+        static int responses;
+        static bool TestDown(int button)=>button==0&&press14==1;
+        static bool TestUp(int button)=>button==0&&press14==2;
+        static bool TestHeld(int button)=>button==0&&press14==1;
+        static void Cursor14(ref Vector2 __result)=>__result=cursor14;
+        static IEnumerable<CodeInstruction> ClickSource(IEnumerable<CodeInstruction> source){
+            int replaced=0;
+            foreach(var op in source){
+                if(op.operand is MethodInfo m&&m.DeclaringType.FullName=="UnityEngine.Input"){
+                    string replacement=m.Name switch{
+                        "GetMouseButtonDown"=>nameof(TestDown),"GetMouseButtonUp"=>nameof(TestUp),
+                        "GetMouseButton"=>nameof(TestHeld),_=>null};
+                    if(replacement!=null){op.operand=AccessTools.Method(typeof(Program),replacement);replaced++;}
+                }
+                yield return op;
+            }
+            if(replaced!=4)throw new Exception("Unexpected input dispatch "+replaced);
+        }
+        static void SeeControl(Rect __0,string __1,bool __result){
+            if(Event.current.type==EventType.Repaint){
+                if(__1=="Part.Core")controls.Remove("Action");
+                controls[__1]=GUIUtility.GUIToScreenPoint(__0.center);
+            }
+            if(__result){received=__1;responses++;}
+        }
+        static void SeeDiagram(object __instance,Rect __0){
+            if(Event.current.type!=EventType.Repaint)return;
+            var mask=(ExoSlot[])Get(__instance,"hits");
+            if(mask==null||ReferenceEquals(mask,lastMask))return;
+            surfaces.Clear();lastMask=mask;
+            int w=(int)Get(__instance,"width"),h=(int)Get(__instance,"height");
+            var counts=new int[6];
+            foreach(var m in mask)counts[(int)m]++;
+            for(int i=1;i<=5;i++){
+                if((bool)AccessTools.Method(__instance.GetType(),"OpenSocket").Invoke(__instance,new object[]{(ExoSlot)i})){
+                    var p0=((Vector2[])Get(__instance,"centers"))[i];
+                    surfaces[(ExoSlot)i]=GUIUtility.GUIToScreenPoint(__0.position+Vector2.Scale(__0.size,p0));
+                    LogLine($"Empty socket {(ExoSlot)i} at {surfaces[(ExoSlot)i]}");
+                    continue;
+                }
+                int best=0,index=0;
+                for(int p=w*4+4;p<mask.Length-4*w-4;p+=3){
+                    if((int)mask[p]!=i)continue;
+                    int score=0;
+                    for(int r=3;r<46&&p-r*w>=0&&p+r*w<mask.Length&&p%w>=r&&p%w+r<w;r+=4){
+                        if(mask[p-r]!=mask[p]||mask[p+r]!=mask[p]||mask[p-w*r]!=mask[p]||mask[p+w*r]!=mask[p])break;
+                        score=r;
+                    }
+                    if(score>best){best=score;index=p;}
+                }
+                if(best==0)continue;
+                var point=__0.position+new Vector2((index%w+.5f)/w*__0.width,(index/w+.5f)/h*__0.height);
+                surfaces[(ExoSlot)i]=GUIUtility.GUIToScreenPoint(point);
+                LogLine($"Hit area {(ExoSlot)i} pixels={counts[i]} point={surfaces[(ExoSlot)i]} margin={best}");
+            }
+        }
+        static void HangarHooks(Harmony patch){
+            var dispatch=AccessTools.TypeByName("RimWorldWaylith.Imgui.ImguiDispatch");
+            HarmonyMethod H(string name)=>new HarmonyMethod(typeof(Program),name);
+            patch.Patch(AccessTools.Method(dispatch,"ReadPhysMouse"),postfix:H(nameof(Cursor14)));
+            patch.Patch(AccessTools.Method(dispatch,"DispatchInput"),transpiler:H(nameof(ClickSource)));
+            patch.Patch(AccessTools.Method(typeof(PatriotUpgrades),"Click"),postfix:H(nameof(SeeControl)));
+            patch.Patch(AccessTools.Method(AccessTools.TypeByName("Patriot.ArmoryDiagram"),"Draw"),postfix:H(nameof(SeeDiagram)));
+        }
+        static IEnumerable<int> Tap(string id,ExoSlot slot=ExoSlot.None){
+            Require(slot==ExoSlot.None?controls.ContainsKey(id):surfaces.ContainsKey(slot),"missing control "+id+" "+slot);
+            var pos=slot==ExoSlot.None?controls[id]:surfaces[slot];
+            Require(pos.x>0&&pos.y>0&&pos.x<Screen.width&&pos.y<Screen.height,"outside display "+pos);
+            cursor14=pos;received=null;responses=0;
+            yield return 0;yield return 0;
+            press14=1;yield return 0;press14=2;yield return 0;press14=0;
+            yield return 0;cursor14=new Vector2(Screen.width-30,Screen.height-180);
+            yield return 0;
+            var selected=Get(screen,"chosen");
+            var caption=selected==null?"-":(string)Get(selected,"caption");
+            LogLine($"Clicked {id} {slot} at {pos} received={received} section={Get(screen,"section")} choice={caption}");
+            Require(responses==1&&received==id,"one native click for "+id+" received "+received);
+            if(slot!=ExoSlot.None)Require((ExoSlot)Get(screen,"section")==slot,"clicked region "+slot);
+        }
+        static IEnumerable<int> OpenHangar(VehiclePawn suit){
+            foreach(var w in Find.WindowStack.Windows.Where(w=>w.GetType().Name=="EditWindow_Log"||w is Dialog_MessageBox).ToArray())w.Close(false);
+            Find.Selector.ClearSelection();
+            Find.Selector.Select(suit,false,false);
+            foreach(var f in Wait(4))yield return 0;
+            var tabs=suit.def.inspectorTabsResolved;
+            LogLine("Inspect tabs "+string.Join(", ",tabs.Select(x=>x.GetType().Name)));
+            Require(tabs.Count(t=>t is PatriotUpgrades)==1&&!tabs.Any(t=>t is ITab_Vehicle_Upgrades),"only one armory tab");
+            screen=InspectPaneUtility.OpenTab(typeof(PatriotUpgrades)) as PatriotUpgrades;
+            Require(screen!=null&&screen.IsVisible,"opened Patriot equipment menu");
+            foreach(var f in Wait(5))yield return 0;
+            var page=(MainTabWindow_Inspect)MainButtonDefOf.Inspect.TabWindow;
+            Require(page.OpenTabType==typeof(PatriotUpgrades),"armory stayed open");
+            LogLine($"Armory {Screen.width}x{Screen.height} real controls {string.Join(",",controls.Keys)}");
+        }
+        static void FrameWorkshop(VehiclePawn suit){
+            // Keep the actual suit visible alongside the inspection pane.
+            bool wide=Screen.width>=1600;
+            Focus(suit.Position+IntVec3.West*(wide?5:9),wide?6.7f:7.4f);
+        }
+        static IEnumerable<int> Hangar(){
+            manual=true;
+            var suit=Add();var tree=suit.CompUpgradeTree;
+            FrameWorkshop(suit);
+            foreach(var step in Step(156))yield return 0;
+            foreach(var step in OpenHangar(suit))yield return 0;
+            foreach(var f in Shot("chassis"))yield return 0;
+            Require(surfaces.Count==5,"five hit regions");
+            var original=lastMask;
+            Require(tree.Props.def.nodes.All(n=>n.UpgradeImage!=null&&n.UpgradeImage!=BaseContent.BadTex),"icon load");
+            Require(suit.def.inspectorTabs.Count(t=>t==typeof(PatriotUpgrades))==1&&
+                !suit.def.inspectorTabs.Contains(typeof(ITab_Vehicle_Upgrades)),"Patriot tab type");
+            Require(!DefDatabase<ThingDef>.AllDefsListForReading.Any(d=>d!=suit.def&&
+                d.inspectorTabs?.Contains(typeof(PatriotUpgrades))==true),"changed an unrelated def");
+            foreach(var f in Tap("SEAF_SeamlessWelds"))yield return 0;
+            foreach(var f in Shot("locked"))yield return 0;
+            Require(!controls.ContainsKey("Action")&&!tree.Upgrading&&!tree.PrerequisitesMet(Node(suit,3)),"welds still locked");
+            foreach(var f in Tap("Required"))yield return 0;
+            Require(!tree.Upgrading&&(UpgradeNode)Get(Get(screen,"chosen"),"node")==Node(suit,0),"view steel");
+            foreach(var f in Tap("Group.Armor"))yield return 0;
+            foreach(var f in Shot("armor"))yield return 0;
+            foreach(var slot in new[]{ExoSlot.LeftArm,ExoSlot.RightArm,ExoSlot.Roof,ExoSlot.Legs,ExoSlot.Core}){
+                foreach(var f in Tap("Model",slot))yield return 0;
+                if(slot!=ExoSlot.Core)foreach(var f in Shot(slot.ToString()))yield return 0;
+                if(slot==ExoSlot.LeftArm||slot==ExoSlot.RightArm){
+                    foreach(var f in Tap(slot==ExoSlot.LeftArm?keys[7]:keys[8]))yield return 0;
+                    Require(!controls.ContainsKey("Action"),"cannot install an arm without rearm");
+                    if(slot==ExoSlot.RightArm)foreach(var f in Shot("requires-rearm"))yield return 0;
+                    foreach(var f in Tap("Required"))yield return 0;
+                    Require(!tree.Upgrading&&(ExoSlot)Get(screen,"section")==ExoSlot.Core&&
+                        (UpgradeNode)Get(Get(screen,"chosen"),"node")==Node(suit,2),"view rearm");
+                }
+            }
+            foreach(var f in Tap("SEAF_Chemfuel"))yield return 0;
+            foreach(var f in Shot("chemfuel"))yield return 0;
+            foreach(var f in Tap("SEAF_Rearm"))yield return 0;
+            foreach(var f in Tap("Action"))yield return 0;
+            Require(tree.NodeUnlocking==Node(suit,2)&&!tree.upgrade.Removal,"real rearm order");
+            foreach(var f in Shot("loading"))yield return 0;
+            foreach(var f in Tap("Part.Roof"))yield return 0;
+            foreach(var f in Tap("SEAF_AuxMachineGun"))yield return 0;
+            Require(!controls.ContainsKey("Action")&&tree.NodeUnlocking==Node(suit,2),"job protected");
+            foreach(var f in Tap("Job"))yield return 0;
+            foreach(var f in Tap("Action"))yield return 0;
+            Require(!tree.Upgrading&&!tree.NodeUnlocked(Node(suit,2)),"cancel");
+            Require(ReferenceEquals(original,lastMask),"changed the schematic while browsing");
+            var pilot=map.mapPawns.FreeColonistsSpawned.First(x=>x is not VehiclePawn&&(bool)Call("Fit",x)&&suit.GetHandler("pilot").CanOperateRole(x));
+            Require(suit.TryAddPawn(pilot,suit.GetHandler("pilot")),"board");
+            foreach(var f in Wait(5))yield return 0;
+            Require(!controls.ContainsKey("Action")&&suit.AllPawnsAboard.Contains(pilot)&&!tree.Upgrading,"pilot protected");
+            foreach(var f in Shot("occupied"))yield return 0;
+        }
+        static Pawn[] Constructors()=>map.mapPawns.FreeColonists.Where(p=>p is not VehiclePawn&&p.Spawned&&
+            !p.Downed&&p.Faction==Faction.OfPlayer&&p.workSettings!=null&&
+            !p.WorkTypeIsDisabled(WorkTypeDefOf.Construction)&&!p.WorkTypeIsDisabled(WorkTypeDefOf.Hauling)).ToArray();
+        static void Shift(VehiclePawn suit){
+            foreach(var c in suit.OccupiedRect())map.areaManager.Home[c]=true;
+            var workers=Constructors();
+            Require(workers.Length>0,"no workers for test");
+            foreach(var pawn in workers){
+                if(pawn.Drafted)pawn.drafter.Drafted=false;
+                pawn.workSettings.EnableAndInitializeIfNotAlreadyInitialized();
+                pawn.workSettings.DisableAll();
+                pawn.workSettings.SetPriority(WorkTypeDefOf.Construction,1);
+                pawn.workSettings.SetPriority(WorkTypeDefOf.Hauling,1);
+                for(int i=0;i<24;i++)pawn.timetable.SetAssignment(i,TimeAssignmentDefOf.Work);
+                pawn.needs.food.CurLevelPercentage=1;pawn.needs.rest.CurLevelPercentage=1;
+                pawn.jobs.StopAll();
+            }
+            LogLine("Colony shift "+string.Join(" ",workers.Select(p=>p.ThingID)));
+        }
+        static IEnumerable<int> Labor(VehiclePawn suit,int index,bool takingOff=false,string stopAt=null){
+            var tree=suit.CompUpgradeTree;
+            var n=Node(suit,index);
+            Require(tree.NodeUnlocking==n&&tree.upgrade.Removal==takingOff,"expected queued work "+n.key);
+            bool carried=false,built=false,progress=false;
+            var workers=Constructors();
+            int start=Tick;
+            foreach(var f in Step(24000,()=>!tree.Upgrading)){
+                foreach(var pawn in workers){
+                    string job=pawn.CurJobDef?.defName;
+                    if(job!="UpgradeVehicle"&&job!="LoadUpgradeMaterials")continue;
+                    if((job=="UpgradeVehicle"?pawn.CurJob.targetA:pawn.CurJob.targetB).Thing!=suit)continue;
+                    if(job=="UpgradeVehicle"?built:carried)continue;
+                    Require(!pawn.CurJob.playerForced,"work was forced");
+                    if(job=="UpgradeVehicle")built=true;
+                    else carried=true;
+                    LogLine($"{n.key} {job} worker={pawn.ThingID} tick={Tick}");
+                }
+                if(!progress&&tree.Upgrading&&tree.upgrade.WorkLeft<n.work*.78f&&tree.upgrade.WorkLeft>0){
+                    progress=true;
+                    LogLine($"{n.key} remaining={tree.upgrade.WorkLeft} stored={tree.StoredCostSatisfied} tick={Tick}");
+                    Require(tree.NodeUnlocked(n)==takingOff,"changed before completion");
+                    if(stopAt!=null){
+                        Require(built&&carried&&tree.StoredCostSatisfied,"expected materials and construction");
+                        foreach(var t in Shot(stopAt))yield return 0;
+                        Save();yield break;
+                    }
+                }
+                yield return 0;
+            }
+            Require(!tree.Upgrading&&tree.NodeUnlocked(n)!=takingOff&&built&&stopAt==null,"finish "+n.key+" "+string.Join(" ",workers.Select(w=>w.CurJobDef?.defName)));
+            LogLine($"VF completed {n.key} removal={takingOff} ticks={Tick-start}");
+            foreach(var f in Wait(4))yield return 0;
+        }
+        static IEnumerable<int> WorkshopJob(){
+            manual=true;
+            var suit=seed=="fresh"?Add():Fleet().Last();
+            var tree=suit.CompUpgradeTree;
+            var rearm=Node(suit,2);
+            FrameWorkshop(suit);
+            if(seed=="fresh"){
+                foreach(var f in Step(84))yield return 0;
+                Shift(suit);
+                var p=Constructors().OrderBy(x=>x.Position.DistanceTo(suit.Position)).First();
+                foreach(var ingredient in rearm.ingredients){
+                    int count=ingredient.count;
+                    while(count>0){
+                        int stack=Math.Min(count,ingredient.thingDef.stackLimit);
+                        Supply(p,ingredient.thingDef,stack);count-=stack;
+                    }
+                }
+                foreach(var f in OpenHangar(suit))yield return 0;
+                foreach(var f in Tap("SEAF_Rearm"))yield return 0;
+                foreach(var f in Tap("Action"))yield return 0;
+                foreach(var f in Labor(suit,2,false,"work"))yield return 0;
+                Require(tree.Upgrading&&!tree.NodeUnlocked(rearm),"saved in progress");
+                yield break;
+            }
+            Require(tree.Upgrading&&tree.NodeUnlocking==rearm&&tree.upgrade.WorkLeft<.8f*rearm.work&&
+                tree.StoredCostSatisfied&&!tree.NodeUnlocked(rearm),"paid work did not survive reload");
+            LogLine($"Restored {tree.NodeUnlocking.key} workLeft={tree.upgrade.WorkLeft} tick={Tick}");
+            foreach(var f in OpenHangar(suit))yield return 0;
+            Require((ExoSlot)Get(screen,"section")==ExoSlot.Core&&controls.ContainsKey("Action")&&
+                (UpgradeNode)Get(Get(screen,"chosen"),"node")==rearm,"tab resumes pending task");
+            foreach(var f in Shot("restored"))yield return 0;
+            foreach(var f in Labor(suit,2))yield return 0;
+            Require((bool)Get(Tank(suit),"rearm"),"missing service ports");
+            foreach(var f in Shot("installed"))yield return 0;
+            foreach(var f in Tap("Part.LeftArm"))yield return 0;
+            foreach(var f in Tap("SEAF_LeftBlank"))yield return 0;
+            foreach(var f in Tap("Action"))yield return 0;
+            int left=Pod(suit).shellCount,right=Gun(suit).shellCount;
+            foreach(var f in Labor(suit,9))yield return 0;
+            Require(Kit(suit,1)==ArmWeapon.Empty&&Gun(suit).shellCount==right,"stowed pod");
+            foreach(var f in Tap("Part.Core"))yield return 0;
+            foreach(var f in Tap("Model",ExoSlot.LeftArm))yield return 0;
+            foreach(var f in Shot("empty"))yield return 0;
+            foreach(var f in Tap("SEAF_LeftGatling"))yield return 0;
+            foreach(var f in Tap("Action"))yield return 0;
+            Require(tree.NodeUnlocked(Node(suit,9))&&Kit(suit,1)==ArmWeapon.Empty,"early replacement");
+            foreach(var f in Tap("Action"))yield return 0;
+            Require(!tree.Upgrading&&tree.NodeUnlocked(Node(suit,9))&&Kit(suit,1)==ArmWeapon.Empty,"replacement cancel");
+            foreach(var f in Tap("Action"))yield return 0;
+            foreach(var f in Labor(suit,7))yield return 0;
+            Require(Kit(suit,1)==ArmWeapon.Gun&&Pod(suit).shellCount==0&&Gun(suit).shellCount==right&&
+                !tree.NodeUnlocked(Node(suit,9)),"single order swap");
+            foreach(var f in Shot("twin"))yield return 0;
+            foreach(var f in Tap("Part.Core"))yield return 0;
+            foreach(var f in Tap("SEAF_Rearm"))yield return 0;
+            Require(!controls.ContainsKey("Action"),"installed arm should protect parent");
+            foreach(var f in Shot("parent"))yield return 0;
+            foreach(var f in Tap("Part.LeftArm"))yield return 0;
+            foreach(var f in Tap("StockLeftArm"))yield return 0;
+            foreach(var f in Tap("Action"))yield return 0;
+            foreach(var f in Labor(suit,7,true))yield return 0;
+            Require(Kit(suit,1)==ArmWeapon.Rockets&&Pod(suit).shellCount==left&&Gun(suit).shellCount==right,"ammo after restoring");
+            LogLine($"Factory restored. Left {left} right {right}");
+            foreach(var f in Tap("Part.Core"))yield return 0;
+            foreach(var f in Tap("SEAF_Rearm"))yield return 0;
+            foreach(var f in Tap("Action"))yield return 0;
+            var confirm=Find.WindowStack.Windows.OfType<Dialog_MessageBox>().SingleOrDefault();
+            Require(confirm!=null&&tree.NodeUnlocked(rearm)&&!tree.Upgrading,"confirmation for paid kit");
+            confirm.Close(false);
+            foreach(var f in Wait(3))yield return 0;
+            Require(tree.NodeUnlocked(rearm)&&!tree.Upgrading,"dismissed refund");
+        }
+        static IEnumerable<int> WorkshopSets(){
+            manual=true;
+            var suit=Add();var tree=suit.CompUpgradeTree;
+            FrameWorkshop(suit);
+            foreach(var f in Step(85))yield return 0;
+            Shift(suit);
+            // Fixture only. All changes from here on are regular UI orders.
+            Unlock(suit,0);Unlock(suit,2);Unlock(suit,4);Unlock(suit,8);
+            foreach(var f in OpenHangar(suit))yield return 0;
+            foreach(var f in Tap("SEAF_SeamlessWelds"))yield return 0;
+            Require(controls.ContainsKey("Action")&&tree.PrerequisitesMet(Node(suit,3)),"welds still locked after steel");
+            foreach(var f in Shot("unlocked"))yield return 0;
+            foreach(var f in Tap("Action"))yield return 0;
+            foreach(var f in Labor(suit,3))yield return 0;
+            Require((bool)Get(Tank(suit),"seamless"),"missing finish");
+            foreach(var f in Tap("SEAF_Steel"))yield return 0;
+            Require(!controls.ContainsKey("Action"),"steel refund through welds");
+            foreach(var f in Shot("steel-parent"))yield return 0;
+            foreach(var f in Tap("Group.Armor"))yield return 0;
+            foreach(var f in Shot("steel-armor"))yield return 0;
+            foreach(var f in Tap("Model",ExoSlot.RightArm))yield return 0;
+            Check(suit,0,ArmWeapon.Rockets,0);Check(suit,1,ArmWeapon.Rockets,14);
+            foreach(var f in Shot("pods"))yield return 0;
+            foreach(var f in Tap("SEAF_RightBlank"))yield return 0;
+            foreach(var f in Tap("Action"))yield return 0;
+            Require(tree.NodeUnlocking==Node(suit,10)&&tree.NodeUnlocked(Node(suit,8)),"right switch");
+            foreach(var f in Tap("Action"))yield return 0;
+            Check(suit,0,ArmWeapon.Rockets,0);
+            foreach(var f in Tap("Model",ExoSlot.Roof))yield return 0;
+            foreach(var f in Shot("roof-mg"))yield return 0;
+            foreach(var f in Tap("SEAF_AuxLaser"))yield return 0;
+            foreach(var f in Shot("replace"))yield return 0;
+            foreach(var f in Tap("Action"))yield return 0;
+            Require((bool)Get(Tank(suit),"roofMG")&&!(bool)Get(Tank(suit),"roofLaser"),"MG lost before replacement");
+            foreach(var f in Labor(suit,5))yield return 0;
+            Require(!(bool)Get(Tank(suit),"roofMG")&&(bool)Get(Tank(suit),"roofLaser")&&
+                !tree.NodeUnlocked(Node(suit,4))&&!tree.NodeUnlocked(Node(suit,6)),"roof replacement");
+            foreach(var f in Shot("roof-laser"))yield return 0;
+            foreach(var f in Tap("SEAF_AuxFlamer"))yield return 0;
+            foreach(var f in Shot("roof-flamer"))yield return 0;
+            foreach(var f in Tap("Action"))yield return 0;
+            Require(tree.NodeUnlocking==Node(suit,6)&&tree.NodeUnlocked(Node(suit,5)),"flamer order");
+            foreach(var f in Tap("Action"))yield return 0;
+            foreach(var f in Tap("StockRoof"))yield return 0;
+            foreach(var f in Tap("Action"))yield return 0;
+            foreach(var f in Labor(suit,5,true))yield return 0;
+            Require((new[]{4,5,6}).All(i=>!tree.NodeUnlocked(Node(suit,i)))&&!(bool)Get(Tank(suit),"roofLaser"),"roof clear");
+            foreach(var f in Shot("bare-roof"))yield return 0;
+            var second=Add();
+            foreach(var f in OpenHangar(second))yield return 0;
+            Require((ExoSlot)Get(screen,"section")==ExoSlot.Core&&controls.ContainsKey("Action")&&
+                !second.CompUpgradeTree.NodeUnlocked(Node(second,0))&&tree.NodeUnlocked(Node(suit,3)),"second suit state");
+            foreach(var f in Tap("SEAF_Chemfuel"))yield return 0;
+            foreach(var f in Tap("Action"))yield return 0;
+            Require(second.CompUpgradeTree.NodeUnlocking==Node(second,1)&&!tree.Upgrading,"order assigned to another suit");
+            foreach(var f in Tap("Action"))yield return 0;
+            Require(!second.CompUpgradeTree.Upgrading,"chemfuel cancel");
+        }
+        static IEnumerable<int> WorkshopLegacy(){
+            manual=true;
+            var suit=Fleet().Single();
+            FrameWorkshop(suit);
+            foreach(var f in Step(12))yield return 0;
+            Check(suit,0,ArmWeapon.Rockets,13);Check(suit,1,ArmWeapon.Empty,0);
+            Require(Mount(suit,0).Health==0&&Gun(suit).ComponentDisabled,"legacy arm damage");
+            foreach(int i in new[]{0,2,8,9})Require(suit.CompUpgradeTree.NodeUnlocked(Node(suit,i)),"legacy "+keys[i]);
+            foreach(var f in OpenHangar(suit))yield return 0;
+            foreach(var f in Tap("Model",ExoSlot.RightArm))yield return 0;
+            Require((UpgradeNode)Get(Get(screen,"chosen"),"node")==Node(suit,8),"wrong damaged side");
+            foreach(var f in Shot("broken"))yield return 0;
+            foreach(var f in Tap("Model",ExoSlot.LeftArm))yield return 0;
+            Require((UpgradeNode)Get(Get(screen,"chosen"),"node")==Node(suit,9),"wrong empty side");
+            foreach(var f in Shot("stowed"))yield return 0;
+            Require(!suit.CompUpgradeTree.Upgrading&&Mount(suit,0).Health==0&&Gun(suit).shellCount==13,"inspecting mutated old fit");
+        }
+        static IEnumerable<int> Run()=>mode switch{"hangarlegacy"=>WorkshopLegacy(),"hangarsets"=>WorkshopSets(),"hangarjob" or "hangarresume"=>WorkshopJob(),"hangar" or "hangarfull"=>Hangar(),"retake"=>Retake(),"combined"=>SupplyAndFire(),"ui"=>UpgradeView(),"lineup"=>Lineup(),"service"=>ShowService(),"auto"=>AutoTest(),"held"=>HoldSave(),"ordered"=>OrderedSave(),"queues"=>OrderedLoad(),"matrix" or "reel"=>Matrix(),"modules"=>Modules(),"modload"=>ModuleLoad(),"damaged"=>DamagedLoad(),"roof"=>Initial(),"resume"=>Next(),"finish"=>Finish(),_=>throw new Exception(mode)};
     }
 }

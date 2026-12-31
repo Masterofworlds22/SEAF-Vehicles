@@ -313,7 +313,7 @@
       </li>
     </components>
     <comps>
-      <li Class="Vehicles.CompProperties_UpgradeTree">
+      <li Class="Patriot.ArmoryProperties">
         <def>SEAF_PatriotRetrofits</def>
       </li>
       <li Class="Vehicles.CompProperties_FueledTravel">

@@ -1,0 +1,186 @@
+using System;
+using System.Collections.Generic;
+using RimWorld;
+using Vehicles;
+using Verse;
+
+namespace Patriot {
+    // VehicleDef adds Customize before ThingDef resolves its comps. Keep VF's
+    // real upgrade component and swap only the inspect tab on this def.
+    public sealed class ArmoryProperties:CompProperties_UpgradeTree {
+        public override void ResolveReferences(ThingDef parentDef){
+            base.ResolveReferences(parentDef);
+            if(parentDef.defName!="SEAF_EXO45_Patriot")return;
+            var stock=typeof(ITab_Vehicle_Upgrades);
+            var custom=typeof(PatriotUpgrades);
+            var types=parentDef.inspectorTabs;
+            var tabs=parentDef.inspectorTabsResolved;
+            if(types==null||tabs==null||!types.Contains(stock))return;
+            var instance=InspectTabManager.GetSharedInstance(custom);
+            int pos=types.FindIndex(t=>t==stock||t==custom);
+            int real=tabs.FindIndex(t=>t?.GetType()==stock||t?.GetType()==custom);
+            types.RemoveAll(t=>t==stock||t==custom);
+            tabs.RemoveAll(t=>t?.GetType()==stock||t?.GetType()==custom);
+            types.Insert(pos,custom);
+            tabs.Insert(real<0?tabs.Count:real,instance);
+        }
+    }
+
+    // UI metadata only. The node key, costs, work, prerequisites and
+    // replacement rules remain native VF data, including in existing saves.
+    public enum ExoSlot:byte { None,Core,LeftArm,RightArm,Roof,Legs,Armor }
+    public sealed class ExoNode:UpgradeNode {
+        public ExoSlot slot;
+        public string caption;
+        public int order;
+    }
+
+    internal sealed class Fitting {
+        internal readonly ExoSlot slot;
+        internal readonly UpgradeNode node;
+        internal readonly string caption,title,description;
+        internal readonly int order;
+        internal bool Factory=>node==null;
+        internal string Id=>node?.key??"Stock"+slot;
+        internal Fitting(UpgradeNode n){
+            var info=n as ExoNode;
+            node=n;
+            slot=info?.slot??ExoSlot.Core;
+            caption=info?.caption??n.label;
+            order=info?.order??100;
+            title=n.label;
+            // Retrofit.Init appends a value row for the stock tree. Preserve
+            // any other lines and calculate our own row from live prices.
+            string text=n.description??"";
+            int valueRow=text.LastIndexOf("\n"+StatDefOf.MarketValue.LabelCap+"  ",StringComparison.Ordinal);
+            description=valueRow<0?text:text.Substring(0,valueRow);
+        }
+        internal Fitting(ExoSlot slot,int order,string caption,string title,string description){
+            this.slot=slot;this.order=order;this.caption=caption;
+            this.title=title;this.description=description;
+        }
+        internal static bool Single(ExoSlot s)=>s is ExoSlot.LeftArm or ExoSlot.RightArm or ExoSlot.Roof;
+        internal static ExoSlot Region(ExoSlot s)=>s==ExoSlot.Armor?ExoSlot.Core:s;
+    }
+
+    // One menu for the shared tab. No installed state is stored here.
+    internal sealed class Fittings {
+        internal readonly UpgradeTreeDef tree;
+        readonly Dictionary<ExoSlot,List<Fitting>> slots=new();
+        internal Fittings(UpgradeTreeDef def){
+            tree=def;
+            foreach(ExoSlot s in Enum.GetValues<ExoSlot>())slots[s]=new List<Fitting>();
+            Add(new Fitting(ExoSlot.LeftArm,20,"Missiles","Left missile pod",
+                "The factory left arm carries 14 rockets. Left click launches one rocket. Refitting restores the rounds left in this pod."));
+            Add(new Fitting(ExoSlot.RightArm,10,"Gatling","Right Gatling",
+                "The factory right arm carries 1,000 rotary rounds. Hold the right mouse button to fire. Refitting restores the rounds left in this gun."));
+            Add(new Fitting(ExoSlot.Roof,0,"None","No auxiliary weapon",
+                "Leave the roof station empty. The stratagem launcher works independently of the auxiliary mount."));
+            foreach(var n in def.nodes)if(!n.hidden)Add(new Fitting(n));
+            foreach(var options in slots.Values)options.Sort((a,b)=>a.order.CompareTo(b.order));
+        }
+        void Add(Fitting option)=>slots[option.slot].Add(option);
+        internal List<Fitting> For(ExoSlot s)=>slots[s];
+        internal Fitting Find(UpgradeNode n){
+            if(n==null)return null;
+            foreach(var list in slots.Values)foreach(var item in list)if(item.node==n)return item;
+            return null;
+        }
+        internal Fitting Equipped(CompUpgradeTree comp,ExoSlot slot){
+            Fitting stock=null;
+            foreach(var f in slots[slot]){
+                if(f.Factory)stock=f;
+                else if(comp.NodeUnlocked(f.node))return f;
+            }
+            return stock;
+        }
+        internal Fitting Pending(CompUpgradeTree comp){
+            var option=Find(comp.NodeUnlocking);
+            if(option!=null&&comp.upgrade.Removal&&Fitting.Single(option.slot))
+                foreach(var f in slots[option.slot])if(f.Factory)return f;
+            return option;
+        }
+        internal bool Installed(CompUpgradeTree comp,Fitting f)=>
+            f.Factory?Equipped(comp,f.slot)==f:comp.NodeUnlocked(f.node);
+
+        internal static bool Eligible(VehiclePawn v)=>SealedTank.Orbital(v)&&v.Spawned&&
+            v.Faction==Faction.OfPlayer&&v.CompFueledTravel is SealedTank&&v.CompUpgradeTree?.Props.def!=null;
+
+        internal static UpgradeNode Missing(CompUpgradeTree comp,UpgradeNode n){
+            if(n?.prerequisiteNodes!=null)foreach(string key in n.prerequisiteNodes){
+                var prior=comp.Props.def.GetNode(key);
+                if(prior!=null&&!comp.NodeUnlocked(prior))return prior;
+            }
+            return null;
+        }
+        internal static string Locked(CompUpgradeTree comp,UpgradeNode n){
+            if(n==null||comp.NodeUnlocked(n))return null;
+            if(comp.Disabled(n))return "Incompatible with a fitted upgrade.";
+            if(comp.PrerequisitesMet(n))return null;
+            if(Missing(comp,n) is {} prior)return "Requires "+prior.label+".";
+            return "Complete the required research first.";
+        }
+        static string BlockedByChild(CompUpgradeTree comp,UpgradeNode n){
+            if(comp.LastNodeUnlocked(n))return null;
+            foreach(var child in comp.Props.def.nodes)
+                if(child.prerequisiteNodes?.Contains(n.key)==true&&comp.NodeUnlocked(child))
+                    return (child as ExoNode)?.slot switch{
+                        ExoSlot.LeftArm=>"Restore the factory left arm first.",
+                        ExoSlot.RightArm=>"Restore the factory right arm first.",
+                        _=>"Remove "+child.label+" first."
+                    };
+            return "Remove dependent upgrades first.";
+        }
+
+        internal enum Job { None,Fit,Replace,Remove,Cancel }
+        internal readonly struct Request {
+            internal readonly Job job;
+            internal readonly UpgradeNode node;
+            internal readonly string reason;
+            internal Request(Job job,UpgradeNode node,string reason=null){
+                this.job=job;this.node=node;this.reason=reason;
+            }
+        }
+        // StartUnlock and RemoveUnlock discard an existing order. Check ALL
+        // preconditions again at dispatch, including after confirmation.
+        internal Request Resolve(VehiclePawn v,Fitting selected){
+            Request Stop(string why)=>new Request(Job.None,null,why);
+            if(!Eligible(v)||selected==null||v.CompUpgradeTree.Props.def!=tree)return Stop("Unavailable.");
+            var comp=v.CompUpgradeTree;
+            if(comp.Upgrading){
+                if(Pending(comp)==selected)return new Request(Job.Cancel,comp.NodeUnlocking);
+                return Stop("Finish or cancel the current job first.");
+            }
+            bool exclusive=Fitting.Single(selected.slot);
+            var current=exclusive?Equipped(comp,selected.slot):null;
+            if(exclusive&&selected==current)return Stop("Currently equipped.");
+            var n=selected.Factory?current?.node:selected.node;
+            if(n==null)return Stop("Unavailable.");
+            bool remove=comp.NodeUnlocked(n);
+            string why=remove?BlockedByChild(comp,n):Locked(comp,n);
+            if(why!=null)return Stop(why);
+            bool swap=!remove&&current?.node!=null;
+            if(swap){
+                if(n.replaces?.Contains(current.node.key)!=true)return Stop("Remove "+current.caption+" first.");
+                why=BlockedByChild(comp,current.node);
+                if(why!=null)return Stop(why);
+            }
+            if(MapComponent_Patriot.Armed(v))return Stop("Self-destruct is armed.");
+            if(v.Drafted||VehicleInput.Walking(v))return Stop("Park and undraft the suit first.");
+            if(v.AllPawnsAboard.Count!=0)return Stop("Have the pilot disembark first.");
+            return new Request(remove?Job.Remove:swap?Job.Replace:Job.Fit,n);
+        }
+        internal bool Execute(VehiclePawn v,Fitting selected,Request action){
+            var fresh=Resolve(v,selected);
+            if(fresh.job!=action.job||fresh.node!=action.node)return false;
+            var comp=v.CompUpgradeTree;
+            switch(fresh.job){
+                case Job.Fit:case Job.Replace:comp.StartUnlock(fresh.node);break;
+                case Job.Remove:comp.RemoveUnlock(fresh.node);break;
+                case Job.Cancel:comp.ClearUpgrade();break;
+                default:return false;
+            }
+            return true;
+        }
+    }
+}
