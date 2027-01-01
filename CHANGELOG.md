@@ -2,6 +2,7 @@
 
 ## 0.1.21 · First delivery
 
+- Updated the license to [CC BY-NC-ND 4.0 with additional permissions](LICENSE) on 1 January 2027. The game files are unchanged.
 - Prepare the Patriot model and first-use code in the background when a ship with a Patriot goes on order or an eligible colony loads. Ask Vehicle Framework for pathfinding data only when its worker is available.
 - Resume preparation for saved flights even when the charge is already spent. A confirmed drop also prepares code used when a pawn is caught at impact.
 - Keep vehicle creation, damage and sound on the original landing tick. Pawn deaths, other mods and memory collection can still cause a pause.
