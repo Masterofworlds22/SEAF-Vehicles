@@ -202,9 +202,9 @@ Read `battle.csv` for end reasons and event ticks, `battle-attackers.csv` for ac
 
 ## License and credit
 
-The [SEAF Vehicles Attribution License 1.0](LICENSE) permits modification, forks, maintenance, redistribution and reuse of original work. Keep the copyright notice and license with copies. When publicly redistributing a substantial portion, place visible credit and the original project link on each listing you control, including Steam Workshop and Nexus Mods descriptions and the top-level README of a GitHub fork.
+[SEAF Vehicles: Patriot](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22** uses [CC BY-NC-ND 4.0 with additional permissions](LICENSE) for the original material covered by the license. You can share it unchanged for noncommercial purposes with credit and the required notices.
 
-> Includes work from [SEAF Vehicles: Patriot](https://github.com/Masterofworlds22/SEAF-Vehicles) by Masterofworlds22.
+You can publish free translations, compatibility patches and original add-ons that require this mod. Freely accessible monetized gameplay videos, livestreams and voluntary tips are welcome. Paid copies, paywalls and paid early access are outside these permissions.
 
 [Third-party notices](THIRD_PARTY_NOTICES.md) explain the separate rights covering games, dependencies and media.
 

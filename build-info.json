@@ -1,7 +1,7 @@
 {
   "version": "0.1.21.10",
   "checkpoint": "laser36-local",
-  "parentCommit": "3e463244de302d3c90bca57ee335ae3190621bb7",
+  "parentCommit": "6475525e972947ea24cc9d3c289164f91f5fc3dd",
   "packageId": "mow.seafvehicles.patriot",
   "baseCommit": "a67b0cd697677e3ab78c1e3719730d2f86cfd690",
   "baseArchiveSha256": "09e587adb33cb75943eeb8bdc2d968d0c33cd3e2375a38d0d77ad0513c94a545",
@@ -11,8 +11,8 @@
   "sourceSha256": "6d32e40836eb0a76498fc416d9aea0f3b0143659a0a1d43031d3d7ef1f5b376e",
   "modTextSha256": "18c23ab893d3f7a85fd2fff717b51aa8281dcf542e65232dc823a9ab9b841faf",
   "trialSourceSha256": "5041c083582bc9ab4805eb3624c0fc866d7b29acb40ff036ba694cf4c56a85ee",
-  "trialReceiptSha256": "8f535e8aab113a29e62e6d95762ed82b3188efceee66edf32583b61daf38d931",
-  "trialStageSha256": "cb2768d8034e1ed13b1c7b82287316e467cf9f49314103df4bd4ddc8fe98108b",
+  "trialReceiptSha256": "a5b1ff06aa9b31810e02bd70a0bf664804e6468b2622926229622a6ea483f303",
+  "trialStageSha256": "2671f9feb64d4567076ad93422f3d052223f277f0cc93ed5bb30763bae992cca",
   "appendSources": [
     "Adapter.cs",
     "ShellPaint.cs",
@@ -81,7 +81,7 @@
       "P45_RearmFeedInLatch.wav": "9cd199b56c92a87511597b2fa096afcbcbe30f55abd8c02346666198d60aadbe"
     }
   },
-  "archiveSha256": "aabc3d2b305c7fb06f699cec0f00047fe520066c0fd273282f6430f5a17a7ed2",
+  "archiveSha256": "cf4e4a48d1db368195fd08b9b031542897d8340a7810be5efd11143036eb0991",
   "armament": {
     "meshes": {
       "Model/auto.bin": "508cd1fdb3068406322adabf476604b9b75306cf83b37b4d926c00c6f5525ebc",
