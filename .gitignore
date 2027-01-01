@@ -14,12 +14,14 @@
 !/Tests/PlateChecks.cs
 !/Tests/ArmorBattles.cs
 !/Tests/ArmTrials.cs
+!/Tests/ArmRange.cs
 !/Tools/
 /Tools/*
 !/Tools/rearm_audio.py
 !/Tools/ExportArms.cs
 !/Tools/ExportArms.ps1
 !/Tools/Helical.cs
+!/Tools/Shoulders.cs
 
 !/.github/
 /.github/*

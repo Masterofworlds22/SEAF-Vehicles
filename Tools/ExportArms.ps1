@@ -27,8 +27,26 @@ $harness=$harness.Replace("foreach(`$d in 'Work','Evidence','Views','Media','Aud
 $harness=$harness.Replace('Patriot.Walker.ArmShow','Patriot.Walker.ArmExport')
 $harness=$harness.Replace('$logic+=(Get-ChildItem -LiteralPath "$root\Study" -Filter ''*.cs'' -File).FullName',@'
     $logic+=(Get-ChildItem -LiteralPath "$studies\Arm-Armor-29\Study" -Filter '*.cs' -File).FullName
-    $logic+=@("$env:EXO31_TOOLS\ExportArms.cs","$env:EXO31_TOOLS\Helical.cs")
+    $logic+=@("$env:EXO31_TOOLS\ExportArms.cs","$env:EXO31_TOOLS\Helical.cs","$env:EXO31_TOOLS\Shoulders.cs")
     if('#KEY#' -eq 'auto'){$logic=@($logic|Where-Object {$_ -ne "$previous\Feeds.cs"})}
+'@)
+# Replace the two rectangular castings before compilation, after the earlier
+# study has made its own edits. No changes to the archived study sources.
+$anchor="    if('#KEY#' -eq 'auto'){"+[char]10+'        # Carry the top return and its two rear fasteners over the longer shoulder.'
+$harness=$harness.Replace([string][char]13,'')
+if(!$harness.Contains($anchor)){throw 'Recheck shoulder compiler anchor'}
+$harness=$harness.Replace($anchor,@'
+    if('#KEY#' -ne 'auto'){
+        $name=if('#KEY#' -eq 'laser'){'Forms.cs'}else{'AntiTank.cs'}
+        $path=@($logic|Where-Object {[IO.Path]::GetFileName($_) -eq $name})
+        if($path.Count -ne 1){throw "Check $name inputs"}
+        $old=[IO.File]::ReadAllText($path[0])
+        $span=[regex]'(?m)^ +Tray\(1\.378f[^\r\n]*,3\.335f,-\.575f,\.338f,[^\r\n]*,Housing\);\r?\n +Tray\(1\.378f[^\r\n]*,3\.335f,\.123f,\.224f,[^\r\n]*,Paint\);'
+        if($span.Matches($old).Count -ne 1){throw "Check $name shoulder shell"}
+        [IO.File]::WriteAllText("$work\$name",$span.Replace($old,'            ShoulderHood();'))
+        $logic=@($logic|Where-Object {$_ -ne $path[0]})+"$work\$name"
+    }
+    if('#KEY#' -eq 'auto'){
 '@)
 $harness=$harness.Replace('[IO.File]::WriteAllText($run,$recipe)',@'
         $recipe=$recipe.Replace('$src=(Resolve-Path -LiteralPath "$studies\..\..\GitHub\SEAF-Vehicles-Armory\Source").Path','$src=$env:EXO31_BASE')
