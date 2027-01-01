@@ -13,9 +13,13 @@
 !/Tests/Probe.cs
 !/Tests/PlateChecks.cs
 !/Tests/ArmorBattles.cs
+!/Tests/ArmTrials.cs
 !/Tools/
 /Tools/*
 !/Tools/rearm_audio.py
+!/Tools/ExportArms.cs
+!/Tools/ExportArms.ps1
+!/Tools/Helical.cs
 
 !/.github/
 /.github/*

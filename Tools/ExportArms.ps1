@@ -1,0 +1,39 @@
+#requires -Version 7
+# Supply a named output sibling of the original arm studies and a clean Armor-17 source checkout.
+param([Parameter(Mandatory)][string]$Output,[Parameter(Mandatory)][string]$Baseline,
+      [ValidateSet('all','auto','tank','laser')][string]$Weapon='all')
+$ErrorActionPreference='Stop'
+$env:EXO31_BASE=(Resolve-Path -LiteralPath "$Baseline\Source").Path
+$env:EXO31_TOOLS=$PSScriptRoot
+$env:EXO31_ROOT=(Resolve-Path -LiteralPath $Output).Path
+$family=Split-Path $env:EXO31_ROOT
+if((git -C $Baseline rev-parse HEAD) -ne 'c17a19dde29ee451aee219b15286ec9fd50716cf' -or (git -C $Baseline status -s -- Source)){throw 'Expected the clean 0.1.21.4 model sources'}
+# These studio-only recipes are inputs to the compiler. Never run an
+# unrecognized script from an output directory or from a different study.
+$pins=@{
+ 'Arm-Armor-29'='DB90DE9986B9C8A1BC5BE0C816D43807A1486A88B304D1FFF1CD286998E07814'
+ 'Emancipator-28'='D4EAEFEBB1345B765EC39395A6528327937095A4AC05098530A06E1C044A6B6C'
+ 'Gatling-Laser-24'='D3598D3E88EFD297226ABFFC486DF533BD9AFFE0D0175FDECEA48E464BECB124'
+ 'Anti-tank-Concept-25'='40E8480EA2A30110383271554B17A9A43987DC824717F8E6C26443A874F742EF'
+}
+foreach($study in $pins.Keys){
+    if((Get-FileHash -LiteralPath "$family\$study\Study\Render.ps1").Hash -ne $pins[$study]){
+        throw "Unexpected study recipe in $study"
+    }
+}
+$harness=Get-Content -Raw -LiteralPath "$family\Arm-Armor-29\Study\Render.ps1"
+$harness=$harness.Replace('$root=(Resolve-Path -LiteralPath "$PSScriptRoot\..").Path','$root=$env:EXO31_ROOT')
+$harness=$harness.Replace("foreach(`$d in 'Work','Evidence','Views','Media','Audio')","foreach(`$d in 'Work')")
+$harness=$harness.Replace('Patriot.Walker.ArmShow','Patriot.Walker.ArmExport')
+$harness=$harness.Replace('$logic+=(Get-ChildItem -LiteralPath "$root\Study" -Filter ''*.cs'' -File).FullName',@'
+    $logic+=(Get-ChildItem -LiteralPath "$studies\Arm-Armor-29\Study" -Filter '*.cs' -File).FullName
+    $logic+=@("$env:EXO31_TOOLS\ExportArms.cs","$env:EXO31_TOOLS\Helical.cs")
+    if('#KEY#' -eq 'auto'){$logic=@($logic|Where-Object {$_ -ne "$previous\Feeds.cs"})}
+'@)
+$harness=$harness.Replace('[IO.File]::WriteAllText($run,$recipe)',@'
+        $recipe=$recipe.Replace('$src=(Resolve-Path -LiteralPath "$studies\..\..\GitHub\SEAF-Vehicles-Armory\Source").Path','$src=$env:EXO31_BASE')
+        if(!$recipe.Contains('$src=$env:EXO31_BASE') -or !$recipe.Contains('ArmExport') -or !$recipe.Contains('Helical.cs')){throw 'Check the compiler recipe'}
+        [IO.File]::WriteAllText($run,$recipe)
+'@)
+if(!$harness.Contains('$root=$env:EXO31_ROOT')){throw 'Check the study path'}
+& ([scriptblock]::Create($harness)) -Weapon $Weapon -Mode probe
