@@ -1,5 +1,10 @@
 # SEAF Vehicles version history
 
+## 0.1.21.9 · Flush chin guards
+
+- Removed the spacer from both armor kits. The upright guard now sits directly against the chassis under the grille.
+- Kept the height, width, taper, markings and chassis attachment. This visual change leaves armor values and movement unchanged.
+
 ## 0.1.21.8 · Upright chin guards
 
 - Restored the tapered shape, vertical face and low yellow stripe on both armor kits. The bolted version retains two visible fasteners.
