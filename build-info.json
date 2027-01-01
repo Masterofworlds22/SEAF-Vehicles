@@ -1,7 +1,7 @@
 {
-  "version": "0.1.21.9",
-  "checkpoint": "chin35-local",
-  "parentCommit": "514b34202eeed52b316faff1bd00448ff0824251",
+  "version": "0.1.21.10",
+  "checkpoint": "laser36-local",
+  "parentCommit": "3e463244de302d3c90bca57ee335ae3190621bb7",
   "packageId": "mow.seafvehicles.patriot",
   "baseCommit": "a67b0cd697677e3ab78c1e3719730d2f86cfd690",
   "baseArchiveSha256": "09e587adb33cb75943eeb8bdc2d968d0c33cd3e2375a38d0d77ad0513c94a545",
@@ -9,10 +9,10 @@
   "sdk": "6.0.202",
   "compilerSha256": "33b1337b694dc86af59e2a5c0ea8fd52c98da3a0fc06b84c1da098f9c52b612d",
   "sourceSha256": "6d32e40836eb0a76498fc416d9aea0f3b0143659a0a1d43031d3d7ef1f5b376e",
-  "modTextSha256": "5f20ef877bbdd5e1bbb034a0dc5ead4cffffff1ad633e416222c1a13fc87b8b7",
+  "modTextSha256": "18c23ab893d3f7a85fd2fff717b51aa8281dcf542e65232dc823a9ab9b841faf",
   "trialSourceSha256": "5041c083582bc9ab4805eb3624c0fc866d7b29acb40ff036ba694cf4c56a85ee",
-  "trialReceiptSha256": "1f9abef03b2433129ac7426f7767eb3267108ed1214393b6d8db7fae4f94252f",
-  "trialStageSha256": "3b8c8e63fe6b77643874160338ce78bcecaed80452ae3b6092344d4714abcd28",
+  "trialReceiptSha256": "8f535e8aab113a29e62e6d95762ed82b3188efceee66edf32583b61daf38d931",
+  "trialStageSha256": "cb2768d8034e1ed13b1c7b82287316e467cf9f49314103df4bd4ddc8fe98108b",
   "appendSources": [
     "Adapter.cs",
     "ShellPaint.cs",
@@ -81,12 +81,12 @@
       "P45_RearmFeedInLatch.wav": "9cd199b56c92a87511597b2fa096afcbcbe30f55abd8c02346666198d60aadbe"
     }
   },
-  "archiveSha256": "403d6085aee93073255bc50fe4146fb7c81ead27f21b431e67079b2728f72b06",
+  "archiveSha256": "aabc3d2b305c7fb06f699cec0f00047fe520066c0fd273282f6430f5a17a7ed2",
   "armament": {
     "meshes": {
       "Model/auto.bin": "508cd1fdb3068406322adabf476604b9b75306cf83b37b4d926c00c6f5525ebc",
       "Model/brace.bin": "751ac8ada9103b97f75dcdea39e4c4d12919c9c9de0bae8bbe30c22c62db38a6",
-      "Model/laser.bin": "b64f4a0f2facd174ab03be5b49a9aeef67f711731dbafb433209f30037656398",
+      "Model/laser.bin": "c2731f32b9b3bdee7ff8920e68f3d65a42b267eb7bf6d4475f88f755bf7afe94",
       "Model/tank.bin": "71c0aabb309ad9be478943a8a4505115d5ce8b0ea9d39a72e8daf16ca161422f"
     },
     "icons": {

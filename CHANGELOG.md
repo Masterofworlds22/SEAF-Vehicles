@@ -1,5 +1,10 @@
 # SEAF Vehicles version history
 
+## 0.1.21.10 · Bolted Gatling laser shoulders
+
+- Removed the hooked tab from both bolted laser shoulders. The front and side plates now share the same edge construction as the anti-tank cannon.
+- Kept the laser housing, welded armor, mounting points and moving parts unchanged. This artwork update retains the flush chin guards and both game assemblies from 0.1.21.9.
+
 ## 0.1.21.9 · Flush chin guards
 
 - Removed the spacer from both armor kits. The upright guard now sits directly against the chassis under the grille.

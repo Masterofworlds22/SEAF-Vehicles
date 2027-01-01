@@ -1,8 +1,8 @@
 # SEAF Vehicles: Patriot
 
-**RimWorld 1.7** · **0.1.21.9 · Experimental retrofits** · **Vanilla and Combat Extended**
+**RimWorld 1.7** · **0.1.21.10 · Experimental retrofits** · **Vanilla and Combat Extended**
 
-Both armor kits now mount the upright guard directly against the chin beneath the grille. The guard turns with the chassis. Its width, height and markings match [0.1.21.8](https://github.com/Masterofworlds22/SEAF-Vehicles/commit/514b34202eeed52b316faff1bd00448ff0824251). The package ID remains `mow.seafvehicles.patriot`. The [build record](build-info.json) identifies both assemblies and the matching local package.
+The bolted Gatling laser shoulder now has a straight lower edge. Its front and side plates share a single sloped seam on either arm. This build keeps the [flush chin guards from 0.1.21.9](https://github.com/Masterofworlds22/SEAF-Vehicles/commit/3e463244de302d3c90bca57ee335ae3190621bb7). The package ID remains `mow.seafvehicles.patriot`. The [build record](build-info.json) identifies both assemblies and the matching local package.
 
 [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22** adds the EXO-45 Patriot to Super Destroyer's Galactic War Table. Hire a destroyer, reserve a Patriot in a colonist's loadout and mark an outdoor landing site. One beacon delivers one single-seat exosuit. Keep the entire 3 × 3 landing area clear.
 

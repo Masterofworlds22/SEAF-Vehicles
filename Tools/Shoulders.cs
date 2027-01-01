@@ -16,9 +16,8 @@ namespace Patriot.Walker {
         }
 #endif
         sealed partial class Builder {
-#if TANK
-            // Butt the front and side plate rims together along the intersection
-            // of their two planes. A separate folded tab left a hook here.
+            // The anti-tank and laser guards share this corner before each
+            // weapon resizes its pauldron. A folded tab left a hook here.
             void CannonPlates(Board seat,Board flank,float w,float b,float f){
                 const float lean=.413f,flare=.375f,bevel=.031f,faceRise=.081f,sideRise=.086f;
                 var fore=new Board(seat.P+(f-.003f)*Y+.074f*Z,seat.U,-Z+lean*Y,V.Normalize(Y+lean*Z));
@@ -41,7 +40,7 @@ namespace Patriot.Walker {
                 Stencil(skirt,ochre,(f-.210f,.004f),(f-.104f,.004f),(f+.061f,-.397f),(f-.045f,-.397f));
                 Bolts(skirt,.063f,(b+.181f,-.079f),(f-.326f,-.079f),(b+.352f,-.316f),(f-.221f,-.316f));
             }
-#endif
+
             // Keep the cheek, pin and both pivots in their approved locations.
             // Positive Y faces the muzzle. The rear edge overhangs the
             // drum at the top. Carry the stripe parallel to the nose.

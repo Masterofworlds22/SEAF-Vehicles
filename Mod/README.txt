@@ -1,10 +1,10 @@
-SEAF Vehicles: Patriot 0.1.21.9
+SEAF Vehicles: Patriot 0.1.21.10
 EXO-45 Patriot for RimWorld 1.7
 Experimental retrofit build
 
-The bolted and welded guards now sit directly against the chin, just
-under the grille. Both turn with the chassis and retain their upright
-shape. Armor ratings, movement and save data are unchanged.
+The bolted Gatling laser shoulder now has a straight lower edge on both
+arms. The chin guard sits flush against the chassis. Weapons, armor
+ratings, movement and save data are unchanged from 0.1.21.9.
 
 This build uses the normal Patriot package ID. Keep the regular folder
 outside Mods while testing and load a copy of your colony. To go back,

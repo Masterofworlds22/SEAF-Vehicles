@@ -47,14 +47,14 @@ $harness=$harness.Replace($anchor,@'
             $vents='for(int j=0;j<2;j++)SideMark(1.684f,-.352f+j*.175f,3.374f,.039f,.081f,hard,.017f);'
             if(!$old.Contains($vents)){throw 'Check old cannon side marks'}
             $old=$old.Replace($vents,'')
-            # Preserve the shared crown and brace. Fit the cannon-specific pair
-            # of bolted plates in place of the stock Gatling's folded nose.
-            Set-ConceptSource 'PlateShoulders' ([ordered]@{
-                'if(gun)FrontGuard(seat,w,f);'=''
-                'var skirt=Slab(flank'='if(gun){CannonPlates(seat,flank,w,b,f);return;} var skirt=Slab(flank'
-            })
-            $logic=@($logic|Where-Object {$_ -ne "$src\PlateShoulders.cs"})+"$work\PlateShoulders.cs"
         }
+        # Replace the folded nose on the bolted anti-tank and laser shoulders.
+        # Each still applies its own width and height adjustments after assembly.
+        Set-ConceptSource 'PlateShoulders' ([ordered]@{
+            'if(gun)FrontGuard(seat,w,f);'=''
+            'var skirt=Slab(flank'='if(gun){CannonPlates(seat,flank,w,b,f);return;} var skirt=Slab(flank'
+        })
+        $logic=@($logic|Where-Object {$_ -ne "$src\PlateShoulders.cs"})+"$work\PlateShoulders.cs"
         [IO.File]::WriteAllText("$work\$name",$span.Replace($old,'            ShoulderHood();'))
         $logic=@($logic|Where-Object {$_ -ne $path[0]})+"$work\$name"
     }
