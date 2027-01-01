@@ -1,18 +1,18 @@
 {
-  "version": "0.1.21.4",
-  "checkpoint": "armor17-local",
-  "parentCommit": "57b515de2a7339fd5854884f56f25e0d54a8f6f2",
+  "version": "0.1.21.5",
+  "checkpoint": "armament31-local",
+  "parentCommit": "c17a19dde29ee451aee219b15286ec9fd50716cf",
   "packageId": "mow.seafvehicles.patriot",
   "baseCommit": "a67b0cd697677e3ab78c1e3719730d2f86cfd690",
   "baseArchiveSha256": "09e587adb33cb75943eeb8bdc2d968d0c33cd3e2375a38d0d77ad0513c94a545",
   "rimworld": "1.7.5041 rev1065",
   "sdk": "6.0.202",
   "compilerSha256": "33b1337b694dc86af59e2a5c0ea8fd52c98da3a0fc06b84c1da098f9c52b612d",
-  "sourceSha256": "3fcbc155998b7fca171bc9537d2e466de3b732d502c14cc2ff3689aaac80c069",
-  "modTextSha256": "a4ed1c351be0b896a9380524296c44237231f639c34ef1dc38bc6646d9cc6c39",
-  "trialSourceSha256": "e385d79ab6c16622ac0f4172709e9a5f10d1b74e3a7032b76538145ae03b9515",
-  "trialReceiptSha256": "d42ce1ab2890ff6f188e65c43f83e3ccbfb7b9453fff20a576f6f48a49035812",
-  "trialStageSha256": "d1d593ea8340b33b7973c388e722da5e69afcc16b0ade91fc4a7bb8be10bde48",
+  "sourceSha256": "0d5f981ada5906e3cfc9b0e68ce14e7412f2c0164531d86a3a0ac7a5b6254fba",
+  "modTextSha256": "4c9f9055087fe5a9aca9d2bb9ad35e94c5f923bec0ebecfc404ec7ba8b321c35",
+  "trialSourceSha256": "8a6438cde400af35266054b392001917bbe5c5e20aaab5b388ec205e656984ee",
+  "trialReceiptSha256": "b70e0ade0eede82c32947578b0797567eeaa93e153dca4136955262ce0373b44",
+  "trialStageSha256": "a7255965530c916b85979d253477bfd63499262b65b2c02d05e51922a624ec51",
   "appendSources": [
     "Adapter.cs",
     "ShellPaint.cs",
@@ -32,15 +32,15 @@
     "Plume.cs",
     "Armament.cs"
   ],
-  "probeSha256": "0fbdfb4ab3179433a32a761f6b111076874f428ebe6daf8cd41770304fae065f",
+  "probeSha256": "d801b8210ee2f0741e5d54f411e3813639ca6ecdf6313b4527a5d30281317426",
   "backends": {
     "Vanilla": {
       "superDestroyer": "0.4.96.1",
       "superDestroyerSha256": "728100fc579e06f87d12a4670a166244d0cb401468600f4eee710a96538bd706",
       "referenceCount": 195,
-      "referencesSha256": "15c7e86bbb0b1c291405ae7c59b36459ee6d83c1b5cebe0cc007925d88a0ed50",
-      "dllSha256": "5a07cb0835c5fcd87c28f8870469fdf8ad98fc6efb8be5272a045c6259b7e604",
-      "probeDllSha256": "ee4c07da3a889046081b63ede42ab57546b60a0ba44ae74e80f47f00c61b44f8"
+      "referencesSha256": "416a2ad855a0a47906672968d80e4b9d922edea9b9023593eb21a53fb67cc157",
+      "dllSha256": "bf5ef3aafe05b1e8e28e5445bd967b6dbdaeb3cf40ecf2cc9573aafe0d0b9e8f",
+      "probeDllSha256": "59d077a43d41f779def827304c731bbf4930402c1c41288a8ac178bc983e77d6"
     },
     "CE": {
       "superDestroyer": "0.4.96.1",
@@ -48,13 +48,13 @@
       "combatExtended": "17.8",
       "combatExtendedSha256": "7c2b02aaadba7b26ff6020a0ae2eee6e3d12d58dc8815625f91ccce8f4f2eb46",
       "referenceCount": 196,
-      "referencesSha256": "9a4ef55141fdc8c34efcb3c3ba3394a6a2830e2686b4ede617516e1f232c53dd",
-      "dllSha256": "96712100623d24931225ad09271daf6b622049c0bf13dcb9a3b48d88c675f2d2",
-      "probeDllSha256": "d5a4c1816f52ec4c607c925b48a1476efc7cc62f93d139ea668a6c28c02c7e3f"
+      "referencesSha256": "3fcbdf6a164491fee80123841522e02633f3ed5660eb7c7b5eed6126d18ffb0f",
+      "dllSha256": "12b80a91c5b3013b4c0f83c280a8aa6b97db74288cbd0ca048eb91333bc220dd",
+      "probeDllSha256": "bab1a1aaafbdce08400fd6a300d0c119d94fe5eedbdacb5ee1cf2cf4f322920b"
     }
   },
-  "vehiclePhysics": "1.3.5",
-  "vehiclePhysicsSha256": "344352d79fe86060cc35a50c002d92b2702c8cbff8d1154c34f0df4f3a425164",
+  "vehiclePhysics": "1.3.6",
+  "vehiclePhysicsSha256": "1883571dd5e8a1edd613e204c1dfaea8914cb651dfa7319d9fe5adb307b2d491",
   "superDestroyerArchiveSha256": "0a716e14bab85a0e3e2134bcf9dd748d35912651fdfec420a4f4ece811b22ddb",
   "superDestroyerWorkshopManifestSha256": "e9ec0765ca695b609f443d5a2ef7314e7ac4437c67cfc8f799e1c96e38976448",
   "rearmAudio": {
@@ -81,5 +81,21 @@
       "P45_RearmFeedInLatch.wav": "9cd199b56c92a87511597b2fa096afcbcbe30f55abd8c02346666198d60aadbe"
     }
   },
-  "archiveSha256": "2f037c3317542579f246f5496fb0f0600a8b9dd79f1ab5af3552b9ea38d542b3"
+  "archiveSha256": "ed4e97668d9ce101e061a483c36613e51c79e5c4187770a967c5de6d8d9e6ef8",
+  "armament": {
+    "meshes": {
+      "Model/auto.bin": "508cd1fdb3068406322adabf476604b9b75306cf83b37b4d926c00c6f5525ebc",
+      "Model/brace.bin": "751ac8ada9103b97f75dcdea39e4c4d12919c9c9de0bae8bbe30c22c62db38a6",
+      "Model/laser.bin": "b64f4a0f2facd174ab03be5b49a9aeef67f711731dbafb433209f30037656398",
+      "Model/tank.bin": "e203d0f98f66bea12d75edfc107ea058a131aceaa3a94dfac53570859decdb40"
+    },
+    "icons": {
+      "Common/Textures/UI/Patriot/Arms/AntiTank.png": "5c237aff07a2a0dc6679d4e8098daa9d55087009954c667d02a67ce65d7d3674",
+      "Common/Textures/UI/Patriot/Arms/Autocannon.png": "97e881153cc3930e8f1dcab2a1d0986a7f07676adf0f355cd64d2c357ae4ea37",
+      "Common/Textures/UI/Patriot/Arms/GatlingLaser.png": "5988bbc6ab3006869376be5cfda0ebd5d77c15d92923f19cba32d0e62ef913ae"
+    },
+    "soundDefs": 94,
+    "clips": 120,
+    "audioInputsSha256": "c99601a3ec4d2872581b7f518cacbd6a4c2ff02c81193a766cab0315bed34253"
+  }
 }

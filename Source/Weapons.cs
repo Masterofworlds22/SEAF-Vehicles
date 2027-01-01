@@ -45,7 +45,7 @@ namespace Patriot {
     public sealed class PatriotRocket:Projectile_Explosive {
         public override void Launch(Thing launcher,Vector3 origin,LocalTargetInfo usedTarget,LocalTargetInfo intendedTarget,
             ProjectileHitFlags hitFlags,bool preventFriendlyFire=false,Thing equipment=null,ThingDef targetCoverDef=null) {
-            int arm=Scene.LaunchSide(launcher,ArmWeapon.Rockets);
+            int arm=Scene.LaunchSide(launcher,Scene.ProjectileKind(def));
             var src=Scene.ExitFor(launcher,arm,origin);
             base.Launch(launcher,src,usedTarget,intendedTarget,hitFlags,preventFriendlyFire,equipment,targetCoverDef);
             Scene.Fired(this,launcher,arm,origin,src,destination,intendedTarget,usedTarget);
@@ -61,29 +61,39 @@ namespace Patriot {
 
 #endif
     static partial class Scene {
-        internal static ThingDef Magazine(VehicleTurret t)=>TD(t.def.defName=="SEAF_EXO45_Gun"?"Ammo_SEAF_EXO45_AP":"Ammo_SEAF_EXO45_HEAT");
+        internal static ArmWeapon ProjectileKind(ThingDef def)=>def.defName switch{
+            "SEAF_EXO45_Rocket"=>ArmWeapon.Rockets,"SEAF_EXO45_ACShot"=>ArmWeapon.Autocannon,
+            "SEAF_EXO45_ATShot"=>ArmWeapon.AntiTank,"SEAF_EXO45_LaserShot"=>ArmWeapon.GatlingLaser,_=>ArmWeapon.Gun
+        };
+        internal static ThingDef Magazine(VehicleTurret t)=>TD(t.def.defName switch{
+            "SEAF_EXO45_Pod"=>"Ammo_SEAF_EXO45_HEAT","SEAF_EXO45_Autocannon"=>"Ammo_SEAF_EXO45_AC",
+            "SEAF_EXO45_AntiTank"=>"Ammo_SEAF_EXO45_AT",_=>"Ammo_SEAF_EXO45_AP"
+        });
         sealed class Shot {
             internal ProjectileActor actor;
             internal int tick,arm,serial,end=-1;
-            internal bool rocket;
+            internal bool rocket,heavy;
             internal Vector3 ground,screen,dest,point,tail,rear;
             internal LiveDriver source;
         }
         static readonly Dictionary<int,Shot> flights=new();
         static readonly int[] spent=new int[2],permits=new int[2];
         static readonly int[] loaded={1000,14};
-        static bool Locked(LiveDriver d){
+        static bool Locked(LiveDriver d,int side=-1){
             var a=d.Input;
             return a.Targeted&&a.Aligned&&d.GoalError<.06f&&
-                (!a.GunOK||d.Pose.Miss[0]<.02f)&&(!a.PodOK||d.Pose.Miss[1]<.02f);
+                (side==1||!a.GunOK||d.Pose.Miss[0]<.02f)&&(side==0||!a.PodOK||d.Pose.Miss[1]<.02f);
         }
         static bool LockForFire=>input!=null&&Locked(unit);
         static bool Busy=>Spooling||input.Gun.queuedToFire||input.Pod.queuedToFire;
         internal static bool Admit(VehicleTurret mount) {
+            if(mount.def.defName=="SEAF_EXO45_GatlingLaser")return false;
+            int hand=mount.key=="rotary"?0:1;
+            if(mount.vehicle.CompFueledTravel is SealedTank tank&&!tank.Cannons[hand].Ready(tank.Installed(hand),Now,1))return false;
             if(fleet.TryGetValue(mount.vehicle,out var d)&&d.Fire.Automatic)return AdmitAuto(d,mount);
             if(input==null||mount!=input.Gun&&mount!=input.Pod)return false;
             int i=mount==input.Gun?0:1;
-            if(!Playing||!Launcher.Seated||!input.Working(i)||SupportBusy||permits[i]==0||!LockForFire||!mount.HasAmmo||!mount.IsManned||mount.TurretDisabled)return false;
+            if(!Playing||!Launcher.Seated||!input.Working(i)||SupportBusy||permits[i]==0||!Locked(unit,i)||!mount.HasAmmo||!mount.IsManned||mount.TurretDisabled)return false;
             if(Now>permits[i])return false;
             permits[i]=0;
             if(input.Kind(i)==ArmWeapon.Gun)unit.Fire.arms[i].firstInBurst=true;
@@ -91,12 +101,13 @@ namespace Patriot {
         }
         static bool CanPull(int arm) {
             var turret=arm==0?input.Gun:input.Pod;
-            return !Winding(arm)&&Playing&&Launcher.Seated&&input.Working(arm)&&!turret.TurretDisabled&&!turret.queuedToFire&&permits[arm]==0&&LockForFire&&turret.HasAmmo&&turret.IsManned&&
+            return unit.Fire.orders.Cannons[arm].Ready(input.Kind(arm),Now,2)&&!Winding(arm)&&Playing&&Launcher.Seated&&input.Working(arm)&&!turret.TurretDisabled&&!turret.queuedToFire&&permits[arm]==0&&Locked(unit,arm)&&turret.HasAmmo&&turret.IsManned&&
                 turret.ReadyToFire&&!turret.OnCooldown&&!SupportBusy;
         }
         static bool Pull(int arm){
             if(!CanPull(arm))return false;
             RelinquishAuto(unit,keepAim:true);
+            if(input.Kind(arm)==ArmWeapon.GatlingLaser)return PulseArm(unit,arm);
             if(input.Kind(arm)==ArmWeapon.Gun&&RequestSpin(arm))return true;
             return Prime(arm);
         }
@@ -113,6 +124,7 @@ namespace Patriot {
             var p=d.Pose;
             for(int i=0;i<2;i++){
                 var fire=d.Fire.arms[i];
+                CycleCannon(d,i);
                 if(fire.ventTick>=0&&Now-fire.ventTick>=AirEffects.VentTicks)fire.ventTick=-1;
                 if(fire.brakeTick>=0&&Now>=fire.brakeTick&&!d.Input.Socket(i).queuedToFire){
                     fire.brakeTick=-1;
@@ -145,11 +157,17 @@ namespace Patriot {
             LocalTargetInfo intended,LocalTargetInfo used){
             if(!Active||launcher is not VehiclePawn v||!fleet.TryGetValue(v,out var gunner))return;
             bool active=v==vehicle;
+            var weapon=gunner.Input.Kind(arm);
+            if(weapon==ArmWeapon.GatlingLaser)return; // The native laser ray draws its own short trace.
             var pose=gunner.Pose;var m=gunner.Project(pose.Muzzles[arm]);
-            var trail=new Shot{actor=p,source=gunner,arm=arm,rocket=gunner.Input.Kind(arm)==ArmWeapon.Rockets,serial=active?++spent[arm]:p.thingIDNumber,ground=ground,screen=m,point=m,tail=m,dest=dest,tick=Now};
+            var trail=new Shot{actor=p,source=gunner,arm=arm,heavy=weapon==ArmWeapon.AntiTank,rocket=weapon==ArmWeapon.Rockets,serial=active?++spent[arm]:p.thingIDNumber,ground=ground,screen=m,point=m,tail=m,dest=dest,tick=Now};
             flights.Add(p.thingIDNumber,trail);
             gunner.Kick(arm,Now);
-            if(trail.rocket){
+            if(weapon is ArmWeapon.Autocannon or ArmWeapon.AntiTank){
+                gunner.Fire.orders.Cannons[arm].Launch(weapon,Now);
+                if(trail.heavy)gunner.Blast(arm,Now,m,p.thingIDNumber);
+                Play(weapon==ArmWeapon.Autocannon?"ACFire":"ATFire",v.Position);
+            }else if(trail.rocket){
                 gunner.Fire.arms[arm].smokeUntil=Now+14;
                 trail.rear=gunner.Project(pose.Vent(arm));
             }

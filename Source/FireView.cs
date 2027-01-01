@@ -83,7 +83,7 @@ namespace Patriot {
                 if(dir.sqrMagnitude<.00001f)dir=(s.dest+Vector3.forward*Stride.PlateRise-s.screen).Yto0();
                 dir=dir.normalized;
                 int age=Now-s.tick;
-                if(age<(s.rocket?4:2)&&view.Contains(s.screen.ToIntVec3())){
+                if(!s.heavy&&age<(s.rocket?4:2)&&view.Contains(s.screen.ToIntVec3())){
                     var muzzle=s.source.Project(s.arm==RoofShot?s.source.Pose.RoofTip:s.source.Pose.Muzzles[s.arm]).WithY(y);
                     if(s.rocket||VisibleMuzzle(s.source.Input.Vehicle,muzzle))
                         Flare(muzzle,dir,(s.arm==RoofShot?.72f:s.rocket?1.54f:1.06f)*(1-.18f*age),s.serial,!s.rocket?rotaryFlash:(flash,flame,core));

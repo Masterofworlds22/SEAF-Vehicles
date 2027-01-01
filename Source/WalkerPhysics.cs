@@ -178,6 +178,18 @@ namespace Patriot {
                 WalkerPhysics.Breach(___vehicle,___body,___proposedPos,___nextHeading);
         }
     }
+    // Hold the current continuous position and path cursor together, ahead
+    // of VP's integrating prefix and VF's cell update. Do not stop direct
+    // control, clear the route, stun the pilot or alter the gun's cooldown.
+    [HarmonyPatch(typeof(VehiclePathFollower),"PatherTick")]
+    static class HeavyBrace {
+        [HarmonyPriority(Priority.First+100)]
+        static bool Prefix(VehiclePawn ___vehicle){
+            if(!SealedTank.Orbital(___vehicle)||___vehicle.CompFueledTravel is not SealedTank tank)return true;
+            int tick=Find.TickManager.TicksGame;
+            return !tank.Cannons[0].Braced(tick)&&!tank.Cannons[1].Braced(tick);
+        }
+    }
     [HarmonyPatch]
     static class WalkAxes {
         static MethodBase TargetMethod()=>WalkerPhysics.DriverMethod("ReadControls");

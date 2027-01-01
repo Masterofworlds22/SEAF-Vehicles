@@ -8,7 +8,7 @@ namespace Patriot.Walker
     [Flags]
     internal enum Loss:byte { None=0, Gun=1, Rockets=2, LeftLeg=4, RightLeg=8, Hull=16, Hips=32, Legs=LeftLeg|RightLeg }
 
-    internal sealed class RigData
+    internal sealed partial class RigData
     {
         [StructLayout(LayoutKind.Sequential)]
         public struct Corner { public Vector3 P,N; public float U,V,Joint; }
@@ -22,6 +22,35 @@ namespace Patriot.Walker
         public readonly uint[] Pixels;
         public readonly int Width,Height;
         readonly float[] curves;
+        readonly Vector3[] brace;
+        // In-place pelvis offsets interleaved with pitch, roll and yaw.
+        // The same 59-tick reaction curves apply to both shoulders.
+        internal void Brace(int right,int left,out Vector3 offset,out Vector3 angles){
+            if(left==0||right==0||left==right){
+                Reaction(Math.Max(right,left)-1,right==left?0:right>0?1:-1,out offset,out angles);
+                return;
+            }
+            // A second cannon can fire while the first is still kicking.
+            // Weight both poses by their remaining displacement so the new
+            // recoil starts at zero without snapping the torso upright.
+            Reaction(right-1,1,out offset,out angles);
+            Reaction(left-1,-1,out var other,out var tilt);
+            float a=offset.LengthSquared()+angles.LengthSquared();
+            float b=other.LengthSquared()+tilt.LengthSquared();
+            if(b<=0)return;
+            float mix=b/(a+b);
+            offset=Vector3.Lerp(offset,other,mix);
+            angles=Vector3.Lerp(angles,tilt,mix);
+        }
+        void Reaction(int tick,float side,out Vector3 offset,out Vector3 angles){
+            offset=angles=Vector3.Zero;
+            if(brace==null||tick<=0||tick>=59)return;
+            float f=tick*(23f/59f);
+            int i=(int)f*2;
+            offset=Vector3.Lerp(brace[i],brace[i+2],f-(int)f);
+            angles=Vector3.Lerp(brace[i+1],brace[i+3],f-(int)f);
+            offset.X*=side;angles.Y*=side;angles.Z*=side;
+        }
         internal readonly struct Patch {
             internal readonly Loss region;
             internal readonly byte joint,detail;
@@ -53,6 +82,15 @@ namespace Patriot.Walker
         static void Require(bool condition){if(!condition)throw new InvalidDataException("EXO-45 runtime model layout");}
         public RigData(string path):this(path,true){}
         internal RigData(string path,bool loadAtlas){
+            IndexWeapons(path);
+            string stagger=Path.Combine(path,"brace.bin");
+            if(File.Exists(stagger)){
+                using var stream=new BinaryReader(File.OpenRead(stagger));
+                Require(new string(stream.ReadChars(4))=="BRC1");
+                brace=Read<Vector3>(stream,48);
+                Require(stream.BaseStream.Position==stream.BaseStream.Length);
+                foreach(var sample in brace)Require(sample.LengthSquared()<1);
+            }
             using(var r=new BinaryReader(File.OpenRead(Path.Combine(path,"rig.bin")))){
                 Require(BitConverter.IsLittleEndian&&new string(r.ReadChars(4))=="EXO2");
                 Width=r.ReadInt32();Height=r.ReadInt32();

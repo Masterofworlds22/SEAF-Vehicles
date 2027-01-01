@@ -119,7 +119,13 @@ namespace Patriot {
             string KeyHelp(int i){
                 if(!input.Working(i))return "";
                 string side=i==0?"Right":"Left";
-                return input.Kind(i)==ArmWeapon.Gun?side+" button fires the Gatling. "+GunHelp+" ":side+" button fires one missile. ";
+                return side+" button "+(input.Kind(i) switch{
+                    ArmWeapon.Gun=>"fires the Gatling. "+GunHelp,
+                    ArmWeapon.Autocannon=>"fires the twin autocannon. Hold for alternating shots.",
+                    ArmWeapon.AntiTank=>"fires one anti-tank shell per press.",
+                    ArmWeapon.GatlingLaser=>"fires the Gatling laser. Hold to accelerate. At 75 pulses the gun cools for four seconds.",
+                    _=>"fires one missile."
+                })+" ";
             }
             string movement=input.Limping
                 ?$"Limping at {GaitSpeed.LimpRate:P0} speed. Walls and closed doors block the suit. Columns, furniture, barricades, sandbags and fences still break on contact."
@@ -171,7 +177,7 @@ namespace Patriot {
             if(type!=EventType.MouseDown&&type!=EventType.MouseUp&&type!=EventType.MouseDrag)return true;
             if(type==EventType.MouseUp){
                 int i=1-e.button;
-                if(held[i]){held[i]=false;ReleaseGun(i,false);}
+                if(held[i]){held[i]=false;if(input?.Kind(i)==ArmWeapon.Gun)ReleaseGun(i,false);}
             }
             if(type==EventType.MouseDown&&LiveInput&&PointerOnMap(PointerPos)){
                 int arm=e.button==0?1:0;
@@ -183,7 +189,7 @@ namespace Patriot {
                     if(validCursor&&input.Working(arm)&&(arm==0?input.Gun:input.Pod).HasAmmo){
                         clicked[arm]=cell;
                         pending[arm]=Now+145;
-                        if(input.Kind(arm)==ArmWeapon.Gun)held[arm]=true;
+                        if(input.Kind(arm) is ArmWeapon.Gun or ArmWeapon.Autocannon or ArmWeapon.GatlingLaser)held[arm]=true;
                     }
                 }
             }
@@ -204,7 +210,7 @@ namespace Patriot {
                                            (Key(KeyCode.W)?1:0)-(Key(KeyCode.S)?1:0)).normalized;
             if(SupportBusy){SuspendWeapons();return;}
             for(int i=0;i<2;i++)if(held[i]&&!Input.GetMouseButton(1-i)){
-                held[i]=false;ReleaseGun(i,false);
+                held[i]=false;if(input.Kind(i)==ArmWeapon.Gun)ReleaseGun(i,false);
             }
             var cell=MouseTile;
             overMap=PointerOnMap(PointerPos)&&cell.InBounds(Map);

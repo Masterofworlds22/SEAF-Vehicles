@@ -68,12 +68,19 @@ namespace Patriot {
         Layer[] layers;
         void DrawEffects(float y){
             var masks=frame.masks;
-            if(masks==null&&Fire.arms[0].ventTick<0&&Fire.arms[1].ventTick<0&&!frame.HasLamps)return;
+            if(masks==null&&Fire.arms[0].ventTick<0&&Fire.arms[1].ventTick<0&&Fire.arms[0].steam==null&&Fire.arms[1].steam==null&&!frame.HasLamps)return;
             var v=Input.Vehicle;
             if(v.Position.Fogged(v.Map))return;
             if(frame.HasLamps)frame.DrawLamps(Input.Center.WithY(y+.011f));
             int tick=Find.TickManager.TicksGame;
-            foreach(var arm in Fire.arms)if(arm.ventTick>=0)AirEffects.RotaryVent(arm,tick-arm.ventTick,v);
+            for(int hand=0;hand<2;hand++){
+                var arm=Fire.arms[hand];
+                if(arm.ventTick>=0)AirEffects.RotaryVent(arm,tick-arm.ventTick,v);
+                if(arm.steam!=null&&arm.steam.end>tick){
+                    steamLayers??=new SteamLayer[2];
+                    (steamLayers[hand]??=new SteamLayer()).Draw(arm.steam,tick,v,Input.Center.WithY(y+.014f),frame);
+                }
+            }
             if(masks==null)return;
             for(int i=0;i<masks.Length;i++){
                 var mask=masks[i];

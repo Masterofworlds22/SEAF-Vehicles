@@ -12,6 +12,20 @@ namespace Patriot {
     // Only the time already spent loading at the hull moves the equipment.
     // The job is authoritative. No persistent flags, map scans or extra toils.
     public sealed partial class JobDriver_RearmPatriot {
+        const int AutoLength=672,TankLength=704;
+        int ServiceLength=>job.GetTarget(Ammo).Thing?.def.defName switch{
+            "Ammo_SEAF_EXO45_AC"=>job.count==1?AutoLength-260:AutoLength,
+            "Ammo_SEAF_EXO45_AT"=>TankLength-(6-System.Math.Clamp(job.count,1,6))*54,
+            _=>Walker.Loader.Duration
+        };
+        internal void Progress(int hand,out int tick,out int amount){
+            tick=amount=0;
+            if(!Serving(out bool left,out _)||hand!=(left?1:0))return;
+            int length=ServiceLength;
+            if(length==Walker.Loader.Duration)return;
+            tick=System.Math.Clamp(length-ticksLeftThisToil,1,length);
+            amount=System.Math.Min(job.count,pawn.carryTracker.CarriedThing.stackCount);
+        }
         Toil work;
         SealedTank owner;
         void BindService(){
@@ -21,17 +35,38 @@ namespace Patriot {
         }
         void BeginService(){
             BindService();
-            Cue("RearmFeedOutMove","RearmRackOutMove");
+            if(ServiceLength==Walker.Loader.Duration)Cue("RearmFeedOutMove","RearmRackOutMove");
         }
         // One game-tick callback. Do not dispatch from painting, which can
         // repeat while paused, happen off-thread or skip a distant vehicle.
         void ServiceTick(){
+            int duration=ServiceLength;
+            if(duration!=Walker.Loader.Duration){
+                int elapsed=duration-ticksLeftThisToil;
+                // Partial jobs only index chambers or replace cylinders that
+                // received stock. Do not play the unused cartridge strikes.
+                if(duration==AutoLength||duration==AutoLength-260)
+                    Chunks(elapsed-56,"ACR",duration==AutoLength?24:11);
+                else if(duration==TankLength)Chunks(elapsed-59,"ATR",25);
+                else{
+                    Chunks(elapsed-59,"ATR",4);
+                    Chunks(elapsed-155,"ATI",3);
+                    int seats=6-(TankLength-duration)/54;
+                    for(int k=0;k<seats;k++)Chunks(elapsed-175-54*k,"ATS",3);
+                    Chunks(elapsed-(515-(TankLength-duration)),"ATR",6,19);
+                }
+                return;
+            }
             const int length=Walker.Loader.Duration,travel=Walker.Loader.Travel,lead=3;
             switch(ticksLeftThisToil){
                 case length-travel+lead:Cue("RearmFeedOutLatch","RearmRackOutLatch");break;
                 case travel:Cue("RearmFeedInMove","RearmRackInMove");break;
                 case lead:Cue("RearmFeedInLatch","RearmRackInLatch");break;
             }
+        }
+        void Chunks(int offset,string name,int count,int start=0){
+            if(offset>=0&&offset%24==0&&offset/24<count&&Serving(out _,out _))
+                Scene.ServiceSound(Suit,name+(start+offset/24).ToString("00"));
         }
         void Cue(string feed,string rack){
             if(Serving(out _,out bool rockets))Scene.ServiceSound(Suit,rockets?rack:feed);
@@ -55,7 +90,7 @@ namespace Patriot {
             rockets=owner.Installed(left?1:0)==ArmWeapon.Rockets;
             return true;
         }
-        internal sbyte Extension=>Serving(out bool left,out _)?Walker.Loader.Stroke(ticksLeftThisToil,left):(sbyte)0;
+        internal sbyte Extension=>ServiceLength==Walker.Loader.Duration&&Serving(out bool left,out _)?Walker.Loader.Stroke(ticksLeftThisToil,left):(sbyte)0;
     }
 }
 #endif

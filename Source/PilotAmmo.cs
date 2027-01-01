@@ -36,31 +36,57 @@ namespace Patriot {
                 }
             }
         }
+        static void WeaponMark(float x,float y,ArmWeapon kind,Color tone){
+            if(kind==ArmWeapon.Autocannon){
+                for(int i=-3;i<=3;i+=6){
+                    Ink(x+i-2,y-4,4,9,tone);Ink(x+i-1,y-6,2,2,tone);
+                    Ink(x+i-2,y+6,4,1,tone);
+                }
+            }else if(kind==ArmWeapon.AntiTank){
+                Ink(x-3,y-3,6,8,tone);Ink(x-2,y-5,4,2,tone);
+                Ink(x-1,y-7,2,2,tone);Ink(x-4,y+6,8,2,tone);
+            }else if(kind==ArmWeapon.GatlingLaser){
+                for(int i=0;i<5;i++){
+                    Ink(x+1-i,y-7+i,4,2,tone);
+                    Ink(x+2-i,y+i,4,2,tone);
+                }
+                Ink(x-4,y-2,9,2,tone);Ink(x-3,y+5,3,2,tone);
+            }else Cartridge(x,y,kind==ArmWeapon.Rockets,tone);
+        }
+        static Color HeatTone(int heat){
+            float u=Mathf.Clamp01(heat/(float)CannonState.Limit);
+            var hot=new Color(1f,.57f,.20f,.97f);
+            return u<.64f?Color.Lerp(GaugeWhite,hot,u/.64f):
+                Color.Lerp(hot,new Color(1f,.105f,.065f,1),(u-.64f)/.36f);
+        }
+        static int Instrument(int hand)=>input.Kind(hand)==ArmWeapon.GatlingLaser?
+            unit.Fire.orders.Cannons[hand].DisplayHeat(Now):input.Socket(hand).shellCount;
         static void Gauge(float x,float y,int arm,int count){
             const float length=72;
+            var kind=input.Kind(arm);
+            bool gone=!input.Working(arm);
+            bool laser=kind==ArmWeapon.GatlingLaser&&!gone;
+            var tone=laser?HeatTone(count):gone||count<=0?GaugeEmpty:GaugeWhite;
+            var rail=laser?tone:GaugeRail;
             int dir=arm==1?-1:1;
             float edge=x-dir*6-1,tip=arm==1?edge-10:edge;
             Ink(edge-1,y-1,4,length+4,GaugeShade);
             Ink(tip-1,y-1,14,4,GaugeShade);Ink(tip-1,y+length-1,14,4,GaugeShade);
-            Ink(edge,y,2,length+2,GaugeRail);
-            Ink(tip,y,12,2,GaugeRail);Ink(tip,y+length,12,2,GaugeRail);
+            Ink(edge,y,2,length+2,rail);
+            Ink(tip,y,12,2,rail);Ink(tip,y+length,12,2,rail);
             Ink(x-4,y+3,8,length-4,GaugeShade);
             // Keep the cursor bracket even when this socket has no weapon.
             // An installed gun at zero and a disabled gun still have icons.
-            var kind=input.Kind(arm);
             if(kind==ArmWeapon.Empty)return;
-            bool rocket=kind==ArmWeapon.Rockets;
             float icon=x+dir*15;
-            bool gone=!input.Working(arm);
             if(gone)count=0;
-            var tone=count>0?GaugeWhite:GaugeEmpty;
             float fill=Mathf.Round(Mathf.Clamp01(count/(float)input.Socket(arm).def.magazineCapacity)*(length-6));
             if(count>0){
                 fill=Mathf.Max(1f,fill);
                 Ink(x-3,y+length-2-fill,6,fill,tone);
             }
-            Cartridge(icon+1,y+38,rocket,GaugeShade);
-            Cartridge(icon,y+37,rocket,tone);
+            WeaponMark(icon+1,y+38,kind,GaugeShade);
+            WeaponMark(icon,y+37,kind,tone);
             var number=gone?"--":Counts[Mathf.Clamp(count,0,Counts.Length-1)];
             var label=new Rect(X(x-24),Y(y+length+1),48,22);
             GUI.color=new Color(.02f,.02f,.03f,.88f);
@@ -86,8 +112,8 @@ namespace Patriot {
             try{
                 Text.Font=GameFont.Small;Text.Anchor=TextAnchor.MiddleCenter;Text.WordWrap=false;
                 GUI.color=Color.white;
-                Gauge(left,top,1,input.Pod.shellCount);
-                Gauge(right,top,0,input.Gun.shellCount);
+                Gauge(left,top,1,Instrument(1));
+                Gauge(right,top,0,Instrument(0));
             }finally{
                 Text.Font=font;Text.Anchor=anchor;Text.WordWrap=wrap;GUI.color=before;
             }

@@ -415,4 +415,161 @@
       <Mass>2</Mass>
     </statBases>
   </ThingDef>
+  <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
+    <defName>SEAF_EXO45_Autocannon</defName>
+    <label>Patriot twin autocannon</label>
+    <description>The two barrels alternate. The two helical magazines hold 75 shells per arm in total.</description>
+    <projectile>SEAF_EXO45_ACShot</projectile>
+    <magazineCapacity>75</magazineCapacity>
+    <fireModes>
+      <li>
+        <shotsPerBurst>1</shotsPerBurst>
+        <ticksBetweenShots>1</ticksBetweenShots>
+        <!-- VF resolves the queued single shot one tick later. -->
+        <ticksBetweenBursts>29</ticksBetweenBursts>
+        <canMiss>false</canMiss>
+        <applyShooterAccuracy>false</applyShooterAccuracy>
+        <label>single</label>
+        <texPath>UI/Gizmos/FireRate_Single</texPath>
+      </li>
+    </fireModes>
+    <ammunition>
+      <thingDefs>
+        <li>Ammo_SEAF_EXO45_AC</li>
+      </thingDefs>
+    </ammunition>
+  </Vehicles.VehicleTurretDef>
+  <ThingDef ParentName="SEAF_PatriotAmmo">
+    <defName>Ammo_SEAF_EXO45_AC</defName>
+    <label>Patriot autocannon shell</label>
+    <description>An armor-piercing explosive shell for the EXO-45 twin autocannon. Both helical magazines accept the same shells.</description>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Big</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <Mass>0.254</Mass>
+    </statBases>
+  </ThingDef>
+  <ThingDef ParentName="BaseBullet">
+    <defName>SEAF_EXO45_ACShot</defName>
+    <label>Patriot autocannon shell</label>
+    <thingClass>Patriot.PatriotRocket</thingClass>
+    <drawOffscreen>true</drawOffscreen>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Big</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.18,0.90)</drawSize>
+    </graphicData>
+    <projectile>
+      <damageDef>Bomb</damageDef>
+      <damageAmountBase>48</damageAmountBase>
+      <armorPenetrationBase>0.6</armorPenetrationBase>
+      <speed>180</speed>
+      <explosionRadius>1.25</explosionRadius>
+      <explosionDamageFalloff>true</explosionDamageFalloff>
+      <soundExplode>SD_SentryAutocannonImpact</soundExplode>
+      <screenShakeFactor>0.08</screenShakeFactor>
+    </projectile>
+  </ThingDef>
+  <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
+    <defName>SEAF_EXO45_AntiTank</defName>
+    <label>Patriot anti-tank cannon</label>
+    <description>A six-shell drum feeds one high-penetration shot every 2.5 seconds.</description>
+    <projectile>SEAF_EXO45_ATShot</projectile>
+    <magazineCapacity>6</magazineCapacity>
+    <fireModes>
+      <li>
+        <shotsPerBurst>1</shotsPerBurst>
+        <ticksBetweenShots>1</ticksBetweenShots>
+        <!-- VF resolves the queued single shot one tick later. -->
+        <ticksBetweenBursts>149</ticksBetweenBursts>
+        <canMiss>false</canMiss>
+        <applyShooterAccuracy>false</applyShooterAccuracy>
+        <label>single</label>
+        <texPath>UI/Gizmos/FireRate_Single</texPath>
+      </li>
+    </fireModes>
+    <ammunition>
+      <thingDefs>
+        <li>Ammo_SEAF_EXO45_AT</li>
+      </thingDefs>
+    </ammunition>
+  </Vehicles.VehicleTurretDef>
+  <ThingDef ParentName="SEAF_PatriotAmmo">
+    <defName>Ammo_SEAF_EXO45_AT</defName>
+    <label>Patriot anti-tank shell</label>
+    <description>A high-penetration explosive shell for the EXO-45 anti-tank cannon. Its rotating drum holds six shells.</description>
+    <graphicData>
+      <texPath>Things/Projectile/Rocket_Big</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>6</stackLimit>
+    <statBases>
+      <Mass>3.5</Mass>
+    </statBases>
+  </ThingDef>
+  <ThingDef ParentName="BaseBullet">
+    <defName>SEAF_EXO45_ATShot</defName>
+    <label>Patriot anti-tank shell</label>
+    <thingClass>Patriot.PatriotRocket</thingClass>
+    <drawOffscreen>true</drawOffscreen>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Big</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.25,1.05)</drawSize>
+    </graphicData>
+    <projectile>
+      <damageDef>Bomb</damageDef>
+      <damageAmountBase>180</damageAmountBase>
+      <armorPenetrationBase>1.4</armorPenetrationBase>
+      <speed>165</speed>
+      <explosionRadius>1.1</explosionRadius>
+      <explosionDamageFalloff>true</explosionDamageFalloff>
+      <soundExplode>SD_SentryRocketImpact</soundExplode>
+      <screenShakeFactor>0.2</screenShakeFactor>
+    </projectile>
+  </ThingDef>
+  <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
+    <defName>SEAF_EXO45_GatlingLaser</defName>
+    <label>Patriot Gatling laser</label>
+    <description>The six emitters take turns firing a single beam. The rotor accelerates to 15 pulses per second. The heat sink locks for four seconds after 75 pulses.</description>
+    <projectile>SEAF_EXO45_LaserShot</projectile>
+    <magazineCapacity>75</magazineCapacity>
+    <fireModes>
+      <li>
+        <shotsPerBurst>1</shotsPerBurst>
+        <ticksBetweenShots>1</ticksBetweenShots>
+        <ticksBetweenBursts>4</ticksBetweenBursts>
+        <canMiss>false</canMiss>
+        <applyShooterAccuracy>false</applyShooterAccuracy>
+        <label>single</label>
+        <texPath>UI/Gizmos/FireRate_Single</texPath>
+      </li>
+    </fireModes>
+    <!-- VF needs a loaded type for targeting. The laser consumes no physical ammunition. -->
+    <ammunition>
+      <thingDefs>
+        <li>Ammo_SEAF_EXO45_AP</li>
+      </thingDefs>
+    </ammunition>
+  </Vehicles.VehicleTurretDef>
+  <ThingDef ParentName="BaseBullet">
+    <defName>SEAF_EXO45_LaserShot</defName>
+    <label>Patriot Gatling laser pulse</label>
+    <thingClass>Patriot.RoofLaser</thingClass>
+    <graphicData>
+      <color>(0,0,0,0)</color>
+      <texPath>Things/Projectile/Bullet_Small</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>4</damageAmountBase>
+      <armorPenetrationBase>0.22</armorPenetrationBase>
+      <speed>150</speed>
+      <explosionRadius>0</explosionRadius>
+    </projectile>
+  </ThingDef>
 </Defs>

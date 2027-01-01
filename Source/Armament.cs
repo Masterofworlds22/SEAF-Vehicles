@@ -8,7 +8,7 @@ namespace Patriot {
     // Physical slots never change. Index 0 is the right hand (RMB, ArmRight,
     // legacy key rotary), index 1 the left hand (LMB, ArmLeft, key rockets).
     // These two values also address the donor mesh, pivot, ray and muzzle.
-    public enum ArmWeapon:byte { Gun, Rockets, Empty }
+    public enum ArmWeapon:byte { Gun, Rockets, Empty, Autocannon, AntiTank, GatlingLaser }
 
     public sealed class ArmFit:Upgrade {
         public int side;
@@ -27,8 +27,11 @@ namespace Patriot {
         // VF owns the installed magazine. A detached magazine belongs to one
         // weapon on one socket. Never copy it into a second active weapon.
         int rightGun,rightPod,leftGun,leftPod;
+        internal readonly CannonState[] Cannons={new(),new()};
         internal ArmWeapon Installed(int side)=>side==0?right:left;
         ref int Stowed(int side,ArmWeapon weapon){
+            if(weapon==ArmWeapon.Autocannon)return ref Cannons[side].Autocannon;
+            if(weapon==ArmWeapon.AntiTank)return ref Cannons[side].AntiTank;
             if(side==0)return ref (weapon==ArmWeapon.Gun?ref rightGun:ref rightPod);
             return ref (weapon==ArmWeapon.Gun?ref leftGun:ref leftPod);
         }
@@ -53,13 +56,17 @@ namespace Patriot {
             }
             Scribe_Values.Look(ref right,"seafRightArm",ArmWeapon.Gun);
             Scribe_Values.Look(ref left,"seafLeftArm",ArmWeapon.Rockets);
+            Cannons[0].Expose("seafRight");
+            Cannons[1].Expose("seafLeft");
             Scribe_Values.Look(ref rightGun,"seafParkedRightGun");
             Scribe_Values.Look(ref leftGun,"seafParkedLeftGun");
             Scribe_Values.Look(ref rightPod,"seafParkedRightPod");
             Scribe_Values.Look(ref leftPod,"seafParkedLeftPod");
         }
         internal void FitWeapon(int side,ArmWeapon next,bool loading){
-            if((uint)side>1||next>ArmWeapon.Empty)throw new ArgumentOutOfRangeException();
+            if((uint)side>1||next>ArmWeapon.GatlingLaser)throw new ArgumentOutOfRangeException();
+            // On load VF replays prerequisites and children in arbitrary order.
+            if(!loading&&next!=(ArmWeapon)side&&!rearm)return;
             var current=Installed(side);
             var mount=Vehicle.CompVehicleTurrets.GetTurret(side==0?"rotary":"rockets");
             // VF restores its own turret definition and ammunition before
@@ -67,29 +74,35 @@ namespace Patriot {
             bool change=current!=next;
             if(change){
                 if(!loading)Scene.DisarmSocket(Vehicle,mount,side);
-                if(current!=ArmWeapon.Empty)Stowed(side,current)=mount.shellCount;
+                if(current is not (ArmWeapon.Empty or ArmWeapon.GatlingLaser))Stowed(side,current)=mount.shellCount;
+                Cannons[side].ResetMotion();
                 if(side==0)right=next;else left=next;
             }
             // Keep a valid inert VF entry for a blank. Losing the key would
             // also lose its component binding and break pre-retrofit saves.
             var profile=next==ArmWeapon.Empty?(ArmWeapon)side:next;
-            mount.def=DefDatabase<VehicleTurretDef>.GetNamed(profile==ArmWeapon.Gun?"SEAF_EXO45_Gun":"SEAF_EXO45_Pod");
+            mount.def=DefDatabase<VehicleTurretDef>.GetNamed("SEAF_EXO45_"+(profile==ArmWeapon.Rockets?"Pod":profile.ToString()));
             mount.gizmoLabel=(side==0?"Right ":"Left ")+Scene.WeaponName(next);
             mount.loadedAmmo=mount.savedAmmoType=next==ArmWeapon.Empty?null:Scene.Magazine(mount);
             if(next==ArmWeapon.Empty)mount.shellCount=0;
+            else if(next==ArmWeapon.GatlingLaser)mount.shellCount=CannonState.Limit-Cannons[side].Shots;
             else if(change){
                 ref int reserve=ref Stowed(side,next);
                 mount.shellCount=Math.Clamp(reserve,0,mount.def.magazineCapacity);
                 reserve=0;
             }
-            if(change)mount.currentHeatRate=0;
+            if(change){
+                mount.currentHeatRate=0;
+                RimWorld.StatDefOf.MarketValue.Worker.ClearCacheForThing(Vehicle);
+            }
             if(!loading&&change)Scene.FittedSocket(Vehicle,side);
         }
     }
 
     static partial class Scene {
         internal static string WeaponName(ArmWeapon kind)=>kind switch{
-            ArmWeapon.Gun=>"Gatling",ArmWeapon.Rockets=>"missile pod",_=>"socket empty"
+            ArmWeapon.Gun=>"Gatling",ArmWeapon.Rockets=>"missile pod",ArmWeapon.Autocannon=>"twin autocannon",
+            ArmWeapon.AntiTank=>"anti-tank cannon",ArmWeapon.GatlingLaser=>"Gatling laser",_=>"socket empty"
         };
         internal static void DisarmSocket(VehiclePawn v,VehicleTurret mount,int side){
             if(fleet.TryGetValue(v,out var d)){
@@ -121,7 +134,7 @@ namespace Patriot {
             if(t!=null&&t.vehicle==launcher)return t.key=="rotary"?0:1;
             if(launcher is VehiclePawn v&&v.CompFueledTravel is SealedTank tank&&tank.Installed(0)!=tank.Installed(1))
                 return tank.Installed(0)==weapon?0:1;
-            return (int)weapon;
+            return weapon==ArmWeapon.Rockets?1:0;
         }
     }
 }

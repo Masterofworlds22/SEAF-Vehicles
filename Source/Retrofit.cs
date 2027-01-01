@@ -103,7 +103,7 @@ namespace Patriot {
             if(!SealedTank.Orbital(v)||v.CompUpgradeTree is not { } tree)return 0f;
             float total=0f;
             foreach(var node in tree.Props.def.nodes){
-                if(!tree.NodeUnlocked(node)||node.upgrades?.Exists(u=>u is Retrofit)!=true)continue;
+                if(!tree.NodeUnlocked(node)||node.upgrades?.Exists(u=>u is Retrofit or ArmFit)!=true)continue;
                 float price=Retrofit.MaterialValue(node);
                 if(price<=0f)continue;
                 total+=price;

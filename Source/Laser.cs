@@ -83,12 +83,21 @@ namespace Patriot {
             float elevation=Mathf.Atan2(line.y,line.MagnitudeHorizontal());
             RayCast(hull,reach,new Vector2(ground.x,ground.z),elevation,rotation,height);
         }
-        static readonly VerbProperties reach=new(){range=RoofDrive.Range};
+        static readonly VerbProperties reach=new(){range=RoofDrive.Range},armRange=new(){range=48};
+        internal void FireArm(Thing hull,Vector3 ground,LocalTargetInfo target,float height,Vector3 point){
+            intendedTarget=target;canTargetSelf=false;
+            var origin=ground.WithY(height);
+            if(target.Thing is Pawn pawn)point=ChoosePoint(origin,pawn,48);
+            else point.y=target.HasThing?CE_Utility.GetBoundsFor(target.Thing).center.y:0;
+            var line=point-origin;
+            RayCast(hull,armRange,new Vector2(ground.x,ground.z),Mathf.Atan2(line.y,line.MagnitudeHorizontal()),
+                Mathf.Atan2(-line.x,line.z)*Mathf.Rad2Deg,height,effectiveRange:target.HasThing?48f:Mathf.Min(48f,line.magnitude));
+        }
         // CE tests the grid at whole distances along a three-dimensional
         // ray. As a pawn crosses a tile boundary, its visual center can be
         // in a different tile. Prefer a nearby point *within* the same pawn
         // that samples its occupied cell. CE still casts exactly one ray.
-        internal static Vector3 ChoosePoint(Vector3 origin,Pawn pawn){
+        internal static Vector3 ChoosePoint(Vector3 origin,Pawn pawn,float range=RoofDrive.Range){
             var bounds=CE_Utility.GetBoundsFor(pawn);
             var cell=pawn.Position;
             bool Visits(Vector3 pt){
@@ -96,7 +105,7 @@ namespace Patriot {
                 float length=delta.magnitude;
                 var forward=delta/Mathf.Max(.01f,length);
                 int mid=Mathf.RoundToInt(length);
-                for(int j=Mathf.Max(1,mid-1);j<=mid+1&&j<=RoofDrive.Range;j++){
+                for(int j=Mathf.Max(1,mid-1);j<=mid+1&&j<=range;j++){
                     var p=origin+j*forward;
                     if(p.y>=0&&p.ToIntVec3()==cell)return true;
                 }
@@ -153,6 +162,9 @@ namespace Patriot {
     public sealed class RoofLaser:Bullet {
         internal LaserTrace trace;
         internal void Fire(Thing hull,Vector3 ground,Pawn target,float height){
+            FireArm(hull,ground,target,height,target.DrawPos);
+        }
+        internal void FireArm(Thing hull,Vector3 ground,LocalTargetInfo target,float height,Vector3 point){
             LocalTargetInfo used=target;
             ThingDef coverDef=null;
             var flags=ProjectileHitFlags.All;
@@ -172,6 +184,13 @@ namespace Patriot {
                 used=cover;coverDef=cover.def;flags=ProjectileHitFlags.NonTargetWorld;
             }
             base.Launch(hull,ground,used,target,flags,true,null,coverDef);
+            // Projectile.Launch scatters its destination by up to 0.3 tiles.
+            // Keep an unobstructed ground pulse on the requested point. Leave
+            // the game's pawn, selected cover and interception paths intact.
+            if(!used.HasThing&&coverDef==null){
+                destination=point.Yto0();
+                lifetime=ticksToImpact=Math.Max(1,Mathf.CeilToInt(StartingTicksToImpact));
+            }
             equipmentDef=def;
             // Traverse the real flight path inside the pulse. Free intercept
             // checks, shields, armor and hit logging still belong to RimWorld.
@@ -241,7 +260,10 @@ namespace Patriot {
         static void FireLaser(LiveDriver d,RoofLaser beam,Pawn target,Vector3 origin){
             beam.Fire(d.Input.Vehicle,origin,target,d.Pose.RoofTip.Z*Stride.Unit);
         }
-        internal static void LaserContact(RoofLaser beam,Thing hit)=>beam.trace?.Hit(hit);
+        internal static void LaserContact(RoofLaser beam,Thing hit){
+            beam.trace?.Hit(hit);
+            if(beam.def==armBeam)Impact(beam,hit,false);
+        }
 
         static Material hotSpot,beamLight,beamStrip,beamCore;
         static void PrepareLaser(){
@@ -255,21 +277,30 @@ namespace Patriot {
         }
         static void DrawLasers(float y,float px,CellRect view){
             foreach(var d in fleet.Values){
-                var ray=d.Roof.ray;
                 var source=d.Input.Vehicle;
+                for(int side=0;side<2;side++){
+                    var armRay=d.Fire.arms[side].beam;
+                    if(armRay!=null&&armRay.Lit(Now)&&Now-armRay.tick<3&&d.Input.Working(side)&&
+                       d.Input.Kind(side)==ArmWeapon.GatlingLaser&&source.Spawned&&source.Map==Map&&!source.Position.Fogged(Map))
+                        DrawRay(y,px,view,source,d.Project(d.Pose.Muzzles[side]).WithY(y),armRay);
+                }
+                var ray=d.Roof.ray;
                 if(!ray.Lit(Now)||d.Pose.Roof!=RoofKit.Laser||!d.Fire.orders.roofEnabled||
                    !source.Spawned||source.Map!=Map||source.Position.Fogged(Map))continue;
-                var a=d.Project(d.Pose.RoofTip).WithY(y);
+                DrawRay(y,px,view,source,d.Project(d.Pose.RoofTip).WithY(y),ray);
+            }
+        }
+        static void DrawRay(float y,float px,CellRect view,Vehicles.VehiclePawn source,Vector3 a,LaserTrace ray){
                 // Follow only the pawn the most recent native impact hit.
                 // A wall or shield hit stays at its actual point of contact.
                 var hit=ray.struck;
                 var b=(hit is Pawn pawn&&pawn.Spawned&&pawn.Map==Map?
                     pawn.DrawPos+Vector3.forward*Stride.PlateRise:ray.contact).WithY(y);
                 var cell=b.ToIntVec3();
-                if(!cell.InBounds(Map)||cell.Fogged(Map)||!VisibleMuzzle(source,a))continue;
+                if(!cell.InBounds(Map)||cell.Fogged(Map)||!VisibleMuzzle(source,a))return;
                 var line=b-a;
                 float length=line.magnitude;
-                if(length<.05f||(!view.Contains(source.Position)&&!view.ExpandedBy(30).Contains(cell)))continue;
+                if(length<.05f||(!view.Contains(source.Position)&&!view.ExpandedBy(48).Contains(cell)))return;
                 if(hotSpot==null)PrepareLaser();
                 if(beamStrip!=null){
                     // Lite's beam texture runs horizontally in UV space.
@@ -285,7 +316,7 @@ namespace Patriot {
                 float flash=.66f-age*.043f;
                 Quad(hotSpot,b,flash,flash);
                 Quad(beamCore,b,.076f,.070f);
-                if(hit==null)continue;
+                if(hit==null)return;
                 for(int i=0;i<4;i++){
                     float phase=(age+i*2)%6;
                     float angle=i*2.40f+((Now-(int)phase)%1020)*.19f;
@@ -294,7 +325,6 @@ namespace Patriot {
                     Segment(tip-.097f*dir,tip,beamLight,.024f);
                     Segment(tip-.076f*dir,tip-.029f*dir,beamCore,.016f);
                 }
-            }
         }
     }
 }

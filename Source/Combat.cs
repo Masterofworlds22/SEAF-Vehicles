@@ -9,6 +9,19 @@ using CombatExtended;
 using Patriot.Walker;
 
 namespace Patriot {
+    // The CE lerped worker advances to the first whole tick beyond the
+    // ground. A fast shell can move several cells in that last tick. Keep
+    // the same native cache and collision pass, ending that segment on soil.
+    public sealed class CannonPath:LerpedTrajectoryWorker {
+        public override Vector3 MoveForward(ProjectileCE projectile){
+            var next=base.MoveForward(projectile);
+            if(projectile.startingTicksToImpact<=0||projectile.FlightTicks<projectile.startingTicksToImpact)
+                return next;
+            var destination=projectile.Destination;
+            return new Vector3(destination.x,0,destination.y);
+        }
+    }
+
     // CE's powered worker estimates the launch angle with GravityPerWidth,
     // then advances with GravityPerHeight. At 48 cells this rocket fell
     // more than half a cell short vertically. Sample the same flight worker
@@ -60,8 +73,8 @@ namespace Patriot {
             if(launcher is not VehiclePawn v||!Scene.InFleet(v)||!intendedTarget.IsValid){
                 base.Launch(launcher,origin,shotAngle,shotRotation,shotHeight,shotSpeed,equipment,distance);return;
             }
-            bool rocket=def.defName!="SEAF_EXO45_Round";
-            int arm=Scene.LaunchSide(launcher,rocket?ArmWeapon.Rockets:ArmWeapon.Gun);
+            bool rocket=def.defName=="SEAF_EXO45_Rocket";
+            int arm=Scene.LaunchSide(launcher,Scene.ProjectileKind(def));
             Vector3 native=new(origin.x,0,origin.y);
             var muzzle=Scene.ExitFor(launcher,arm,native);
             var requested=intendedTarget;

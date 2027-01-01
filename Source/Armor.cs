@@ -128,7 +128,10 @@ namespace Patriot {
             if(__instance.key!="rotary"&&__instance.key!="rockets")return true;
             var part=v.statHandler.GetComponent(__instance.key=="rotary"?"ArmRight":"ArmLeft");
             int side=__instance.key=="rotary"?0:1;
-            if(part?.HealthPercent<=0f||((SealedTank)v.CompFueledTravel).Installed(side)==ArmWeapon.Empty)return false;
+            var tank=(SealedTank)v.CompFueledTravel;
+            var kind=tank.Installed(side);
+            if(part?.HealthPercent<=0f||kind is ArmWeapon.Empty or ArmWeapon.GatlingLaser||
+               !tank.Cannons[side].Ready(kind,Find.TickManager.TicksGame))return false;
             firing=__instance;
             return true;
         }

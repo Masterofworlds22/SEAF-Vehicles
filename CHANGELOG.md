@@ -1,5 +1,18 @@
 # SEAF Vehicles version history
 
+## 0.1.21.5 · Experimental arm weapons
+
+- Fit Emancipator twin autocannons, anti-tank cannons or Gatling lasers to either arm after installing Rearm. Retain the original factory loadout and use the same sockets and damage zones.
+- Alternate the autocannon barrels and load helical magazines from the rear. Index the anti-tank drum once per shell. Both arms accept partial deliveries from haulers.
+- Track heat separately for each laser. The pilot gauge fills from white 0 to red 75 as pulses accelerate. At the limit, steam vents and three shutters close in sequence before firing resumes.
+- Extend a stepped rear shelf above the anti-tank drum. Keep its sloping nose and give the laser shallower wedges. Retain the original pivot locations and guards.
+- Match the three new shoulders and receivers to the steel retrofit. Weld only shared panel edges. Keep the outline around the service cradle and expose the helical rounds.
+- Add a larger anti-tank flash, brake jets and a one-second recoil stop that preserves movement orders.
+- Start and restart the laser rotor from its resting angle. Keep its hot vents bright at night and mask steam against the suit as it rises.
+- Show distinct weapon icons in Customize and keep the order button visible on 720p screens at high UI scale.
+- Support automatic laser fire by default and opt-in explosive fire for each cannon type. Preserve direct control and independent arm disablement.
+- Add both backend definitions, machining bills, synchronized sound cues and private range tests.
+
 ## 0.1.21.4 · Armor 17 experiment
 
 - Fit bolted or welded armor on factory titanium or repairable steel. Upgrade Bolted to Welded for the remaining materials and work.

@@ -28,8 +28,8 @@ namespace Patriot.Walker {
         internal Loss Worn;
 
         internal PlateKit Plates;
-        internal (Loss,Loss,int,LampState,SteelFinish,bool,(bool,sbyte,RoofKit,ArmWeapon,ArmWeapon,PlateKit)) Appearance=>
-            (Damage,Worn,Heated,Lamps,Finish,Chemfuel,(Supply.installed,Supply.stroke,Roof,Kits[0],Kits[1],Plates));
+        internal (Loss,Loss,int,LampState,SteelFinish,bool,(bool,sbyte,RoofKit,ArmWeapon,ArmWeapon,PlateKit,ArmFrame,ArmFrame)) Appearance=>
+            (Damage,Worn,Heated,Lamps,Finish,Chemfuel,(Supply.installed,Supply.stroke,Roof,Kits[0],Kits[1],Plates,Arms[0].frame,Arms[1].frame));
         internal Vector3 BarrelBase(int i)=>Placed(Spindle(i),rig.Sockets[2]);
         internal Vector3 BarrelTip(int i)=>Placed(Spindle(i),rig.SpindleTip);
     }

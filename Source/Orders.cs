@@ -105,8 +105,10 @@ namespace Patriot {
                     if(input.Armed)yield return AimCommand();
                     if(CanClearAim)yield return CancelAimCommand();
                     for(int i=0;i<2;i++)if(input.Kind(i)!=ArmWeapon.Empty)yield return ArmCommand(i);
-                    if(input.Has(ArmWeapon.Gun))yield return AutoCommand(unit,false);
-                    if(input.Has(ArmWeapon.Rockets))yield return AutoCommand(unit,true);
+                    for(int i=0;i<2;i++){
+                        var kind=input.Kind(i);
+                        if(kind!=ArmWeapon.Empty&&(i==0||kind!=input.Kind(0)))yield return AutoCommand(unit,kind);
+                    }
                 }
                 foreach(var command in SupportCommands())yield return command;
                 if(Piloting)yield break;
@@ -115,18 +117,27 @@ namespace Patriot {
         }
         static Command_Action ArmCommand(int i){
             var arm=input.Socket(i);
-            bool gun=input.Kind(i)==ArmWeapon.Gun;
+            var kind=input.Kind(i);
+            string label=kind switch{
+                ArmWeapon.Gun=>"Burst",ArmWeapon.Rockets=>"Rocket",ArmWeapon.Autocannon=>"Twin AC",
+                ArmWeapon.AntiTank=>"AT",_=>"Laser"
+            };
             var cmd=new Command_Action {
                 groupable=false,
-                defaultLabel=(i==0?"R  ":"L  ")+(gun?"Burst  ":"Rocket  ")+(input.Working(i)?arm.shellCount.ToString():"--"),
-                defaultDesc=(i==0?"Right arm. ":"Left arm. ")+(gun?"Fire eight rounds at the tracked target.":
-                    "Launch a single explosive rocket at the tracked target."),
-                icon=gun?TD("Gun_Minigun").uiIcon:TD("SEAF_EXO45_Rocket").uiIcon,
+                defaultLabel=(i==0?"R  ":"L  ")+label+"  "+(input.Working(i)?arm.shellCount.ToString():"--"),
+                defaultDesc=(i==0?"Right arm. ":"Left arm. ")+(kind switch{
+                    ArmWeapon.Gun=>"Fire eight rounds at the tracked target.",
+                    ArmWeapon.GatlingLaser=>"Fire one pulse at the tracked target. Hold the trigger in Pilot mode to accelerate.",
+                    ArmWeapon.Autocannon=>"Fire one shell from the next barrel of the twin autocannon.",
+                    ArmWeapon.AntiTank=>"Fire one anti-tank shell at the tracked target.",
+                    _=>"Launch a single explosive rocket at the tracked target."
+                }),
+                icon=WeaponIcon(kind),
                 Order=-79+i,action=()=>Pull(i)
             };
             if(!input.Working(i))cmd.Disable("Weapon arm destroyed.");
-            else if(!CanPull(i))cmd.Disable(SupportBusy?"Stratagem launcher in use.":!arm.HasAmmo?"Magazine empty.":
-                !LockForFire?"Waiting for arm alignment.":"Weapon cycling.");
+            else if(!CanPull(i))cmd.Disable(SupportBusy?"Stratagem launcher in use.":!arm.HasAmmo?kind==ArmWeapon.GatlingLaser?"Heat sink cooling.":"Magazine empty.":
+                !Locked(unit,i)?"Waiting for arm alignment.":"Weapon cycling.");
             return cmd;
         }
     }

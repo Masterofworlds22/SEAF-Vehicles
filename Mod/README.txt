@@ -1,4 +1,4 @@
-SEAF Vehicles: Patriot 0.1.21.4
+SEAF Vehicles: Patriot 0.1.21.5
 EXO-45 Patriot for RimWorld 1.7
 Experimental retrofit build
 
@@ -73,6 +73,8 @@ Rearm retrofit (+691 silver)
 Research Machining. Make Patriot ammunition at a machining table.
   250 rotary rounds cost 14 steel and 2 chemfuel.
   2 rockets cost 14 steel and 8 chemfuel.
+  25 autocannon rounds cost 18 steel and 4 chemfuel.
+  2 anti-tank shells cost 24 steel and 8 chemfuel.
 Leave Auto-rearm on and keep the suit parked. Haulers take ammunition
 from the map directly to each working arm. They can top up a partly used
 magazine. Placing rounds in cargo does not load them. Broken arms need
@@ -80,9 +82,29 @@ repairs before they can accept ammunition.
 
 Arms and roof
 
-Rearm unlocks either weapon or an empty socket on each arm. New weapons
-arrive empty. Stowed guns retain their ammunition. Socket damage remains
-when changing weapons. The roof accepts a machine gun, laser or flamer.
+Rearm unlocks all arm choices. Select the left or right arm in Customize.
+Use the arrows for more options. Fit the same weapon twice, mix weapons
+or leave either socket empty. New ballistic arms arrive empty. Stowed
+guns retain ammunition or heat. Socket damage remains when changing arms.
+
+Emancipator twin autocannon (+997 silver per arm)
+180 steel, 10 components, 15 plasteel and 1 advanced component.
+Hold to alternate the two barrels. The arm carries 75 shells in total.
+
+Anti-tank cannon (+1,227 silver per arm)
+220 steel, 12 components, 25 plasteel and 1 advanced component.
+Click once to fire. The six-shot drum cycles every 2.5 seconds.
+Each shot stops the suit for a second. Hold your movement key or
+leave a route set and the suit resumes walking after the recoil.
+
+Gatling laser (+1,474 silver per arm)
+140 steel, 14 components, 40 plasteel and 2 advanced components.
+Hold to accelerate to 15 pulses a second. The gauge starts white at 0
+and turns red as heat climbs to 75. At 75 the gun stops for four seconds.
+The vents close one by one. Let go briefly between bursts to shed heat.
+The laser needs no ammunition.
+
+The roof accepts a machine gun, laser or flamer.
 These track independently with a pilot aboard and the suit drafted.
 Arm and roof material costs remain provisional.
 
@@ -138,16 +160,16 @@ Use ordinary vehicle orders to move. Aim both tracks a pawn, building or
 cell. R and L indicate which arm will fire. Cancel aim or Escape
 clears the target. Stop and choose Disembark to leave the suit.
 
-A drafted pilot uses the minigun against visible hostiles by default.
-Auto rockets starts off. Enable it separately for each suit. Both settings
-survive saving and loading. Turn both off to hold fire. Manual aim takes
+A drafted pilot uses miniguns and Gatling lasers against visible hostiles
+by default. Enable automatic rockets, autocannons and anti-tank guns
+separately on each suit. Turn off each auto option to hold fire. Manual aim takes
 priority until you cancel it. Automatic fire pauses during pilot mode and
 when using a stratagem. Keep friendlies clear of the line of fire and splash.
 
 Pilot mode uses WASD to walk, Shift for full speed and the mouse to aim.
 Zoom stays centered on your suit until you leave Pilot mode.
 Left click fires the left weapon. Right click fires the right weapon. Each missile needs a click.
-Hold either Gatling trigger to repeat bursts in vanilla or spin up and fire continuously with CE.
+Hold a minigun trigger to repeat bursts in vanilla or spin up and fire continuously with CE.
 Releasing it stops the stream. Fire follows the barrels as they turn. Cover and
 friendlies in the line of fire can be hit. Keep clear of your own settlement
 while walking. Footfalls can kill, and walls, fences and furniture can break.
@@ -177,7 +199,7 @@ launcher can wait up to three extra seconds for the suit to face the throw.
 The beacon still needs a clear path and a target in range at release.
 In pilot mode Escape backs out of targeting first, then cancels any queue,
 then exits pilot mode. The mouse is the aiming point.
-Each gauge matches its trigger. Empty sockets show an empty bar without a weapon icon or number. An unloaded weapon reads 0. A destroyed weapon displays --.
+Each gauge matches its trigger. Empty sockets show an empty bar without a weapon icon or number. An unloaded ballistic weapon reads 0. A destroyed weapon displays --.
 A fresh suit has 14 rockets and 1,000 rounds.
 Throwing the EXO-45 beacon spends the hire's only charge. Canceling before
 release or choosing an invalid target keeps it. Once the beacon is thrown,
@@ -189,7 +211,7 @@ The armored cockpit keeps incoming fire off the seated pilot. The hull still
 takes damage. Destruction and the Hellbomb can kill the pilot, and boarding
 does not stop bleeding or heal existing injuries.
 
-Factory arms carry the Gatling on the right and missiles on the left. After the rearm retrofit, fit an alternate weapon or leave either socket empty. Alternate weapons start empty. Detached magazines are retained. A lost
+Factory arms carry the Gatling on the right and missiles on the left. After the rearm retrofit, fit an alternate weapon or leave either socket empty. New ballistic weapons start empty. Detached magazines are retained. A lost
 arm disables its weapon until a Steel retrofit allows a constructor to
 repair it. Its gauge shows --. The other arm and
 the beacon launcher keep working while the pilot can operate the suit.
@@ -270,6 +292,6 @@ drop without refunding the charge. Existing suits stay in place.
 
 Compatibility
 Built for RimWorld 1.7.5041, Harmony 3.0.5.0, Vehicle Framework 1.7.2537,
-Vehicle Physics 1.3.5 and Super Destroyer 0.4.96.1.
+Vehicle Physics 1.3.6 and Super Destroyer 0.4.96.1.
 Combat Extended is optional (tested with 17.8).
 Keep SEAF Vehicles: Patriot enabled in saves containing its contracts or vehicles.

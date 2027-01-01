@@ -10,6 +10,7 @@ namespace Patriot.Walker {
         internal ExoSlot SchematicRegion(int index){
             byte id=parts[index];
             if(id==0)return ExoSlot.None;
+            if(id is >=160 and <240)return id<200?ExoSlot.RightArm:ExoSlot.LeftArm;
             if(id is >=PlateLayout.First and <PlateLayout.End)return id switch{
                 >=PlateLayout.LeftArm=>ExoSlot.LeftArm,
                 >=PlateLayout.RightArm=>ExoSlot.RightArm,

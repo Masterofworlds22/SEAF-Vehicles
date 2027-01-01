@@ -13,8 +13,8 @@ namespace Patriot {
     internal sealed class PaintedPose {
         readonly struct Key:IEquatable<Key>{
             readonly M[] joints;
-            readonly (Loss,Loss,int,LampState,SteelFinish,bool,(bool,sbyte,RoofKit,ArmWeapon,ArmWeapon,PlateKit)) appearance;
-            internal Key(M[] joints,(Loss,Loss,int,LampState,SteelFinish,bool,(bool,sbyte,RoofKit,ArmWeapon,ArmWeapon,PlateKit)) appearance){this.joints=joints;this.appearance=appearance;}
+            readonly (Loss,Loss,int,LampState,SteelFinish,bool,(bool,sbyte,RoofKit,ArmWeapon,ArmWeapon,PlateKit,ArmFrame,ArmFrame)) appearance;
+            internal Key(M[] joints,(Loss,Loss,int,LampState,SteelFinish,bool,(bool,sbyte,RoofKit,ArmWeapon,ArmWeapon,PlateKit,ArmFrame,ArmFrame)) appearance){this.joints=joints;this.appearance=appearance;}
             public bool Equals(Key other)=>appearance==other.appearance&&joints.AsSpan().SequenceEqual(other.joints);
             public override bool Equals(object other)=>other is Key k&&Equals(k);
             public override int GetHashCode()=>HashCode.Combine(joints[0],joints[1],joints[2],joints[3],joints[5],joints[15],joints[25],appearance);
@@ -30,7 +30,7 @@ namespace Patriot {
         static int budget;
         static PaintedPose spare;
         readonly M[] joints;
-        (Loss,Loss,int,LampState,SteelFinish,bool,(bool,sbyte,RoofKit,ArmWeapon,ArmWeapon,PlateKit)) appearance;
+        (Loss,Loss,int,LampState,SteelFinish,bool,(bool,sbyte,RoofKit,ArmWeapon,ArmWeapon,PlateKit,ArmFrame,ArmFrame)) appearance;
         internal EffectMask[] masks;
         // Lens pixels depend only on this pose, including its lamp state.
         // Copy the worker's patch once before reuse. Cached draws and other
@@ -50,10 +50,11 @@ namespace Patriot {
                 if(step>0)tile.Draw(origin,center,step);
             }
         }
-        Lens headlights,tailLights;
-        internal bool HasLamps=>headlights.step>0||tailLights.step>0;
+        Lens headlights,tailLights,rightSink,leftSink;
+        internal VaporDepth vapor;
+        internal bool HasLamps=>headlights.step>0||tailLights.step>0||rightSink.step>0||leftSink.step>0;
         internal void DrawLamps(Vector3 origin){
-            headlights.Draw(origin);tailLights.Draw(origin);
+            headlights.Draw(origin);tailLights.Draw(origin);rightSink.Draw(origin);leftSink.Draw(origin);
         }
         Key Identity=>new Key(joints,appearance);
         readonly Texture2D texture;
@@ -78,6 +79,7 @@ namespace Patriot {
         static void FreeSpare(){
             if(spare==null)return;
             spare.headlights.tile?.Dispose();spare.tailLights.tile?.Dispose();
+            spare.rightSink.tile?.Dispose();spare.leftSink.tile?.Dispose();
             UnityEngine.Object.Destroy(spare.texture);UnityEngine.Object.Destroy(spare.sprite);spare=null;
         }
         static void Recycle(PaintedPose p){
@@ -135,8 +137,11 @@ namespace Patriot {
                 UploadLevels(next.texture,painter,pixels);
                 next.headlights.Publish(painter.Headlights);
                 next.tailLights.Publish(painter.TailLights);
+                next.rightSink.Publish(painter.RightSink);
+                next.leftSink.Publish(painter.LeftSink);
                 key.Joints.CopyTo(next.joints,0);next.appearance=key.Appearance;
                 painter.MaskEffects(key,ref next.masks);
+                painter.CaptureVapor(key,ref next.vapor);
                 next.width=painter.QuadWidth*Stride.Unit;
                 next.offset=new Vector3(painter.OffsetX,0,painter.OffsetY)*Stride.Unit;
                 Active(next.pixels).Add(next.Identity,next);next.clients=1;pose=next;

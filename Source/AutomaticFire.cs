@@ -20,6 +20,8 @@ namespace Patriot {
         internal float ventHeat;
         internal Vector3 ventOrigin;
         internal bool firstInBurst;
+        internal LaserTrace beam;
+        internal VentCloud steam;
 #if SD_CE
         internal int winding=-1;
 #endif
@@ -84,30 +86,41 @@ namespace Patriot {
                 if(mount.targetInfo.Thing==mark)mount.SetTarget(LocalTargetInfo.Invalid);
             d.Input.ReadTarget();
         }
-        static Command_Toggle AutoCommand(LiveDriver d,bool rocket){
+        static bool Explosive(ArmWeapon kind)=>kind is ArmWeapon.Rockets or ArmWeapon.Autocannon or ArmWeapon.AntiTank;
+        static string ShortName(ArmWeapon kind)=>kind switch{
+            ArmWeapon.Gun=>"minigun",ArmWeapon.Rockets=>"rockets",ArmWeapon.Autocannon=>"twin AC",
+            ArmWeapon.AntiTank=>"AT gun",_=>"laser"
+        };
+        static Texture2D WeaponIcon(ArmWeapon kind)=>TD(kind switch{
+            ArmWeapon.Gun=>"Gun_Minigun",ArmWeapon.Rockets=>"SEAF_EXO45_Rocket",
+            ArmWeapon.Autocannon=>"Ammo_SEAF_EXO45_AC",ArmWeapon.AntiTank=>"Ammo_SEAF_EXO45_AT",
+            _=>"Gun_ChargeRifle"
+        }).uiIcon;
+        static Command_Toggle AutoCommand(LiveDriver d,ArmWeapon kind){
+            bool rocket=Explosive(kind);
             var options=d.Fire.orders;
             var command=new Command_Toggle{
                 Order=rocket?-80.5f:-80.75f,groupable=false,
-                defaultLabel=rocket?"Auto rockets":"Auto minigun",
-                icon=TD(rocket?"SEAF_EXO45_Rocket":"Gun_Minigun").uiIcon,
-                defaultDesc=(rocket?"Allow the pilot to spend rockets on hostiles. Holds fire near friendlies. Explosive rounds can still miss.":
-                    "Allow the pilot to fire minigun bursts at visible hostiles.")+
+                defaultLabel="Auto "+ShortName(kind),
+                icon=WeaponIcon(kind),
+                defaultDesc="Allow the pilot to fire the "+WeaponName(kind)+" at visible hostiles."+
+                    (rocket?" Holds fire near friendlies. Explosive rounds can still miss.":"")+
                     "\n\nRequires a drafted suit. Pilot mode and manual aim take priority. Cancel aim to resume automatic fire.",
-                isActive=()=>rocket?options.automaticRockets:options.automaticGun,
+                isActive=()=>options.Automatic(kind),
                 toggleAction=()=>{
-                    if(rocket)options.automaticRockets=!options.automaticRockets;
-                    else options.automaticGun=!options.automaticGun;
+                    ref bool enabled=ref options.Automatic(kind);
+                    enabled=!enabled;
                     RelinquishAuto(d);
                     d.Fire.nextScan=Now+1;
                 }
             };
-            if(!d.Input.Has(rocket?ArmWeapon.Rockets:ArmWeapon.Gun,true))command.Disable("Weapon arm destroyed.");
+            if(!d.Input.Has(kind,true))command.Disable("Weapon arm destroyed.");
             return command;
         }
         static bool AutomaticSocket(LiveDriver d,int i){
             var a=d.Input;
             return a.Working(i)&&a.Socket(i).HasAmmo&&
-                (a.Kind(i)==ArmWeapon.Gun?d.Fire.orders.automaticGun:d.Fire.orders.automaticRockets);
+                d.Fire.orders.Automatic(a.Kind(i));
         }
         static bool CanEngage(LiveDriver d){
             var a=d.Input;var v=a.Vehicle;var orders=d.Fire.orders;
@@ -128,7 +141,7 @@ namespace Patriot {
             return GenSight.LineOfSight(v.Position,t.Position,Map,true,d.Fire.safeLane);
         }
         static bool ClearShot(LiveDriver d,int side){
-            bool rocket=d.Input.Kind(side)==ArmWeapon.Rockets;
+            bool rocket=Explosive(d.Input.Kind(side));
             var f=d.Fire;
             var to=f.target.Thing.Position;
             var muzzle=ExitFor(f.hull,side,f.hull.DrawPos).ToIntVec3();
@@ -175,10 +188,19 @@ namespace Patriot {
                a.Pod.queuedToFire&&!ClearShot(d,1)){
                 RelinquishAuto(d);return;
             }
-            if(!Locked(d))return;
             for(int i=0;i<2;i++){
+                if(!Locked(d,i))continue;
                 var mount=a.Socket(i);
-                if(!AutomaticSocket(d,i)||mount.queuedToFire||!mount.ReadyToFire||mount.OnCooldown)continue;
+                if(!AutomaticSocket(d,i)||mount.queuedToFire||!mount.ReadyToFire||mount.OnCooldown||
+                   !f.orders.Cannons[i].Ready(a.Kind(i),Now,2))continue;
+                if(a.Kind(i)==ArmWeapon.GatlingLaser){
+                    // A pulse applies damage immediately. A second automatic
+                    // socket must not spend a shot on a newly downed pawn.
+                    if(ClearShot(d,i)&&PulseArm(d,i)&&!Eligible(d,f.target)){
+                        RelinquishAuto(d);return;
+                    }
+                    continue;
+                }
 #if SD_CE
                 if(a.Kind(i)==ArmWeapon.Gun){
                     var arm=f.arms[i];
@@ -195,10 +217,11 @@ namespace Patriot {
         }
         static bool AdmitAuto(LiveDriver d,VehicleTurret mount){
             var f=d.Fire;int i=mount==d.Input.Gun?0:1;
-            if(d.Input.Socket(i)!=mount||!AutomaticSocket(d,i)||!CanEngage(d)||!Locked(d)||
+            if(d.Input.Socket(i)!=mount||!AutomaticSocket(d,i)||!CanEngage(d)||!Locked(d,i)||
                !mount.IsManned||mount.TurretDisabled||mount.queuedToFire||
                mount.targetInfo.Thing!=f.target.Thing||!Eligible(d,f.target)||!ClearShot(d,i))return false;
-            if(d.Input.Kind(i)==ArmWeapon.Rockets)return true;
+            if(Explosive(d.Input.Kind(i)))return true;
+            if(d.Input.Kind(i)!=ArmWeapon.Gun)return false;
             var arm=f.arms[i];
 #if SD_CE
             if(arm.winding<0||Now-arm.winding<SpinTime-1)return false;

@@ -167,7 +167,7 @@ namespace Patriot {
                     drive.wind=drive.primeAt=-1;
                     if(!mount.queuedToFire)drive.sustain=false;
                 }
-            }else if(age>=SpinTime-2&&LockForFire&&mount.ReadyToFire&&!mount.OnCooldown&&
+            }else if(age>=SpinTime-2&&Locked(unit,i)&&mount.ReadyToFire&&!mount.OnCooldown&&
                      (!drive.sustain||validCursor&&OnCursor(mount.targetInfo))){
                 // VF admits on its next tick, then releases on the following one.
                 Prime(i);drive.primeAt=Now;

@@ -93,8 +93,8 @@ namespace Patriot.Walker
                     b.Local=v.P;b.Joint=v.Joint==Access.Lid?1:v.Joint;b.Detail=cap&&v.Detail==14?(byte)13:v.Aft&&v.Detail==3&&pose.Supply.installed?Loader.Socket:v.Detail;
                 }
             }
-            var plates=rig.Plates(pose.Plates);
-            if(plates!=null)ProjectPlates(plates,pose,ref xMin,ref xMax,ref yMin,ref yMax);
+            int surfaceCount=PrepareSurfaces(pose);
+            for(int k=0;k<surfaceCount;k++)if(surfaces[k]!=null)ProjectPlates(k,pose,ref xMin,ref xMax,ref yMin,ref yMax);
             QuadWidth=Width;OffsetX=0;OffsetY=Width*.5f-Ground;
             LastTriangles=BorderPixels=0;
             int pad=2*outline+2,hiEdge=Size-1-pad;
@@ -110,7 +110,7 @@ namespace Patriot.Walker
                     var p=pass==0?points:reflected;
                     for(int j=0;j<p.Length;j++){p[j].X=p[j].X*factor+dx;p[j].Y=p[j].Y*factor+dy;}
                 }
-                if(plates!=null)ReframePlates(plates,pose,factor,dx,dy);
+                for(int k=0;k<surfaceCount;k++)if(surfaces[k]!=null)ReframePlates(k,pose,factor,dx,dy);
                 QuadWidth=Width/factor;
                 float mid=(Size-1)*.5f;
                 OffsetX+=((mid-dx)/factor-mid)/scale;
@@ -165,11 +165,12 @@ namespace Patriot.Walker
                     }
                 }
             }
-            if(plates!=null)count+=DrawPlates(plates,pose);
+            for(int k=0;k<surfaceCount;k++)if(surfaces[k]!=null)count+=DrawPlates(k,pose);
             LastTriangles=count;
             Ink(Math.Max(0,(int)xMin-pad),Math.Min(Size,(int)xMax+pad+1),
                 Math.Max(0,(int)yMin-pad),Math.Min(Size,(int)yMax+pad+1));
             if(pose.Lamps!=LampState.Off)PaintLamps(pose,separateLamps);
+            if(separateLamps){Sink(pose,0,ref RightSink);Sink(pose,1,ref LeftSink);}
             if(Upload!=RGBA)Reduce();
         }
         // At distant zoom the displayed quad is narrower than 140 pixels.
@@ -297,7 +298,8 @@ namespace Patriot.Walker
                             if(mask[at]==0)dst[at]=Livery.Ink;
                     }
                 }
-                int h=here is 26 or LeftBarrel or >=RoofMount.First and <PlateLayout.First||Size==280?1:2,v=h*Size;
+                int h=here is 26 or LeftBarrel or >=RoofMount.First and <PlateLayout.First
+                    or >=180 and <=189 or >=220 and <=229||Size==280?1:2,v=h*Size;
                 if(w!=here||e!=here||n!=here||s!=here||
                    h>1&&(mask[i-h]!=here||mask[i+h]!=here||mask[i-v]!=here||mask[i+v]!=here))
                     Stroke(i,mask,h,v);

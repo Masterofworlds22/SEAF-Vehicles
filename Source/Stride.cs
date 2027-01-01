@@ -41,6 +41,7 @@ namespace Patriot.Walker
         // Keep the two leaks apart in profile. The front of the torn knee
         // and the back of the heel plate move independently during a limp.
         internal Vector3 BurnPoint(int slot)=>slot switch{
+            0 or 1 when Kits[slot]>=ArmWeapon.Autocannon&&((int)Worn&(1<<slot))!=0=>Placed(2+slot,Arms[slot].model.post),
             0 or 1 when ((int)Worn&(1<<slot))!=0=>Placed(2+slot,Kits[slot]==ArmWeapon.Gun?
                 new Vector3(1.56f,-.02f,2.91f):new Vector3(-1.56f,-.14f,3.64f)),
             EffectMask.LeftAnkle=>Placed(7,new Vector3(-.87f,-.64f,.19f)),

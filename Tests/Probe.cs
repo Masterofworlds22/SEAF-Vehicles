@@ -234,12 +234,16 @@ const string Reload="SEAF_RearmPatriot";
             h.Patch(AccessTools.Method(typeof(TickManager),"TickManagerUpdate"),prefix:P(nameof(Clock)));
             h.Patch(AccessTools.Method(typeof(SelectionDrawer),"DrawSelectionOverlays"),prefix:P(nameof(Hide)));
             h.Patch(AccessTools.Method(typeof(UIRoot_Play),nameof(UIRoot_Play.UIRootOnGUI)),postfix:P(nameof(Ammo)));
-            h.Patch(AccessTools.Method(Scene,"Fired"),postfix:P(nameof(Arm)));
+            h.Patch(AccessTools.Method(Scene,"Fired"),postfix:P(ArmTrial?nameof(TrialLaunch):nameof(Arm)));
             h.Patch(AccessTools.Method(Scene,"Impact"),prefix:P(nameof(OnHit)));
             h.Patch(AccessTools.Method(Scene,"Gauge"),prefix:P(nameof(ReadGauge)));
-            h.Patch(AccessTools.Method(Scene,"Cartridge"),prefix:P(nameof(ReadIcon)));
+            if(ArmTrial)ArmHooks(h);
+            else h.Patch(AccessTools.Method(Scene,"Cartridge"),prefix:P(nameof(ReadIcon)));
         }
         static void ReportCue(SoundDef __0,Verse.Sound.SoundInfo __1){
+            if(serviceCapture&&__0?.defName is string cue&&cue.StartsWith("SEAF_Patriot_")&&
+                (cue.StartsWith("SEAF_Patriot_ACR")||cue.StartsWith("SEAF_Patriot_AT")))
+                serviceLog.Add((Tick,cue.Substring("SEAF_Patriot_".Length)));
             if(record&&__0!=null&&(__1.Maker.Cell==v.Position||__0.defName.StartsWith("SD_")||__0.defName.StartsWith("SEAF_")))
                 Emit("cue",-1,__0.defName);
         }
@@ -292,7 +296,12 @@ const string Reload="SEAF_RearmPatriot";
             if(!record)return;
             int i=hudArm=__2;
             dials[i]++;
-            if((Kit(v,i)==ArmWeapon.Empty&&__3!=0)||__3!=Socket(v,i).shellCount||(__0>0)!=(i==0))
+            int reading=Kit(v,i)==ArmWeapon.GatlingLaser?ExpectedHeat(i):Socket(v,i).shellCount;
+            // At either edge both instruments move to the open side. Keep the
+            // right arm to the right of the left arm in all three layouts.
+            float x=Mathf.Round(UI.MapToUIPosition(target).x*Prefs.UIScale)/Prefs.UIScale;
+            float expected=x<88?(i==0?92:40):x>UI.screenWidth-88?(i==0?-40:-92):(i==0?64:-64);
+            if((Kit(v,i)==ArmWeapon.Empty&&__3!=0)||__3!=reading||__0!=expected||x+__0<24||x+__0>UI.screenWidth-24)
                 Fault("gauge "+clip+" arm="+i+" x="+__0+" value="+__3);
         }
         static void ReadIcon(bool __2){
@@ -320,6 +329,7 @@ const string Reload="SEAF_RearmPatriot";
         static void OnHit(Thing __0,Thing __1){
             if(!record||!ordnance.TryGetValue(__0.thingIDNumber,out int side))return;
             impacts[side]++;
+            if(ArmTrial&&__1!=null)hitThings.Add(__1.thingIDNumber);
             Emit("impact",side,$"{__0.thingIDNumber} {__1?.ThingID} {__0.Position.x-site.x} {__0.Position.z-site.z}");
         }
         static void WriteData(){
@@ -366,6 +376,7 @@ const string Reload="SEAF_RearmPatriot";
             target=At(6,-2).ToVector3Shifted();
             foreach(var f in Step(32))yield return 0;
             foreach(var f in Wait(6))yield return 0;
+            if(ArmTrial)VerifyArmLocks();
             Unlock(v,0);Unlock(v,2);
             foreach(var f in Step(10))yield return 0;
             operatorPawn=pilot;pilot.drafter.Drafted=true;
@@ -1291,14 +1302,15 @@ const string Reload="SEAF_RearmPatriot";
             }
             LogLine("Colony shift "+string.Join(" ",workers.Select(p=>p.ThingID)));
         }
-        static IEnumerable<int> Labor(VehiclePawn suit,int index,bool takingOff=false,string stopAt=null){
+        static IEnumerable<int> Labor(VehiclePawn suit,int index,bool takingOff=false,string stopAt=null)=>
+            Labor(suit,Node(suit,index),takingOff,stopAt);
+        static IEnumerable<int> Labor(VehiclePawn suit,UpgradeNode n,bool takingOff=false,string stopAt=null){
             var tree=suit.CompUpgradeTree;
-            var n=Node(suit,index);
             Require(tree.NodeUnlocking==n&&tree.upgrade.Removal==takingOff,"expected queued work "+n.key);
             bool carried=false,built=false,progress=false;
             var workers=Constructors();
             int start=Tick;
-            foreach(var f in Step(n.work>=6000?54000:24000,()=>!tree.Upgrading,mode.StartsWith("plates")?80:16)){
+            foreach(var f in Step(n.work>=6000?54000:24000,()=>!tree.Upgrading,mode.StartsWith("plates")||mode=="hangararms"?80:16)){
                 foreach(var pawn in workers){
                     string job=pawn.CurJobDef?.defName;
                     if(job!="UpgradeVehicle"&&job!="LoadUpgradeMaterials")continue;
@@ -1474,8 +1486,9 @@ const string Reload="SEAF_RearmPatriot";
             Require(!suit.CompUpgradeTree.Upgrading&&Mount(suit,0).Health==0&&Gun(suit).shellCount==13,"inspecting mutated old fit");
         }
         static IEnumerable<int> Run()=>mode switch{
+            _ when ArmTrial=>ArmTrials(),
             _ when mode.StartsWith("battle")=>ArmorBattles(),
             _ when mode.StartsWith("plates")=>PlateChecks(),
-            "hangarlegacy"=>WorkshopLegacy(),"hangarsets"=>WorkshopSets(),"hangarjob" or "hangarresume"=>WorkshopJob(),"hangar" or "hangarfull"=>Hangar(),"retake"=>Retake(),"combined"=>SupplyAndFire(),"ui"=>UpgradeView(),"lineup"=>Lineup(),"service"=>ShowService(),"auto"=>AutoTest(),"held"=>HoldSave(),"ordered"=>OrderedSave(),"queues"=>OrderedLoad(),"matrix" or "reel"=>Matrix(),"modules"=>Modules(),"modload"=>ModuleLoad(),"damaged"=>DamagedLoad(),"roof"=>Initial(),"resume"=>Next(),"finish"=>Finish(),_=>throw new Exception(mode)};
+            "hangararms"=>WorkshopArms(),"hangarlegacy"=>WorkshopLegacy(),"hangarsets"=>WorkshopSets(),"hangarjob" or "hangarresume"=>WorkshopJob(),"hangar" or "hangarfull"=>Hangar(),"retake"=>Retake(),"combined"=>SupplyAndFire(),"ui"=>UpgradeView(),"lineup"=>Lineup(),"service"=>ShowService(),"auto"=>AutoTest(),"held"=>HoldSave(),"ordered"=>OrderedSave(),"queues"=>OrderedLoad(),"matrix" or "reel"=>Matrix(),"modules"=>Modules(),"modload"=>ModuleLoad(),"damaged"=>DamagedLoad(),"roof"=>Initial(),"resume"=>Next(),"finish"=>Finish(),_=>throw new Exception(mode)};
     }
 }

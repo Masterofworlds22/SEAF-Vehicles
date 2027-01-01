@@ -130,12 +130,35 @@ namespace Patriot.Walker {
     }
 
     internal sealed partial class Raster {
-        V[] platePoints;
-        void ProjectPlates(PlateLayout layout,Stride pose,ref float xMin,ref float xMax,ref float yMin,ref float yMax){
+        // Buffer zero is the hull armor. Each arm gets its own body and guard.
+        // Reuse storage within this raster, never between painter workers.
+        readonly V[][] projected=new V[5][];
+        readonly PlateLayout[] surfaces=new PlateLayout[5];
+        int PrepareSurfaces(Stride pose){
+            surfaces[0]=rig.Plates(pose.Plates);
+            int end=1;
+            for(int side=0;side<2;side++){
+                int i=1+2*side;
+                surfaces[i]=surfaces[i+1]=null;
+                if(pose.Kits[side]<ArmWeapon.Autocannon||((int)pose.Damage&(1<<side))!=0)continue;
+                var model=pose.Arms[side].model;
+                surfaces[i]=model.body;
+                surfaces[i+1]=model.Cap(pose.Plates);
+                end=i+2;
+            }
+            return end;
+        }
+        ArmRig Owner(Stride pose,int slot)=>slot==0?null:pose.Arms[(slot-1)/2];
+        static bool Visible(PlateLayout.Section section,Stride pose,int slot,ArmRig arm)=>
+            slot==0?section.Show(pose):slot%2==0||arm.Show(section.joint);
+        void ProjectPlates(int slot,Stride pose,ref float xMin,ref float xMax,ref float yMin,ref float yMax){
+            var layout=surfaces[slot];
+            var arm=Owner(pose,slot);
+            ref var platePoints=ref projected[slot];
             if(platePoints==null||platePoints.Length<layout.vertices.Length)platePoints=new V[layout.vertices.Length];
             foreach(ref readonly var section in layout.sections.AsSpan()){
-                if(!section.Show(pose))continue;
-                var matrix=pose.Joints[section.joint];
+                if(!Visible(section,pose,slot,arm))continue;
+                var matrix=arm==null?pose.Joints[section.joint]:arm.Part(section.joint,pose,slot%2==0);
                 for(int i=section.first;i<section.until;i++){
                     var a=V.Transform(layout.vertices[i],matrix);
                     ref var p=ref platePoints[i];
@@ -147,9 +170,12 @@ namespace Patriot.Walker {
                 }
             }
         }
-        void ReframePlates(PlateLayout layout,Stride pose,float factor,float dx,float dy){
+        void ReframePlates(int slot,Stride pose,float factor,float dx,float dy){
+            var layout=surfaces[slot];
+            var arm=Owner(pose,slot);
+            var platePoints=projected[slot];
             foreach(ref readonly var section in layout.sections.AsSpan()){
-                if(!section.Show(pose))continue;
+                if(!Visible(section,pose,slot,arm))continue;
                 for(int i=section.first;i<section.until;i++){
                     ref var p=ref platePoints[i];
                     p.X=p.X*factor+dx;p.Y=p.Y*factor+dy;
@@ -158,10 +184,13 @@ namespace Patriot.Walker {
         }
         // Draw both sides of the folded returns. Their paint is independent
         // of the substrate, so a visible face also clears the cab's weld flag.
-        int DrawPlates(PlateLayout layout,Stride pose){
+        int DrawPlates(int slot,Stride pose){
+            var layout=surfaces[slot];
+            var arm=Owner(pose,slot);
+            var platePoints=projected[slot];
             int count=0;
             foreach(ref readonly var section in layout.sections.AsSpan()){
-                if(!section.Show(pose))continue;
+                if(!Visible(section,pose,slot,arm))continue;
                 for(int t=section.index;t<section.end;t++){
                     ref readonly var tri=ref layout.triangles[t];
                     V a=platePoints[tri.a],b=platePoints[tri.b],c=platePoints[tri.c];
@@ -182,7 +211,10 @@ namespace Patriot.Walker {
                             if(u<-.00001f||v<-.00001f||u+v>1.00001f)continue;
                             float d=a.Z+u*e.Z+v*f.Z;
                             if(d<=depth[i])continue;
-                            depth[i]=d;paint[i]=tri.color;parts[i]=tri.layer;RGBA[i]=0;
+                            uint color=tri.color;
+                            byte layer=tri.layer;
+                            if(slot%2==1)arm.Shade(section.joint,t,in tri,u,v,pose.Finish,ref color,ref layer);
+                            depth[i]=d;paint[i]=color;parts[i]=layer;RGBA[i]=0;
                         }
                     }
                 }

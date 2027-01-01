@@ -78,8 +78,11 @@ namespace Patriot {
                 scroll=Vector2.zero;
             }
             var tint=GUI.color;var anchor=Text.Anchor;var font=Text.Font;bool wrap=Text.WordWrap;
-            bool overflow=size.y<466||size.x<832;
-            float w=Mathf.Max(812,size.x-(overflow?18:0)),h=Mathf.Max(464,size.y-(size.x<832?18:0));
+            // Keep Install and Replace visible at 720p. Long descriptions
+            // can scroll independently of the schematic and action row.
+            const float minimum=238;
+            bool overflow=size.y<minimum||size.x<832;
+            float w=Mathf.Max(812,size.x-(overflow?18:0)),h=Mathf.Max(minimum,size.y-(size.x<832?18:0));
             if(overflow)Widgets.BeginScrollView(new Rect(0,0,size.x,size.y),ref scroll,new Rect(0,0,w,h));
             try{
                 float mid=Mathf.Round(w*.434f);
@@ -89,15 +92,20 @@ namespace Patriot {
                     Frame(status,Brown,Gold);Center(status,"View job",Gold);
                     if(Click(status,"Job"))Choose(tree,pending.slot,pending);
                 }else Right(status,"Front view",Muted);
-                var diagramRect=new Rect(14,52,mid-22,h-66);
+                // At high UI scale a 720p screen can have just 241 logical
+                // pixels above the inspect pane. Keep every action reachable.
+                bool shortTab=h<392;
+                float top=shortTab?45:52,bottom=shortTab?5:14;
+                var diagramRect=new Rect(14,top,mid-22,h-top-bottom);
                 if(Event.current.type==EventType.Repaint)diagram.Ensure((SealedTank)v.CompFueledTravel);
                 DrawDiagram(tree,diagramRect);
-                var panel=new Rect(mid+10,0,w-mid-26,h-14);
+                var panel=new Rect(mid+10,0,w-mid-26,h-bottom);
                 DrawHeader(tree,panel);
                 if(chosen!=null){
-                    DrawOptions(tree,new Rect(panel.x,52,panel.width,83));
-                    DrawDetails(v,new Rect(panel.x,146,panel.width,panel.height-146));
-                }else DrawProvision(v,new Rect(panel.x,52,panel.width,panel.height-52));
+                    float choices=shortTab?32:83,split=shortTab?82:146;
+                    DrawOptions(tree,new Rect(panel.x,top,panel.width,choices));
+                    DrawDetails(v,new Rect(panel.x,split,panel.width,panel.height-split));
+                }else DrawProvision(v,new Rect(panel.x,top,panel.width,panel.height-top));
             }finally{
                 if(overflow)Widgets.EndScrollView();
                 Text.WordWrap=wrap;Text.Font=font;Text.Anchor=anchor;GUI.color=tint;
@@ -216,10 +224,13 @@ namespace Patriot {
                 string locked=Fittings.Locked(tree,option.node);
                 Frame(cell,on?Brown:over?Hover:Surface,on?Gold:over?Muted:Line);
                 var tone=on?Gold:locked!=null?Muted:Pale;
-                Icon(new Rect(cell.center.x-22,cell.y+6,44,43),option,locked!=null);
+                bool icons=cell.height>50;
+                if(icons)Icon(new Rect(cell.center.x-22,cell.y+6,44,43),option,locked!=null);
                 Center(new Rect(cell.x+1,cell.yMax-30,cell.width-2,26),option.caption,tone);
                 var at=new Vector2(cell.xMax-15,cell.y+13);
-                if(current){
+                if(!icons){
+                    if(current)Box(new Rect(cell.x+1,cell.y+1,cell.width-2,3),Green);
+                }else if(current){
                     Widgets.DrawTextureFitted(new Rect(at.x-9,at.y-9,18,18),Widgets.CheckboxOnTex,1);
                 }else if(locked!=null){
                     Frame(new Rect(at.x-4,at.y-6,8,9),Surface,Muted);
@@ -286,7 +297,11 @@ namespace Patriot {
                 var part=v.statHandler.GetComponent(left?"ArmLeft":"ArmRight");
                 var turret=v.CompVehicleTurrets.GetTurret(left?"rockets":"rotary");
                 status=part?.HealthPercent>0?"Socket  "+part.HealthPercent.ToString("P0"):"Socket destroyed";
-                reading=fuel.Installed(left?1:0)==ArmWeapon.Empty?"No weapon":$"Ammo  {turret.shellCount:N0} / {turret.def.magazineCapacity:N0}";
+                reading=fuel.Installed(left?1:0) switch{
+                    ArmWeapon.Empty=>"No weapon",
+                    ArmWeapon.GatlingLaser=>turret.shellCount>0?$"Heat  {CannonState.Limit-turret.shellCount} / {CannonState.Limit}":"Cooling",
+                    _=>$"Ammo  {turret.shellCount:N0} / {turret.def.magazineCapacity:N0}"
+                };
             }
             Label(new Rect(r.x,r.y,r.width*.5f,r.height),status,Muted);
             Right(new Rect(r.center.x,r.y,r.width*.5f,r.height),reading,Pale);
@@ -306,19 +321,24 @@ namespace Patriot {
                 request.job==Job.None?"Unavailable":"Available";
             float x=panel.x+14,w=panel.width-28,y=panel.y;
             Frame(panel,Surface,Line);
-            Label(new Rect(x,y+7,w-110,32),choice.title,Pale,GameFont.Medium);
-            Right(new Rect(x+w-112,y+9,112,30),state,pending?Gold:fitted?Green:needs?Muted:Pale);
-            float floor=panel.yMax-68;
-            float supplies=floor-84;
-            var body=new Rect(x,y+46,w,supplies-y-51);
-            Paragraph(body,conversion?cost.description:choice.description);
+            bool small=panel.height<232,compact=panel.height<290;
+            float title=small?26:46;
+            Label(new Rect(x,y+(small?1:7),w-110,small?24:32),choice.title,Pale,small?GameFont.Small:GameFont.Medium);
+            Right(new Rect(x+w-112,y+(small?1:9),112,small?24:30),state,pending?Gold:fitted?Green:needs?Muted:Pale);
+            float floor=panel.yMax-(small?43:compact?60:68);
+            float supplies=floor-(small?58:compact?73:84);
+            var body=new Rect(x,y+title,w,supplies-y-title-(small?2:5));
+            string description=conversion?cost.description:choice.description;
+            Paragraph(body,description);
+            if(small&&Mouse.IsOver(body))TooltipHandler.TipRegion(body,description);
+            float line=supplies+(small?0:6),items=supplies+(small?23:35);
             Box(new Rect(x,supplies,w,1),Line);
             if(fitted&&Fitting.Single(section)&&!pending){
-                Label(new Rect(x,supplies+6,w,25),section==ExoSlot.Armor?"Sharp armor at full condition":
+                Label(new Rect(x,line,w,25),section==ExoSlot.Armor?"Sharp armor at full condition":
                     choice.Factory?"Factory configuration":"Current configuration",Muted);
-                StationReadout(v,section,new Rect(x,supplies+34,w,35));
+                StationReadout(v,section,new Rect(x,items,w,35));
                 Box(new Rect(x,floor,w,1),Line);
-                Label(new Rect(x,floor+9,w,49),tree.Upgrading?"Finish or cancel the current job first.":
+                Label(new Rect(x,floor+(small?1:9),w,small?41:49),tree.Upgrading?"Finish or cancel the current job first.":
                     section==ExoSlot.Armor?"Select another option above to change the armor.":
                     "Select another option above to change this "+(section==ExoSlot.Roof?"mount.":"arm."),Muted,wrap:true);
                 return;
@@ -326,14 +346,14 @@ namespace Patriot {
             bool service=cost!=null&&(!fitted||removing||pending);
             string subtext=pending?"Work left  "+tree.upgrade.WorkLeft.ToStringWorkAmount():
                 service?"Work  "+cost.work.ToStringWorkAmount():"";
-            Label(new Rect(x,supplies+6,w*.56f,25),subtext,Muted);
+            Label(new Rect(x,line,w*.56f,25),subtext,Muted);
             float value=cost==null?0:Retrofit.MaterialValue(cost);
             if(value>0){
                 string amount=removing?"-"+value.ToString("N0"):"+"+value.ToString("N0");
-                Right(new Rect(x+w*.38f,supplies+6,w*.62f,25),"Market value  "+amount,removing?Rust:Green);
+                Right(new Rect(x+w*.38f,line,w*.62f,25),"Market value  "+amount,removing?Rust:Green);
             }else if(Fitting.Single(section)&&current!=null)
-                Right(new Rect(x+w*.36f,supplies+6,w*.64f,25),"Fitted  "+current.caption,Muted);
-            var row=new Rect(x,supplies+35,w,35);
+                Right(new Rect(x+w*.36f,line,w*.64f,25),"Fitted  "+current.caption,Muted);
+            var row=new Rect(x,items,w,35);
             if(removing||restoring)Label(row,section==ExoSlot.Armor?"Keeps the hull material. Some supplies will be lost.":
                 choice.Factory?"Restores the standard loadout for this slot.":
                 value>0?"Some materials are lost on removal.":"Restores the original finish.",Muted);
@@ -352,8 +372,8 @@ namespace Patriot {
             }else if(service)Label(row,"No materials required",Muted);
             else if(fitted)Label(row,choice.Factory?"Standard configuration":"Fitted to this suit",Muted);
             Box(new Rect(x,floor,w,1),Line);
-            var action=new Rect(x+w-158,floor+14,158,40);
-            var info=new Rect(x,floor+8,w-172,51);
+            var action=new Rect(x+w-158,floor+(small?5:14),158,small?33:40);
+            var info=new Rect(x,floor+(small?1:8),w-172,small?41:51);
             if(pending){
                 float left=tree.upgrade.WorkLeft;
                 float done=1-Mathf.Clamp01(left/Math.Max(1,cost.work));
@@ -406,6 +426,8 @@ namespace Patriot {
             Text.WordWrap=true;Text.Font=GameFont.Small;
             bool scrollable=Text.CalcHeight(text,r.width)>r.height;
             if(scrollable){
+                // Show complete lines at rest even in the shortest scaled tabs.
+                r.height=Mathf.Max(1,Mathf.Floor(r.height/Text.LineHeight))*Text.LineHeight;
                 var viewport=new Rect(0,0,r.width-18,Text.CalcHeight(text,r.width-18)+2);
                 Widgets.BeginScrollView(r,ref details,viewport);
                 Label(viewport,text,Pale,GameFont.Small,TextAnchor.UpperLeft,true);
@@ -419,6 +441,17 @@ namespace Patriot {
             Right(new Rect(x+w-100,y+2,100,30),"Installed",Green);
             Label(new Rect(x,y+44,w,84),"Destroying either leg makes the Patriot limp. The Steel retrofit lets constructors rebuild destroyed legs.",
                 Pale,GameFont.Small,TextAnchor.UpperLeft,true);
+            if(r.height<317){
+                // Keep the motor status above the tab edge with scaled UI.
+                for(int side=0;side<2;side++){
+                    float health=v.statHandler.GetComponent(side==0?"LegLeft":"LegRight")?.HealthPercent??0;
+                    float dx=x+side*w*.5f;
+                    Label(new Rect(dx,y+119,w*.5f-10,25),(side==0?"Left leg   ":"Right leg   ")+health.ToString("P0"),health>0?Green:Rust);
+                    Box(new Rect(dx,y+147,w*.5f-10,5),Line);
+                    Box(new Rect(dx,y+147,(w*.5f-10)*Mathf.Clamp01(health),5),Green);
+                }
+                return;
+            }
             Box(new Rect(x,y+127,w,1),Line);
             for(int i=0;i<2;i++){
                 float top=y+144+i*56;

@@ -16,7 +16,7 @@ namespace Patriot {
         internal static bool Parked(VehiclePawn v)=>v!=null&&SealedTank.Orbital(v)&&v.Spawned&&v.Faction==Faction.OfPlayer&&
             v.CompFueledTravel is SealedTank { rearm:true,autoRearm:true }&&SealedTank.Serviceable(v);
         internal static int Missing(VehicleTurret t)=>t==null||t.ComponentDisabled||
-            ((SealedTank)t.vehicle.CompFueledTravel).Installed(t.key=="rotary"?0:1)==ArmWeapon.Empty?0:Math.Max(0,t.def.magazineCapacity-t.shellCount);
+            ((SealedTank)t.vehicle.CompFueledTravel).Installed(t.key=="rotary"?0:1) is ArmWeapon.Empty or ArmWeapon.GatlingLaser?0:Math.Max(0,t.def.magazineCapacity-t.shellCount);
 
         internal readonly struct Port {
             internal readonly string tag;
@@ -68,6 +68,8 @@ namespace Patriot {
                 var t=Socket(v,tag).arm;
                 var weapon=((SealedTank)v.CompFueledTravel).Installed(tag==Right?0:1);
                 if(t==null||weapon==ArmWeapon.Empty)return "empty";
+                if(weapon==ArmWeapon.GatlingLaser&&!t.ComponentDisabled)
+                    return Scene.WeaponName(weapon)+"  "+(t.shellCount==0?"cooling":t.shellCount+" pulses available");
                 return Scene.WeaponName(weapon)+"  "+(t.ComponentDisabled?"disabled":t.shellCount+" / "+t.def.magazineCapacity);
             }
             var tank=(SealedTank)v.CompFueledTravel;
@@ -80,7 +82,7 @@ namespace Patriot {
         }
         internal static Command_Toggle Command(SealedTank tank)=>new Command_Toggle{
             defaultLabel="Auto-rearm",
-            defaultDesc="While parked and undrafted, haulers replenish working arms and the roof weapon. Make Patriot rotary rounds and rockets at a machining table. The roof MG uses one rotary round per shot. Each unit of chemfuel adds ten shots to the flamethrower when there is room. Engine fuel stays separate.",
+            defaultDesc="While parked and undrafted, haulers replenish working arms and the roof weapon. Make rotary rounds, rockets and cannon shells at a machining table. The Gatling laser cools automatically. The roof MG uses one rotary round per shot. Each unit of chemfuel adds ten shots to the flamethrower when there is room. Engine fuel stays separate.",
             icon=VehicleTex.ReloadIcon,
             isActive=()=>tank.autoRearm,toggleAction=()=>tank.autoRearm=!tank.autoRearm
         };
@@ -125,7 +127,7 @@ namespace Patriot {
             yield return Toils_Goto.GotoThing(Ammo,PathEndMode.ClosestTouch).FailOnDespawnedNullOrForbidden(Ammo);
             yield return Toils_Haul.StartCarryThing(Ammo,false,false);
             yield return Toils_Goto.GotoThing(Hull,PathEndMode.Touch);
-            work=Toils_General.Wait(Loader.Duration,Hull).WithProgressBarToilDelay(Hull).FailOnCannotTouch(Hull,PathEndMode.Touch);
+            work=Toils_General.Wait(ServiceLength,Hull).WithProgressBarToilDelay(Hull).FailOnCannotTouch(Hull,PathEndMode.Touch);
             work.AddPreInitAction(BeginService);
             work.AddPreTickAction(ServiceTick);
             work.AddFinishAction(EndService);

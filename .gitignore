@@ -18,10 +18,13 @@
 !/Tools/
 /Tools/*
 !/Tools/rearm_audio.py
+!/Tools/stagger.py
 !/Tools/ExportArms.cs
 !/Tools/ExportArms.ps1
 !/Tools/Helical.cs
 !/Tools/Shoulders.cs
+!/Tools/RenderIcons.ps1
+!/Tools/ArmIcons.cs
 
 !/.github/
 /.github/*

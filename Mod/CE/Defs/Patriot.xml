@@ -573,4 +573,268 @@
       </li>
     </comps>
   </ThingDef>
+  <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
+    <defName>SEAF_EXO45_Autocannon</defName>
+    <label>Patriot twin autocannon</label>
+    <description>The two barrels alternate. The two helical magazines hold 75 shells per arm in total.</description>
+    <projectile>SEAF_EXO45_ACShot</projectile>
+    <magazineCapacity>75</magazineCapacity>
+    <fireModes>
+      <li>
+        <shotsPerBurst>1</shotsPerBurst>
+        <ticksBetweenShots>1</ticksBetweenShots>
+        <!-- VF resolves the queued single shot one tick later. -->
+        <ticksBetweenBursts>29</ticksBetweenBursts>
+        <canMiss>false</canMiss>
+        <applyShooterAccuracy>false</applyShooterAccuracy>
+        <label>single</label>
+        <texPath>UI/Gizmos/FireRate_Single</texPath>
+      </li>
+    </fireModes>
+    <ammunition>
+      <thingDefs>
+        <li>Ammo_SEAF_EXO45_AC</li>
+      </thingDefs>
+    </ammunition>
+    <modExtensions>
+      <li Class="Vehicles.CETurretDataDefModExtension">
+        <ammoSet>SEAF_EXO45_ACSet</ammoSet>
+        <speed>180</speed>
+        <shotHeight>2.25</shotHeight>
+        <spread>0</spread>
+        <sway>0</sway>
+        <recoil>0</recoil>
+      </li>
+    </modExtensions>
+  </Vehicles.VehicleTurretDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>SEAF_EXO45_ACSet</defName>
+    <label>EXO-45 twin autocannon</label>
+    <ammoTypes>
+      <Ammo_SEAF_EXO45_AC>SEAF_EXO45_ACShot</Ammo_SEAF_EXO45_AC>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <ThingDef Class="CombatExtended.AmmoDef" ParentName="MediumAmmoBase">
+    <defName>Ammo_SEAF_EXO45_AC</defName>
+    <tradeTags Inherit="False"><li>CE_MediumAmmo</li></tradeTags>
+    <menuHidden>false</menuHidden>
+    <destroyOnDrop>false</destroyOnDrop>
+    <label>Patriot autocannon shell</label>
+    <description>An armor-piercing explosive shell for the EXO-45 twin autocannon. Both helical magazines accept the same shells.</description>
+    <graphicData>
+      <texPath>Things/Ammo/HighCaliber/HE</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+    </graphicData>
+    <thingCategories>
+      <li>AmmoHighCaliber</li>
+    </thingCategories>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <Mass>0.254</Mass>
+      <Bulk>0.34</Bulk>
+    </statBases>
+    <ammoClass>ExplosiveAP</ammoClass>
+    <cookOffProjectile>SEAF_EXO45_ACShot</cookOffProjectile>
+  </ThingDef>
+  <ThingDef ParentName="BaseBullet">
+    <defName>SEAF_EXO45_ACShot</defName>
+    <label>Patriot autocannon shell</label>
+    <thingClass>Patriot.PatriotCEBullet</thingClass>
+    <drawOffscreen>true</drawOffscreen>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Big</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.18,0.90)</drawSize>
+    </graphicData>
+    <projectile Class="CombatExtended.ProjectilePropertiesCE">
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>90</damageAmountBase>
+      <armorPenetrationSharp>45</armorPenetrationSharp>
+      <armorPenetrationBlunt>1250</armorPenetrationBlunt>
+      <speed>180</speed>
+      <castShadow>false</castShadow>
+      <gravityFactor>1</gravityFactor>
+      <mass>150</mass>
+      <diameter>20</diameter>
+      <ballisticCoefficient>2</ballisticCoefficient>
+      <trajectoryWorker>Patriot.CannonPath</trajectoryWorker>
+      <suppressionFactor>1</suppressionFactor>
+      <tickToTruePos>0</tickToTruePos>
+      <weaponDeteriorationChance>0</weaponDeteriorationChance>
+    </projectile>
+    <comps>
+      <li Class="CombatExtended.CompProperties_ExplosiveCE">
+        <explosiveRadius>1.25</explosiveRadius>
+        <explosiveDamageType>Bomb</explosiveDamageType>
+        <damageAmountBase>35</damageAmountBase>
+        <damageFalloff>true</damageFalloff>
+        <applyDamageToExplosionCellsNeighbors>false</applyDamageToExplosionCellsNeighbors>
+        <explosionSound>SD_SentryAutocannonImpact</explosionSound>
+        <screenShakeFactor>0.08</screenShakeFactor>
+      </li>
+    </comps>
+  </ThingDef>
+  <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
+    <defName>SEAF_EXO45_AntiTank</defName>
+    <label>Patriot anti-tank cannon</label>
+    <description>A six-shell drum feeds one high-penetration shot every 2.5 seconds.</description>
+    <projectile>SEAF_EXO45_ATShot</projectile>
+    <magazineCapacity>6</magazineCapacity>
+    <fireModes>
+      <li>
+        <shotsPerBurst>1</shotsPerBurst>
+        <ticksBetweenShots>1</ticksBetweenShots>
+        <!-- VF resolves the queued single shot one tick later. -->
+        <ticksBetweenBursts>149</ticksBetweenBursts>
+        <canMiss>false</canMiss>
+        <applyShooterAccuracy>false</applyShooterAccuracy>
+        <label>single</label>
+        <texPath>UI/Gizmos/FireRate_Single</texPath>
+      </li>
+    </fireModes>
+    <ammunition>
+      <thingDefs>
+        <li>Ammo_SEAF_EXO45_AT</li>
+      </thingDefs>
+    </ammunition>
+    <modExtensions>
+      <li Class="Vehicles.CETurretDataDefModExtension">
+        <ammoSet>SEAF_EXO45_ATSet</ammoSet>
+        <speed>165</speed>
+        <shotHeight>2.25</shotHeight>
+        <spread>0</spread>
+        <sway>0</sway>
+        <recoil>0</recoil>
+      </li>
+    </modExtensions>
+  </Vehicles.VehicleTurretDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>SEAF_EXO45_ATSet</defName>
+    <label>EXO-45 anti-tank cannon</label>
+    <ammoTypes>
+      <Ammo_SEAF_EXO45_AT>SEAF_EXO45_ATShot</Ammo_SEAF_EXO45_AT>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <ThingDef Class="CombatExtended.AmmoDef" ParentName="MediumAmmoBase">
+    <defName>Ammo_SEAF_EXO45_AT</defName>
+    <tradeTags Inherit="False"><li>CE_MediumAmmo</li></tradeTags>
+    <menuHidden>false</menuHidden>
+    <destroyOnDrop>false</destroyOnDrop>
+    <label>Patriot anti-tank shell</label>
+    <description>A high-penetration explosive shell for the EXO-45 anti-tank cannon. Its rotating drum holds six shells.</description>
+    <graphicData>
+      <texPath>Things/Ammo/Recoilless/HEAT</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+    </graphicData>
+    <thingCategories>
+      <li>AmmoShells</li>
+    </thingCategories>
+    <stackLimit>6</stackLimit>
+    <statBases>
+      <Mass>3.5</Mass>
+      <Bulk>10.41</Bulk>
+    </statBases>
+    <ammoClass>RocketHEAT</ammoClass>
+    <detonateProjectile>SEAF_EXO45_ATShot</detonateProjectile>
+  </ThingDef>
+  <ThingDef ParentName="BaseBullet">
+    <defName>SEAF_EXO45_ATShot</defName>
+    <label>Patriot anti-tank shell</label>
+    <thingClass>Patriot.PatriotCEBullet</thingClass>
+    <drawOffscreen>true</drawOffscreen>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Big</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.25,1.05)</drawSize>
+    </graphicData>
+    <projectile Class="CombatExtended.ProjectilePropertiesCE">
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>680</damageAmountBase>
+      <armorPenetrationSharp>800</armorPenetrationSharp>
+      <armorPenetrationBlunt>140</armorPenetrationBlunt>
+      <speed>165</speed>
+      <castShadow>false</castShadow>
+      <gravityFactor>1</gravityFactor>
+      <mass>1500</mass>
+      <diameter>85</diameter>
+      <ballisticCoefficient>2</ballisticCoefficient>
+      <trajectoryWorker>Patriot.CannonPath</trajectoryWorker>
+      <suppressionFactor>1</suppressionFactor>
+      <tickToTruePos>0</tickToTruePos>
+      <weaponDeteriorationChance>0</weaponDeteriorationChance>
+    </projectile>
+    <comps>
+      <li Class="CombatExtended.CompProperties_ExplosiveCE">
+        <explosiveRadius>1.1</explosiveRadius>
+        <explosiveDamageType>Bomb</explosiveDamageType>
+        <damageAmountBase>125</damageAmountBase>
+        <damageFalloff>true</damageFalloff>
+        <applyDamageToExplosionCellsNeighbors>false</applyDamageToExplosionCellsNeighbors>
+        <explosionSound>SD_SentryRocketImpact</explosionSound>
+        <screenShakeFactor>0.2</screenShakeFactor>
+      </li>
+    </comps>
+  </ThingDef>
+  <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
+    <defName>SEAF_EXO45_GatlingLaser</defName>
+    <label>Patriot Gatling laser</label>
+    <description>The six emitters take turns firing a single beam. The rotor accelerates to 15 pulses per second. The heat sink locks for four seconds after 75 pulses.</description>
+    <projectile>SEAF_EXO45_LaserShot</projectile>
+    <magazineCapacity>75</magazineCapacity>
+    <fireModes>
+      <li>
+        <shotsPerBurst>1</shotsPerBurst>
+        <ticksBetweenShots>1</ticksBetweenShots>
+        <ticksBetweenBursts>4</ticksBetweenBursts>
+        <canMiss>false</canMiss>
+        <applyShooterAccuracy>false</applyShooterAccuracy>
+        <label>single</label>
+        <texPath>UI/Gizmos/FireRate_Single</texPath>
+      </li>
+    </fireModes>
+    <!-- VF needs a loaded type for targeting. The laser consumes no physical ammunition. -->
+    <ammunition>
+      <thingDefs>
+        <li>Ammo_SEAF_EXO45_AP</li>
+      </thingDefs>
+    </ammunition>
+    <modExtensions>
+      <li Class="Vehicles.CETurretDataDefModExtension">
+        <ammoSet>SEAF_EXO45_LaserSet</ammoSet>
+        <speed>1000</speed>
+        <shotHeight>2.25</shotHeight>
+        <spread>0</spread>
+        <sway>0</sway>
+        <recoil>0</recoil>
+      </li>
+    </modExtensions>
+  </Vehicles.VehicleTurretDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>SEAF_EXO45_LaserSet</defName>
+    <label>EXO-45 Gatling laser</label>
+    <ammoTypes>
+      <Ammo_SEAF_EXO45_AP>SEAF_EXO45_LaserShot</Ammo_SEAF_EXO45_AP>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <ThingDef ParentName="BaseLaserBulletTextured" Class="CombatExtended.Lasers.LaserBeamDefCE">
+    <defName>SEAF_EXO45_LaserShot</defName>
+    <label>Patriot Gatling laser pulse</label>
+    <thingClass>Patriot.RoofLaser</thingClass>
+    <lifetime>3</lifetime>
+    <beamWidth>0.15</beamWidth>
+    <causefireChance>0</causefireChance>
+    <graphicData><color>(255,239,85)</color></graphicData>
+    <projectile Class="CombatExtended.ProjectilePropertiesCE">
+      <damageDef>CE_Laser</damageDef>
+      <damageAmountBase>4</damageAmountBase>
+      <armorPenetrationSharp>11</armorPenetrationSharp>
+      <armorPenetrationBlunt>0</armorPenetrationBlunt>
+      <speed>1000</speed>
+      <pelletCount>1</pelletCount>
+      <isInstant>true</isInstant>
+      <damageFalloff>false</damageFalloff>
+      <explosionRadius>0</explosionRadius>
+      <dropsCasings>false</dropsCasings>
+    </projectile>
+  </ThingDef>
 </Defs>

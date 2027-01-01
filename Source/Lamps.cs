@@ -47,7 +47,33 @@ namespace Patriot.Walker {
     }
 
     internal sealed partial class Raster {
-        internal LampPatch Headlights,TailLights;
+        internal LampPatch Headlights,TailLights,RightSink,LeftSink;
+        // Only the visible orange face behind the moving shutters stays hot.
+        // The final ink and occlusion buffers already include the opposite arm,
+        // cab, guards and shutters. Never draw a rectangle through those parts.
+        void Sink(Stride pose,int hand,ref LampPatch patch){
+            if(patch!=null)patch.visible=false;
+            if(pose.Kits[hand]!=ArmWeapon.GatlingLaser)return;
+            int heat=pose.Arms[hand].frame.Heat;
+            if(heat<=0)return;
+            patch??=new LampPatch(Size*64/560);
+            var vent=Vector3.Transform(new Vector3(1.901f,-.542f,2.649f),pose.Joints[hand+2]);
+            float pixel=QuadWidth/Size;
+            float half=(Size-patch.side)*.5f;
+            int left=(int)Round((vent.X-OffsetX)/pixel+half);
+            int bottom=(int)Round((vent.Y*Stride.Depth+(vent.Z-Stride.Floor)*Stride.Rise-OffsetY)/pixel+half);
+            patch.center=new Vector2(OffsetX,OffsetY)*Stride.Unit+new Vector2(left-half,bottom-half)*(pixel*Stride.Unit);
+            patch.step=pixel*Stride.Unit;
+            uint strength=(uint)Round(255*ArmRig.Ramp(heat,0,23));
+            Array.Fill(patch.pixels,0x001a70ffu);
+            for(int y=Math.Max(bottom,0);y<Math.Min(Size,bottom+patch.side);y++)
+            for(int x=Math.Max(left,0);x<Math.Min(Size,left+patch.side);x++){
+                int i=y*Size+x;
+                if(continuous[i]!=168+40*hand||paint[i]==Livery.Ink)continue;
+                patch.pixels[(y-bottom)*patch.side+x-left]=(RGBA[i]&0xffffffu)|(strength<<24);
+                patch.visible=true;
+            }
+        }
         void PaintLamps(Stride pose,bool separate){
             var state=pose.Lamps;
             if((state&LampState.Head)!=0)Pair(pose.Joints[1],true,false,separate,ref Headlights);

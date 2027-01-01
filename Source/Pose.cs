@@ -60,13 +60,19 @@ namespace Patriot.Walker
             spring+=.54f*((targetHeight-bind[0].Z)-spring);
             filtered+=.54f*(spring-filtered);
             center.Z=Mix(targetHeight,bind[0].Z+filtered,.55f);
+            // The firing arm sends the chassis backward over the planted
+            // shoes. Feed the lean into the existing joint and reach solver.
+            int right=Kits[0]==ArmWeapon.AntiTank?Arms[0].frame.Recoil:0;
+            int left=Kits[1]==ArmWeapon.AntiTank?Arms[1].frame.Recoil:0;
+            rig.Brace(right,left,out var setback,out var shock);
+            center+=Rot(setback,Yaw(Body));
             var pitch=Q.CreateFromAxisAngle(V.UnitX,Cabin.Pitch*Rad);
             center+=Z*Cabin.Height+Forward(Hips)*Cabin.Forward;
             // The reference animates the pelvis as well as the cockpit.
             // Keep its full weight transfer while aiming. The arm solver
             // stabilizes the bores. Only the fixed beacon mount needs the
             // waist to counter-rotate against the incoming pelvis twist.
-            var tilt=limpTilt*blend;
+            var tilt=limpTilt*blend+shock;
             float twist=-tilt.Z*Deg;
             var lean=Q.CreateFromAxisAngle(V.UnitX,tilt.X)*Q.CreateFromAxisAngle(V.UnitY,tilt.Y);
             yaw=Yaw(Hips+twist);
@@ -175,6 +181,10 @@ namespace Patriot.Walker
             Joints[i]=Pivoted(b[i],a,r);Joints[i+1]=Pivoted(b[i+1],c,r);
         }
         void Arm(int arm,Q body,float lag){
+            if(Kits[arm]>=ArmWeapon.Autocannon){
+                Articulate(arm,lag);
+                return;
+            }
             var b=rig.Bind;
             // Mirror the donor's attachment, not the opposite arm's pivot.
             int donor=Kits[arm]==ArmWeapon.Empty?arm:(int)Kits[arm];

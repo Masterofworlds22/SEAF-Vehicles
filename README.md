@@ -1,8 +1,8 @@
 # SEAF Vehicles: Patriot
 
-**RimWorld 1.7** · **0.1.21.4 · Armor 17 experiment** · **Vanilla and Combat Extended**
+**RimWorld 1.7** · **0.1.21.5 · Experimental arm weapons** · **Vanilla and Combat Extended**
 
-This experimental build follows [Hangar 14](https://github.com/Masterofworlds22/SEAF-Vehicles/commit/57b515de2a7339fd5854884f56f25e0d54a8f6f2). The package ID remains `mow.seafvehicles.patriot`. The [build record](build-info.json) identifies both assemblies and the matching local package.
+This experimental build follows [Armor 17](https://github.com/Masterofworlds22/SEAF-Vehicles/commit/c17a19dde29ee451aee219b15286ec9fd50716cf). The package ID remains `mow.seafvehicles.patriot`. The [build record](build-info.json) identifies both assemblies and the matching local package.
 
 [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22** adds the EXO-45 Patriot to Super Destroyer's Galactic War Table. Hire a destroyer, reserve a Patriot in a colonist's loadout and mark an outdoor landing site. One beacon delivers one single-seat exosuit. Keep the entire 3 × 3 landing area clear.
 
@@ -15,13 +15,13 @@ This experimental build follows [Hangar 14](https://github.com/Masterofworlds22/
 
 Use a copy of a colony. This experimental build replaces the regular Patriot for the duration of the test and shares its package ID. To return to production, restore the normal mod and the pre-test save. Avoid opening an experimental save with an older build.
 
-Park the Patriot, undraft it and have the pilot disembark. Select the suit and open **Customize**. Click a part on the front view or its label. The pilot's left arm appears on your right. The highlighted silhouette shows the equipment fitted to this suit. Selecting an option lets you read its effects and cost before placing an order.
+Park the Patriot, undraft it and have the pilot disembark. Select the suit and open **Customize**. Click a part on the front view or its label. The pilot's left arm appears on your right. Use the arrow beside the four arm options to reach the anti-tank cannon and Gatling laser. The highlighted silhouette shows the equipment fitted to this suit. Selecting an option lets you read its effects and cost before placing an order.
 
 | Select | Choices |
 | --- | --- |
 | Chassis → Core refits | Steel, Chemfuel and Rearm can be fitted in any order. Seamless Welds requires Steel. |
 | Chassis → Armor | No extra plates, Bolted or Welded. Both kits fit either hull material. |
-| Left arm or Right arm | No arm, Gatling or Missiles. Fitting a different arm or leaving a socket empty requires Rearm. |
+| Left arm or Right arm | No arm, Gatling, Missiles, Autocannon, Anti-tank or Laser. Every change from the factory fit requires Rearm. |
 | Roof | None, Machine gun, Laser or Flamer. The stratagem launcher keeps its own mount. |
 | Legs | Current condition of each leg. Motor upgrades are reserved for later. |
 
@@ -46,7 +46,7 @@ If you load a save from 0.1.21.1, completed retrofits stay installed. For unfini
 
 - Steel enables repairs, including destroyed limbs. It adds 440 kg and reduces sharp and blunt armor by 20%. Existing damage remains.
 - Chemfuel enables refueling. The new tank starts empty. Acceleration drops by 20%. Top speed falls from 3.70 to 2.96 cells per second before movement modifiers.
-- Rearm enables ammunition deliveries to working arms and eligible roof weapons while parked. It also unlocks the four arm changes below.
+- Rearm enables ammunition deliveries to working arms and eligible roof weapons while parked. It also unlocks individual arm choices. Use the arrows to see the second page.
 
 Removing the chemfuel system restores the exact sealed E-710 reserve. Drain any remaining chemfuel before removing the system to avoid losing it. The fuel gauge controls the refueling target.
 
@@ -79,9 +79,23 @@ Under CE 17.8 a fresh welded titanium hull stops an ordinary .50 BMG FMJ hit wit
 
 ## Arm and roof choices
 
-Each side can hold a Gatling, a missile pod or an empty socket. The factory fit is left missiles and right Gatling. New alternatives start empty. Stowed magazines keep their ammunition. Fitting a different weapon leaves any damage to the physical arm in place. The pilot sees an empty bar for an unused socket, a red 0 for an unloaded weapon and red dashes for a broken arm.
+Install **Rearm** and choose either arm on the diagram. Each side accepts every weapon below, the factory Gatling or missile pod, or an empty socket. Matching pairs and mixed pairs both work. The Patriot arrives with missiles on the left and a Gatling on the right. New ballistic arms arrive empty. Stowing a weapon keeps its ammunition or heat with that weapon on the same side. Changing guns preserves damage to the socket.
 
-Each arm change costs 35 displayed work units in this trial (2,100 internal work). Material costs for arm swaps and roof weapons remain open. Outside Pilot mode, the gunner can fire Gatlings automatically. Automatic rocket fire requires opt-in.
+| New weapon per arm | Operation in Pilot mode | Service | Steel / components / plasteel / advanced components | Added value |
+| --- | --- | --- | ---: | ---: |
+| Emancipator twin autocannon | Hold to alternate barrels every 30 ticks | 75 shells across the two helical magazines | 180 / 10 / 15 / 1 | 997 |
+| Anti-tank cannon | Click once per shot. The suit braces for 60 ticks and the gun cycles in 150 ticks | Six shells in the rear drum | 220 / 12 / 25 / 1 | 1,227 |
+| Gatling laser | Hold to accelerate from one pulse every 36 ticks to one every four ticks | At 75 heat the vents purge for 240 ticks | 140 / 14 / 40 / 2 | 1,474 |
+
+An anti-tank shot interrupts walking for one second at normal speed. The suit resumes its path or the current movement input after recoil. The laser's hot vents remain visible at night. On the far arm the hull hides the steam until it clears the silhouette.
+
+Steel changes the shoulder and receiver finish on each of these weapons. The welds follow panel edges. Seamless welds retain the steel color and panel outlines. This finish is independent of extra armor.
+
+Make 25 autocannon rounds with 18 steel and 4 chemfuel, or two anti-tank shells with 24 steel and 8 chemfuel at the machining table. Leave Auto-rearm enabled and park the suit. Haulers can deliver a partial load. The laser needs no shells.
+
+In Pilot mode the laser gauge starts white at 0 and fills through amber to red at 75. It empties as the vents close. A ballistic gauge counts rounds remaining. Empty sockets show an empty bracket, unloaded ballistic weapons show a red 0 and broken arms show red dashes.
+
+Outside Pilot mode, a drafted pilot uses miniguns and Gatling lasers automatically by default. Each explosive weapon type has its own opt-in toggle. Manual orders take priority. Costs and performance are provisional.
 
 The roof mount tracks nearby hostiles independently. Fit one of the following weapons.
 
@@ -95,7 +109,7 @@ The roof mount tracks nearby hostiles independently. Fit one of the following we
 
 The repository includes the C# source, XML definitions, [player guide](Mod/README.txt), [version history](CHANGELOG.md) and separate [test fixtures](Tests/). The gameplay assemblies exclude the test fixtures.
 
-**A clone can compile both assemblies but cannot run as a standalone mod.** The game also needs five model and animation data files, textures and sounds. These are excluded along with game files and third-party binaries. Keep the source checkout outside the game's Mods directory.
+**A clone can compile both assemblies but cannot run as a standalone mod.** The playable package also contains nine model and animation data files, textures and sounds. These are excluded along with game files and third-party binaries. Keep the source checkout outside the game's Mods directory.
 
 ## Dependencies and saves
 
@@ -109,7 +123,7 @@ Use the Super Destroyer package with ID `mow.superdestroyer`. The earlier player
 
 ## Build the assemblies
 
-Use Python 3.11 or newer, a .NET SDK with C# 10 support and local copies of the game and dependencies. The release used RimWorld 1.7.5041 rev1065, SDK 6.0.202, Harmony 3.0.5.0, Vehicle Framework 1.7.2537 and Vehicle Physics 1.3.5. Both backends used Super Destroyer 0.4.96.1. The CE build used Combat Extended 17.8.
+Use Python 3.11 or newer, a .NET SDK with C# 10 support and local copies of the game and dependencies. The test build used RimWorld 1.7.5041 rev1065, SDK 6.0.202, Harmony 3.0.5.0, Vehicle Framework 1.7.2537 and Vehicle Physics 1.3.6. Both backends used Super Destroyer 0.4.96.1. The CE build used Combat Extended 17.8.
 
 Run the following in PowerShell from the checkout. Enter the game directory containing `Assembly-CSharp.dll` and the Workshop directory for app 294100. Adjust individual variables if the mods are installed elsewhere. The script reads local references and writes only under `Build/`.
 
@@ -131,6 +145,12 @@ python build.py --verify
 - Use `python build.py --verify --probe` to verify the final range probe as well. It compiles into `Build/Tests/` and stays separate from gameplay. This command never launches the game. Running the probe requires the private range harness, fixtures and assets. Keep it out of normal colonies.
 
 Verification checks the source, mod text, game version, compiler, reference set and resulting DLLs against [build-info.json](build-info.json). The original ZIP is unnecessary. The aggregate fingerprints hash UTF-8 lines of `<sha256>  <name>` in name order, with a trailing LF per entry. Source and mod paths are relative to this checkout with forward slashes. References and the original trial source fingerprint use bare file names. The compiler processes the original source names in case-insensitive order and then the 17 entries in `appendSources` in the recorded order.
+
+### Experimental weapon data
+
+The [arm exporter](Tools/ExportArms.ps1) uses the private geometry studies, the pinned 0.1.21.4 checkout and local reference data. It writes three external meshes for the animated arms. The [helical magazine](Tools/Helical.cs) and [tapered shoulder](Tools/Shoulders.cs) builders run during export. The [reaction sampler](Tools/stagger.py) takes a local walker GLB and a destination path for `Model/brace.bin`. It keeps the pelvis motion of the backward stagger and leaves root travel to vehicle physics. The runtime uses the exported files directly. These optional asset steps need separate inputs and play no part in compiling the mod.
+
+The [icon renderer](Tools/RenderIcons.ps1) takes a local `-Model` directory containing the complete rig and the three exported arms. Supply an empty `-Output` directory and use PowerShell 7 with the .NET 6 SDK and Windows Desktop reference pack. The three transparent icons go under `Common/Textures/UI/Patriot/Arms` in a local package.
 
 ### Optional rearm sounds
 
@@ -154,6 +174,8 @@ The first visible Armor or Legs node replaces its preview. Four choices fit on e
 
 The optional range probe exercises the actual inspect tab at 720p and 1080p. Its input hooks exist only in the separate test assembly, inside a private headless game with an explicitly selected test profile. `hangar` and `hangarfull` cover navigation, prerequisites, ordering and cancellation. `hangarjob` and `hangarresume` exercise materials, construction, reload and arm changes. `hangarsets` covers a Steel-equipped fixture, roof changes and switching vehicles. `hangarlegacy` checks an earlier Armory 13 save.
 
+[Arm trials](Tests/ArmTrials.cs) exercise single, paired and mixed arms, independent damage, rearm prerequisites, heat and save restoration. Run `acarms`, `atarms` and `laserarms` from a fresh fixture, then `acresume`, `atresume` and `laserresume` from their respective saves. Run `mixedarms`, `armtargets`, `armauto` and `hangararms` separately. [Arm range](Tests/ArmRange.cs) includes optional `armshow`, `braceview` and `steamview` recording fixtures. These check the service and firing sequence, recoil during pilot and route movement, and near and far vent visibility at night. They write large image sequences, so keep them out of routine runs.
+
 [Plate checks](Tests/PlateChecks.cs) cover the six loadouts, live physics, material accounting, conversion, save restoration and removal. [Enemy trials](Tests/ArmorBattles.cs) order hostile pawns to attack a crewed suit with automatic fire disabled. The separate CE panel test applies a known round to a specified component. Neither fixture is loaded by the normal mod.
 
 For the isolated range host, run `platesmatrix` and load its output with `platesload`. The paid job sequence is `platesjob` → `platesresume` → `platesdone`, using the previous save each time. The separate `platesclaim` test checks reservation cleanup with one working constructor and two pawns between jobs. Only CE supports `platesrounds`. Give each test a fresh output directory.
@@ -173,6 +195,7 @@ Read `battle.csv` for end reasons and event ticks, `battle-attackers.csv` for ac
 | Plate geometry | [Attachments and draw pass](Source/PlateLayout.cs), [Chassis](Source/PlateBody.cs), [Shoulders](Source/PlateShoulders.cs), [Legs](Source/PlateLegs.cs) |
 | Damage and weapons | [Armor](Source/Armor.cs), [Weapons](Source/Weapons.cs), [AutomaticFire](Source/AutomaticFire.cs) |
 | Arm loadouts and pilot gauges | [Armament](Source/Armament.cs), [PilotAmmo](Source/PilotAmmo.cs), [Loader](Source/Loader.cs), [Service](Source/Service.cs) |
+| New weapons | [Arm kinematics](Source/ArmRig.cs), [Panel finishes](Source/ArmSkin.cs), [Ammunition and heat](Source/CannonState.cs), [Anti-tank flash](Source/HeavyBlast.cs), [Pulses](Source/ArmLaser.cs), [Steam](Source/LaserVents.cs) |
 | Roof station | [RoofMount](Source/RoofMount.cs), [Auxiliary](Source/Auxiliary.cs), [Ballistics](Source/Ballistics.cs), [Laser](Source/Laser.cs), [Flamer](Source/Flamer.cs) |
 | Drawing and effects | [RigData](Source/RigData.cs), [Raster](Source/Raster.cs), [Lamps](Source/Lamps.cs) |
 | Definitions | [Common](Mod/Common/Defs/), [Integration](Mod/Integration/Defs/), [Vanilla](Mod/Vanilla/Defs/), [CE](Mod/CE/Defs/) |

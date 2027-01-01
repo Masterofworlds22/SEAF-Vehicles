@@ -7,8 +7,8 @@ namespace Patriot.Walker {
  internal sealed partial class PlateLayout {
    sealed partial class Builder {
       // Two separate cassettes. Slots and windows are painted as broad regions to
-      // remain legible at the standard 280px raster. Only the latch and cradle stay
-      // on the runners while a magazine is being changed.
+      // remain legible at the standard 280px raster. The stepped undercut clears
+      // the 0.125 radius collars and the wider rear rim throughout the turn.
       void Feeds(ReferenceArm arm,int slot,Action<Part> end){
          const float cx=1.39f;
          byte group=(byte)(224+slot*12);
@@ -43,16 +43,17 @@ namespace Patriot.Walker {
              end(Part.PortSleeve);
              int id=group+row*5;
              layer=(byte)id;
-             Block(0,-.134f,-.633f,.217f,.072f,.009f,.004f,SteelBushing);
+             Block(0,-.13825f,-.633f,.217f,.062f,.002f,.001f,SteelBushing);
              end(Part.TopRunner+row);
              layer=(byte)(id+1);
-             Block(0,-.110f,-.674f,.187f,.094f,.012f,.006f,ACCollar);
-             Block(-.126f,-.042f,-.658f,.178f,.012f,.057f,.004f,ACCollar);
-             Block(0,-.047f,.177f,.211f,.125f,.087f,.038f,Outer);
+             Block(0,-.131f,-.661f,.187f,.083f,.004f,.003f,ACCollar);
+             Block(-.134f,-.021f,-.655f,.173f,.007f,.071f,.005f,ACCollar);
+             Block(0,-.046f,.178f,.211f,.125f,.087f,.038f,Outer);
              end(Part.TopTray+row);
              layer=(byte)(id+2);
-             // A rear latch on the rim turns with the lock.
-             Block(0,.118f,-.789f,-.727f,.046f,.018f,.009f,Seal);
+             // The keeper hooks under the rim, clear of the extraction path.
+             Block(0,-.139f,-.667f,-.659f,.047f,.011f,.004f,ACCollar);
+             Block(0,-.148f,-.786f,-.664f,.047f,.007f,.004f,Seal);
              end(Part.TopKeeper+row);
              layer=(byte)(id+3);
              Shell(-.692f,.151f,.110f,Outer);

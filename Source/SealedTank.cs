@@ -63,6 +63,16 @@ namespace Patriot {
         bool commissioned;
         bool enlarged;
         internal bool automaticGun=true,automaticRockets;
+        bool automaticAC,automaticAT,automaticLaser=true;
+        internal ref bool Automatic(ArmWeapon kind){
+            switch(kind){
+                case ArmWeapon.Rockets:return ref automaticRockets;
+                case ArmWeapon.Autocannon:return ref automaticAC;
+                case ArmWeapon.AntiTank:return ref automaticAT;
+                case ArmWeapon.GatlingLaser:return ref automaticLaser;
+                default:return ref automaticGun;
+            }
+        }
         internal int automaticOrder=-1;
         internal static bool Orbital(VehiclePawn v)=>v?.def?.defName=="SEAF_EXO45_Patriot";
         internal static bool Unavailable(VehiclePawn v)=>Orbital(v)&&
@@ -89,6 +99,9 @@ namespace Patriot {
             Scribe_Values.Look(ref reserve,"seafSealedReserve",-1f);
             Scribe_Values.Look(ref autoRearm,"seafAutoRearm",true);
             Scribe_Values.Look(ref automaticGun,"seafAutoGun",true);
+            Scribe_Values.Look(ref automaticAC,"seafAutoAC");
+            Scribe_Values.Look(ref automaticAT,"seafAutoAT");
+            Scribe_Values.Look(ref automaticLaser,"seafAutoLaser",true);
             Scribe_Values.Look(ref automaticRockets,"seafAutoRockets",false);
             ExposeRoofGun();
             ExposeArms();

@@ -93,6 +93,7 @@ namespace Patriot
             StopLaser(false);
             StopJet(false);
             if(layers!=null)foreach(var layer in layers)layer?.Dispose();
+            if(steamLayers!=null)foreach(var layer in steamLayers)layer?.Dispose();
             groundDrawn=false;
             if(Owns(Input.Vehicle))current=null;
             PaintedPose.Release(ref frame);
@@ -115,7 +116,7 @@ namespace Patriot
                 Pose.RocketPort[i]=weapon==ArmWeapon.Rockets?Mathf.Clamp(t.def.magazineCapacity-t.shellCount,0,13):0;
                 changed=true;
             }
-            if(changed){Pose.PositionArms();revision++;}
+            if(changed){SampleArms(Find.TickManager.TicksGame);Pose.PositionArms();revision++;}
         }
         int revision,painted=-1;
         int warnings;
@@ -181,6 +182,7 @@ namespace Patriot
             Pose.SlewPoint[0]=transfer?AimDuringTransfer(g):null;
             Pose.SlewPoint[1]=transfer?AimDuringTransfer(r):null;
             int tick=Find.TickManager.TicksGame;
+            SampleArms(tick);
             Pose.Heated=0;
             for(int i=0;i<2;i++){
                 bool gun=Input.Kind(i)==ArmWeapon.Gun;
@@ -196,6 +198,7 @@ namespace Patriot
                 Stride.Wrap(g.TurretRotation-g.TurretRotationTargeted),Stride.Wrap(r.TurretRotation-r.TurretRotationTargeted),
                 Input.Targeted?Stride.PlateHeight:Stride.Height,Input.Moving,beacon);
             GaitSpeed.Update(Input.Vehicle,Pose);
+            Steam(0,tick);Steam(1,tick);
             // Cross-check the actual ordered point against VF's current rotation
             // about its native draw origin, separately from the rendered arm axes.
             GoalError=0;
@@ -261,6 +264,7 @@ namespace Patriot
             var pos=(Input.Center+frame.offset).WithY(y);
             Graphics.DrawMesh(MeshPool.plane10,Matrix4x4.TRS(pos,Quaternion.identity,new Vector3(frame.width,1,frame.width)),frame.sprite,0);
             DrawEffects(y);
+            DrawBlasts(y+.016f);
             groundDrawn=true;
         }
     }
