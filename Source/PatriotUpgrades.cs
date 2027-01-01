@@ -7,7 +7,7 @@ using Verse.Sound;
 using Job=Patriot.Fittings.Job;
 
 namespace Patriot {
-    public sealed class PatriotUpgrades:ITab {
+    public sealed partial class PatriotUpgrades:ITab {
         static readonly Color Gold=new(1,.805f,.31f),Pale=new(.91f,.95f,.97f),Muted=new(.64f,.73f,.78f),
             Green=new(.51f,.89f,.67f),Rust=new(1,.59f,.42f),Line=new(.24f,.31f,.35f),Surface=new(.105f,.135f,.157f),
             Blue=new(.12f,.18f,.22f),Hover=new(.18f,.26f,.30f),Brown=new(.242f,.204f,.116f);
@@ -29,10 +29,13 @@ namespace Patriot {
             size=new Vector2(Math.Min(936,UI.screenWidth),Mathf.Clamp(PaneTopY-38,1,514));
         }
         public override void OnOpen(){
-            base.OnOpen();owner=-1;
+            base.OnOpen();owner=-1;LeavePaint();
+        }
+        protected override void CloseTab(){
+            LeavePaint();base.CloseTab();
         }
         public override void Notify_ClearingAllMapsMemory(){
-            diagram.Release();owner=-1;chosen=null;menu=null;
+            diagram.Release();LeavePaint();owner=-1;chosen=null;menu=null;
             base.Notify_ClearingAllMapsMemory();
         }
         void Choose(CompUpgradeTree tree,ExoSlot slot,Fitting target=null){
@@ -72,7 +75,7 @@ namespace Patriot {
             var tree=v.CompUpgradeTree;
             if(menu==null||menu.tree!=tree.Props.def||v.thingIDNumber!=owner){
                 if(menu==null||menu.tree!=tree.Props.def)menu=new Fittings(tree.Props.def);
-                owner=v.thingIDNumber;
+                LeavePaint();owner=v.thingIDNumber;
                 var active=menu.Pending(tree);
                 Choose(tree,active?.slot??ExoSlot.Core,active);
                 scroll=Vector2.zero;
@@ -86,18 +89,25 @@ namespace Patriot {
             if(overflow)Widgets.BeginScrollView(new Rect(0,0,size.x,size.y),ref scroll,new Rect(0,0,w,h));
             try{
                 float mid=Mathf.Round(w*.434f);
-                Label(new Rect(20,7,mid-150,36),"EXO-45 Patriot",Pale,GameFont.Medium);
-                var status=new Rect(mid-124,11,116,27);
+                var tank=(SealedTank)v.CompFueledTravel;
+                if(painting){
+                    DrawPaint(tank,mid,w,h);
+                    return;
+                }
+                Label(new Rect(17,7,mid-182,36),"EXO-45 Patriot",Pale,GameFont.Medium);
+                var status=new Rect(mid-164,10,77,29);
                 if(menu.Pending(tree) is {} pending){
                     Frame(status,Brown,Gold);Center(status,"View job",Gold);
                     if(Click(status,"Job"))Choose(tree,pending.slot,pending);
-                }else Right(status,"Front view",Muted);
+                }
+                if(PaintButton(new Rect(mid-81,9,73,31),"Paint","Paint.Open",true))
+                    OpenPaint(tank);
                 // At high UI scale a 720p screen can have just 241 logical
                 // pixels above the inspect pane. Keep every action reachable.
                 bool shortTab=h<392;
                 float top=shortTab?45:52,bottom=shortTab?5:14;
                 var diagramRect=new Rect(14,top,mid-22,h-top-bottom);
-                if(Event.current.type==EventType.Repaint)diagram.Ensure((SealedTank)v.CompFueledTravel);
+                if(Event.current.type==EventType.Repaint)diagram.Ensure(tank);
                 DrawDiagram(tree,diagramRect);
                 var panel=new Rect(mid+10,0,w-mid-26,h-bottom);
                 DrawHeader(tree,panel);

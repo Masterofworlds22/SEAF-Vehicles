@@ -13,8 +13,8 @@ namespace Patriot {
     internal sealed class PaintedPose {
         readonly struct Key:IEquatable<Key>{
             readonly M[] joints;
-            readonly (Loss,Loss,int,LampState,SteelFinish,bool,(bool,sbyte,RoofKit,ArmWeapon,ArmWeapon,PlateKit,ArmFrame,ArmFrame)) appearance;
-            internal Key(M[] joints,(Loss,Loss,int,LampState,SteelFinish,bool,(bool,sbyte,RoofKit,ArmWeapon,ArmWeapon,PlateKit,ArmFrame,ArmFrame)) appearance){this.joints=joints;this.appearance=appearance;}
+            readonly PoseAppearance appearance;
+            internal Key(M[] joints,PoseAppearance appearance){this.joints=joints;this.appearance=appearance;}
             public bool Equals(Key other)=>appearance==other.appearance&&joints.AsSpan().SequenceEqual(other.joints);
             public override bool Equals(object other)=>other is Key k&&Equals(k);
             public override int GetHashCode()=>HashCode.Combine(joints[0],joints[1],joints[2],joints[3],joints[5],joints[15],joints[25],appearance);
@@ -30,7 +30,7 @@ namespace Patriot {
         static int budget;
         static PaintedPose spare;
         readonly M[] joints;
-        (Loss,Loss,int,LampState,SteelFinish,bool,(bool,sbyte,RoofKit,ArmWeapon,ArmWeapon,PlateKit,ArmFrame,ArmFrame)) appearance;
+        PoseAppearance appearance;
         internal EffectMask[] masks;
         // Lens pixels depend only on this pose, including its lamp state.
         // Copy the worker's patch once before reuse. Cached draws and other

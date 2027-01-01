@@ -231,6 +231,8 @@ namespace Patriot
             var finish=Finishes.Visible(tank?.steel==true,tank?.seamless==true);
             var plates=SealedTank.Plates(Input.Vehicle);
             bool chemfuel=tank?.Chemfuel==true;
+            var paint=tank?.Paint??default;
+            if(paint!=Pose.Paint){Pose.Paint=paint;revision++;}
             if(finish!=Pose.Finish||chemfuel!=Pose.Chemfuel||plates!=Pose.Plates){
                 Pose.Finish=finish;Pose.Chemfuel=chemfuel;Pose.Plates=plates;revision++;
             }

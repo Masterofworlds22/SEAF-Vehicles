@@ -182,7 +182,7 @@ namespace Patriot.Walker {
         }
         // Draw both sides of the folded returns. Their paint is independent
         // of the substrate, so a visible face also clears the cab's weld flag.
-        int DrawPlates(int slot,Stride pose){
+        int DrawPlates(int slot,Stride pose,in PaintMask mask){
             var layout=surfaces[slot];
             var arm=Owner(pose,slot);
             var platePoints=projected[slot];
@@ -202,6 +202,7 @@ namespace Patriot.Walker {
                     if(x1<x0||y1<y0)continue;
                     count++;
                     float recip=1/det;
+                    uint surface=mask.active&&slot%2==0?mask.Plate(slot,tri.layer,tri.color):tri.color;
                     for(int y=y0;y<=y1;y++){
                         float ey=(y-a.Y)*e.X,fy=(y-a.Y)*f.X;
                         for(int x=x0,i=y*Size+x0;x<=x1;x++,i++){
@@ -209,9 +210,9 @@ namespace Patriot.Walker {
                             if(u<-.00001f||v<-.00001f||u+v>1.00001f)continue;
                             float d=a.Z+u*e.Z+v*f.Z;
                             if(d<=depth[i])continue;
-                            uint color=tri.color;
+                            uint color=surface;
                             byte layer=tri.layer;
-                            if(slot%2==1)arm.Shade(section.joint,t,in tri,u,v,pose.Finish,ref color,ref layer);
+                            if(slot%2==1)arm.Shade(section.joint,t,in tri,u,v,pose.Finish,in mask,ref color,ref layer);
                             depth[i]=d;paint[i]=color;parts[i]=layer;RGBA[i]=0;
                         }
                     }

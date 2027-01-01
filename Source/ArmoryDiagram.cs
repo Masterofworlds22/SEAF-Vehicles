@@ -27,6 +27,25 @@ namespace Patriot.Walker {
     }
 }
 namespace Patriot {
+    // Both views use the same fitted equipment. Keep paint out of the
+    // grayscale hit-test key so editing one color never rebuilds six layers.
+    internal readonly record struct WorkshopFit(ArmWeapon right,ArmWeapon left,RoofKit roof,
+        bool tank,bool service,SteelFinish finish,PlateKit plates) {
+        internal static WorkshopFit Read(SealedTank suit)=>new(suit.Installed(0),suit.Installed(1),
+            suit.Station,suit.Chemfuel,suit.rearm,Finishes.Visible(suit.steel,suit.seamless),SealedTank.Plates(suit.Vehicle));
+        internal Stride Pose(RigData data,float yaw,float tilt){
+            var pose=new Stride(data,0,0,yaw){Chemfuel=tank,Finish=finish,Plates=plates};
+            pose.Kits[0]=right;pose.Kits[1]=left;
+            pose.SetSupply(service);
+            pose.SetRoof(roof);
+            pose.Tick(0,0,yaw,null,0,0);
+            if(pose.RoofInstalled)pose.AimRoof(yaw-67,3,0);
+            var pitch=Matrix.CreateRotationX(tilt*Mathf.Deg2Rad);
+            for(int i=0;i<pose.Joints.Length;i++)pose.Joints[i]*=pitch;
+            return pose;
+        }
+    }
+
     // A stationary engineering view. Keep its stance and zoom independent
     // of the current world pose, weapon tracking, damage effects and camera.
     internal sealed class ArmoryDiagram {
@@ -36,7 +55,7 @@ namespace Patriot {
         internal bool Ready=>hits!=null;
         ExoSlot[] hits;
         int width,height;
-        (ArmWeapon right,ArmWeapon left,RoofKit roof,bool tank,bool service,SteelFinish finish,PlateKit plates) key;
+        WorkshopFit key;
         bool failed;
         internal void Release(){
             for(int i=1;i<layers.Length;i++){
@@ -47,8 +66,7 @@ namespace Patriot {
             failed=false;
         }
         internal void Ensure(SealedTank tank){
-            var appearance=(tank.Installed(0),tank.Installed(1),tank.Station,tank.Chemfuel,tank.rearm,
-                Finishes.Visible(tank.steel,tank.seamless),SealedTank.Plates(tank.Vehicle));
+            var appearance=WorkshopFit.Read(tank);
             if(failed||hits!=null&&appearance==key)return;
             Release();
             key=appearance;
@@ -61,15 +79,7 @@ namespace Patriot {
         void Bake(){
             var data=LiveDriver.Rig(Scene.Root);
             var paper=new Raster(LiveDriver.PainterFor(data),Pixels);
-            var pose=new Stride(data,0,0,180){Chemfuel=key.tank,Finish=key.finish,Plates=key.plates};
-            pose.Kits[0]=key.right;pose.Kits[1]=key.left;
-            pose.SetSupply(key.service);
-            pose.SetRoof(key.roof);
-            pose.Tick(0,0,180,null,0,0);
-            if(pose.RoofInstalled)pose.AimRoof(113,3,0);
-            var pitch=Matrix.CreateRotationX(-21*Mathf.Deg2Rad);
-            for(int i=0;i<pose.Joints.Length;i++)pose.Joints[i]*=pitch;
-            paper.Draw(pose);
+            paper.Draw(key.Pose(data,180,-21));
             int left=Pixels,right=-1,top=-1,bottom=Pixels;
             for(int k=0;k<paper.RGBA.Length;k++){
                 if(paper.SchematicRegion(k)==ExoSlot.None)continue;

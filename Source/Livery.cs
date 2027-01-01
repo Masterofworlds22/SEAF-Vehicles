@@ -117,7 +117,7 @@ namespace Patriot.Walker {
         // replaceable armor. Skip damage patches, mounts and fuel hardware.
         internal static bool Armor(int joint,byte detail)=>
             detail<10&&joint is 1 or 26 or 27 or 3 or 4 or 14 or 6 or 16;
-        static float Hatch(float x,float y)=>Panel(x+.034f,y-.01f,.493f,.542f,.064f);
+        internal static float Hatch(float x,float y)=>Panel(x+.034f,y-.01f,.493f,.542f,.064f);
         // A signed cut through the cab. The two tongues in the roof fit
         // matching notches in the end plates. The side key faces inward.
         static float Joint(float a,float y,float z){

@@ -1,8 +1,8 @@
 # SEAF Vehicles: Patriot
 
-**RimWorld 1.7** · **0.1.21.10 · Experimental retrofits** · **Vanilla and Combat Extended**
+**RimWorld 1.7** · **0.1.21.11 · Experimental retrofits** · **Vanilla and Combat Extended**
 
-The bolted Gatling laser shoulder now has a straight lower edge. Its front and side plates share a single sloped seam on either arm. This build keeps the [flush chin guards from 0.1.21.9](https://github.com/Masterofworlds22/SEAF-Vehicles/commit/3e463244de302d3c90bca57ee335ae3190621bb7). The package ID remains `mow.seafvehicles.patriot`. The [build record](build-info.json) identifies both assemblies and the matching local package.
+Each Patriot now has its own paint scheme. Use **Customize → Paint** to preview the fitted suit, change its colors and apply them while paused. The package ID remains `mow.seafvehicles.patriot`. The [build record](build-info.json) identifies both assemblies and the matching local package.
 
 [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22** adds the EXO-45 Patriot to Super Destroyer's Galactic War Table. Hire a destroyer, reserve a Patriot in a colonist's loadout and mark an outdoor landing site. One beacon delivers one single-seat exosuit. Keep the entire 3 × 3 landing area clear.
 
@@ -51,6 +51,22 @@ If you load a save from 0.1.21.1, completed retrofits stay installed. For unfini
 Removing the chemfuel system restores the exact sealed E-710 reserve. Drain any remaining chemfuel before removing the system to avoid losing it. The fuel gauge controls the refueling target.
 
 With **Auto-rearm** enabled, haulers take matching ammunition to the weapons directly. At a machining table, 14 steel and 2 chemfuel make 250 Patriot rotary rounds. Another bill uses 14 steel and 8 chemfuel to make 2 Patriot rockets. Cargo space stays at 80 kg.
+
+## Paint
+
+Select a Patriot and open **Customize → Paint**. Use the arrows to rotate the fitted model. Pick a swatch, drag the RGB sliders or enter a six-digit hex color with or without `#`. **Apply paint** updates this suit immediately. **Cancel** discards the draft. Painting costs no materials and leaves vehicle jobs, equipment and stats alone.
+
+| Zone | Default source | Painted surfaces |
+| --- | --- | --- |
+| Chassis | Factory finish | Cab, roof and fitted hull plates |
+| Panels | Chassis | Knee panels, leg armor and the default arm color |
+| Accent | Chassis | Hatch and knee markings and the default arm stripes |
+| Left arm or Right arm | Panels | That shoulder, weapon housing and armor cap |
+| Left stripe or Right stripe | Accent | That arm's bands and markings |
+
+Changing a linked color makes it independent. **Unlink** pins the inherited RGB before you change its parent. **Match** restores the link. Left and right are the pilot's sides, so left appears on the viewer's right from the front. Colors stay with the socket even when it is empty.
+
+**Factory** restores the unpainted suit, including its original yellow markings, and clears all overrides. The Emancipator, Lumberer and Breakthrough presets change only the colors. The preview shows the complete fitted suit in a neutral stance. The map keeps the current damage, lighting and movement. Earlier saves retain the original finish until you apply paint.
 
 ## Additional armor
 
@@ -123,7 +139,7 @@ Use the Super Destroyer package with ID `mow.superdestroyer`. The earlier player
 
 ## Build the assemblies
 
-Use Python 3.11 or newer, a .NET SDK with C# 10 support and local copies of the game and dependencies. The test build used RimWorld 1.7.5041 rev1065, SDK 6.0.202, Harmony 3.0.5.0, Vehicle Framework 1.7.2537 and Vehicle Physics 1.3.6. Both backends used Super Destroyer 0.4.96.1. The CE build used Combat Extended 17.8.
+Use Python 3.11 or newer, a .NET SDK with C# 10 support and local copies of the game and dependencies. The test build used RimWorld 1.7.5041 rev1065, SDK 6.0.202, Harmony 3.0.5.0, Vehicle Framework 1.7.2537 and Vehicle Physics 1.3.7. Both backends used Super Destroyer 0.4.96.1. The CE build used Combat Extended 17.8.
 
 Run the following in PowerShell from the checkout. Enter the game directory containing `Assembly-CSharp.dll` and the Workshop directory for app 294100. Adjust individual variables if the mods are installed elsewhere. The script reads local references and writes only under `Build/`.
 
@@ -174,6 +190,8 @@ The first visible Armor or Legs node replaces its preview. Four choices fit on e
 
 The optional range probe exercises the actual inspect tab at 720p and 1080p. Its input hooks exist only in the separate test assembly, inside a private headless game with an explicitly selected test profile. `hangar` and `hangarfull` cover navigation, prerequisites, ordering and cancellation. `hangarjob` and `hangarresume` exercise materials, construction, reload and arm changes. `hangarsets` covers a Steel-equipped fixture, roof changes and switching vehicles. `hangarlegacy` checks an earlier Armory 13 save.
 
+[Paint checks](Tests/PaintChecks.cs) use `hangarpaint` or `hangarpaintwide` with a fresh fixture. Continue with `hangarpaintload` or `hangarpaintloadwide` from that run's save. These cover color links, previews, paused updates, weapon changes, shared rendering, fitted armor and hull damage. Use `hangarpaintlegacy` with a single Patriot saved before this version to check the original finish.
+
 [Arm trials](Tests/ArmTrials.cs) exercise single, paired and mixed arms, independent damage, rearm prerequisites, heat and save restoration. Run `acarms`, `atarms` and `laserarms` from a fresh fixture, then `acresume`, `atresume` and `laserresume` from their respective saves. Run `mixedarms`, `armtargets`, `armauto` and `hangararms` separately. [Arm range](Tests/ArmRange.cs) includes optional `armshow`, `braceview` and `steamview` recording fixtures. These check the service and firing sequence, recoil during pilot and route movement, and near and far vent visibility at night. They write large image sequences, so keep them out of routine runs.
 
 [Plate checks](Tests/PlateChecks.cs) cover the six loadouts, live physics, material accounting, conversion, save restoration and removal. [Enemy trials](Tests/ArmorBattles.cs) order hostile pawns to attack a crewed suit with automatic fire disabled. The separate CE panel test applies a known round to a specified component. Neither fixture is loaded by the normal mod.
@@ -191,6 +209,7 @@ Read `battle.csv` for end reasons and event ticks, `battle-attackers.csv` for ac
 | Loadout, drop and beacon queue | [DropCall](Source/DropCall.cs), [Orbital](Source/Orbital.cs), [MountedLauncher](Source/MountedLauncher.cs) |
 | Movement and pilot controls | [WalkerPhysics](Source/WalkerPhysics.cs), [Pilot](Source/Pilot.cs), [PilotAim](Source/PilotAim.cs) |
 | Customize tab | [Menu](Source/PatriotUpgrades.cs), [Slot and job rules](Source/Armory.cs), [Silhouette](Source/ArmoryDiagram.cs) |
+| Paint | [Controls](Source/PatriotPaint.cs), [Fitted preview](Source/PaintPreview.cs), [Color links and masks](Source/PaintScheme.cs) |
 | Retrofits and service | [Upgrade nodes](Mod/Integration/Defs/PatriotRetrofits.xml), [Retrofit](Source/Retrofit.cs), [SealedTank](Source/SealedTank.cs), [Rearm](Source/Rearm.cs), [Jobs and bills](Mod/Integration/Defs/PatriotService.xml) |
 | Plate geometry | [Attachments and draw pass](Source/PlateLayout.cs), [Chassis](Source/PlateBody.cs), [Shoulders](Source/PlateShoulders.cs), [Legs](Source/PlateLegs.cs) |
 | Damage and weapons | [Armor](Source/Armor.cs), [Weapons](Source/Weapons.cs), [AutomaticFire](Source/AutomaticFire.cs) |

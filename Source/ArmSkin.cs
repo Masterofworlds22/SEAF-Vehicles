@@ -93,7 +93,7 @@ namespace Patriot.Walker {
     internal sealed partial class ArmRig {
         // ABGR, like the cab. Group IDs 160..199 and 200..239 identify the
         // physical socket even when two weapons overlap in the schematic.
-        internal void Shade(int part,int face,in PlateLayout.Triangle tri,float u,float v,SteelFinish finish,ref uint color,ref byte layer){
+        internal void Shade(int part,int face,in PlateLayout.Triangle tri,float u,float v,SteelFinish finish,in PaintMask mask,ref uint color,ref byte layer){
             int start=160+40*side;
             int tag=layer-164-side*12;
             var points=model.body.vertices;
@@ -123,26 +123,27 @@ namespace Patriot.Walker {
                 }else if(heat>0&&tag is 8 or 9)color=Blend(color,tag==8?0xff1a70ffu:0xff8ceaffu,heat);
                 tag=edge;
             }
-            if(finish!=SteelFinish.Factory)color=Refinish(part,face,tag,p,color,finish);
+            if(finish!=SteelFinish.Factory||mask.active)
+                color=Refinish(part,face,tag,p,color,finish,in mask);
             layer=(byte)(start+tag);
         }
         // Only the external housing, shoulder and fixed drum shell are
         // armor. Paint bands, vents, bearings, optics and rounds stay intact.
-        uint Refinish(int part,int face,int tag,V p,uint color,SteelFinish finish){
+        uint Refinish(int part,int face,int tag,V p,uint color,SteelFinish finish,in PaintMask mask){
             int tone;
             if(model.kind==ArmWeapon.Autocannon){
                 if(part==1&&tag!=9&&color is 0xff373534 or 0xff545251 or 0xff6b6967 or 0xff807e7c or 0xff515051){
                     tone=model.crown[face]?108:p.Z<3.13f?54:color==0xff807e7c?88:74;
                 }else if(part is 2 or 21&&tag==16&&color is 0xff433f3c or 0xff5a5653 or 0xff716e6b)
                     tone=color==0xff716e6b?91:color==0xff5a5653?71:55;
-                else return color;
+                else return mask.active?mask.ArmBand(side,model.kind,part,tag,color):color;
             }else{
                 bool skin=ArmModel.Skin(color),casting=ArmModel.Casting(color);
                 bool armor=part==0&&tag==0&&skin||part==1&&tag==2&&(casting||skin);
                 if(model.kind==ArmWeapon.AntiTank)
                     armor|=part==16&&tag==9&&(skin||casting)||part==13&&tag==10&&(casting||color==0xff6f6b68);
                 else armor|=part is 3 or 8 or 13&&skin;
-                if(!armor)return color;
+                if(!armor)return mask.active?mask.ArmBand(side,model.kind,part,tag,color):color;
                 tone=(int)((color&255)*.81f);
             }
             if(finish==SteelFinish.Welded&&model.joins[face] is {} lines){
@@ -157,7 +158,8 @@ namespace Patriot.Walker {
                 }
                 if(best<1)return CabWelds.Bead(Sqrt(best),arc,part+23,1);
             }
-            return 0xff000000u+0x10101u*(uint)tone;
+            if(finish!=SteelFinish.Factory)color=0xff000000u+0x10101u*(uint)tone;
+            return mask.active?mask.Housing(side,color):color;
         }
         static uint Blend(uint a,uint b,float t){
             uint Channel(int h)=>(uint)Round(((a>>h)&255)*(1-t)+((b>>h)&255)*t)<<h;

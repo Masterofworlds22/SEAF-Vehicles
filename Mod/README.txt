@@ -1,10 +1,19 @@
-SEAF Vehicles: Patriot 0.1.21.10
+SEAF Vehicles: Patriot 0.1.21.11
 EXO-45 Patriot for RimWorld 1.7
 Experimental retrofit build
 
-The bolted Gatling laser shoulder now has a straight lower edge on both
-arms. The chin guard sits flush against the chassis. Weapons, armor
-ratings, movement and save data are unchanged from 0.1.21.9.
+Paint
+Select a Patriot and open its upgrade tab, then choose Paint. Start from
+a preset or pick a color using the swatches, RGB sliders or a six-digit
+hex code. Rotate the preview to check both sides. Apply paint saves the
+scheme on this suit. Cancel discards your changes.
+
+Panels and Accent follow Chassis until you change them. Each arm follows
+Panels and each arm stripe follows Accent. Use Match to restore a link.
+Left and right are the pilot's sides. Colors stay with those sockets if
+you swap or remove a weapon. Factory restores the original finish and
+all links. Paint is cosmetic and does not cost materials or interrupt work.
+The presets change colors only. They do not change the fitted weapons.
 
 This build uses the normal Patriot package ID. Keep the regular folder
 outside Mods while testing and load a copy of your colony. To go back,
@@ -296,6 +305,6 @@ drop without refunding the charge. Existing suits stay in place.
 
 Compatibility
 Built for RimWorld 1.7.5041, Harmony 3.0.5.0, Vehicle Framework 1.7.2537,
-Vehicle Physics 1.3.6 and Super Destroyer 0.4.96.1.
+Vehicle Physics 1.3.7 and Super Destroyer 0.4.96.1.
 Combat Extended is optional (tested with 17.8).
 Keep SEAF Vehicles: Patriot enabled in saves containing its contracts or vehicles.

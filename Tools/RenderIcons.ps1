@@ -9,7 +9,7 @@ $w=(Resolve-Path -LiteralPath $Output).Path
 foreach($name in 'Autocannon','AntiTank','GatlingLaser'){
     if(Test-Path -LiteralPath "$w\$name.png"){throw "Icon already exists for $name. Supply a fresh output directory."}
 }
-$names='Access Adapter Approach CabPose CabWelds CaseProfiles DisplayMesh EffectMask Equipment Hardware Lamps LimbEffects Livery Loader PlateBody PlateForms PlateLayout PlateLegs PlateShoulders Pose Raster RigData RoofMount Rotor ShellPaint SteelLayout Stride ArmRig ArmSkin ArmModel'
+$names='Access Adapter Approach CabPose CabWelds CaseProfiles DisplayMesh EffectMask Equipment Hardware Lamps LimbEffects Livery Loader PaintScheme PlateBody PlateForms PlateLayout PlateLegs PlateShoulders Pose Raster RigData RoofMount Rotor ShellPaint SteelLayout Stride ArmRig ArmSkin ArmModel'
 $logic=foreach($name in $names.Split(' ')){Join-Path $src "$name.cs"}
 $inputs=@('namespace Patriot {')
 foreach($entry in @{Armament='ArmWeapon';Retrofit='PlateKit'}.GetEnumerator()){

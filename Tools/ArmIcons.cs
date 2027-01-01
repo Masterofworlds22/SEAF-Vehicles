@@ -15,7 +15,7 @@ namespace Patriot.Walker {
             PrepareSurfaces(pose);
             ProjectPlates(1,pose,ref xmin,ref xmax,ref ymin,ref ymax);
             int margin=2*outline+3;
-            if(xmin<margin||ymin<margin||xmax>=Size-margin||ymax>=Size-margin||DrawPlates(1,pose)==0)
+            if(xmin<margin||ymin<margin||xmax>=Size-margin||ymax>=Size-margin||DrawPlates(1,pose,default)==0)
                 throw new InvalidDataException("Weapon exceeds the icon canvas.");
             // The map pass draws an antenna using the last two projected
             // vertices. An isolated mount has none. Bury it behind the buffer.

@@ -1,5 +1,12 @@
 # SEAF Vehicles version history
 
+## 0.1.21.11 · Individual paint schemes
+
+- Added **Customize → Paint** with a rotating preview, four presets, color swatches, RGB sliders and hex input.
+- The panels and accents follow the chassis. Each arm and stripe can follow its parent or keep a separate color. The suit remembers those choices across weapon changes and save loads.
+- Preserved unpainted suits, bare metal, weapons effects and the original damage shading. Different colors can share a stance without sharing a painted sprite.
+- Updated the test references to Vehicle Physics 1.3.7 and included the Native and Ivory stratagem icons from production 0.1.22.
+
 ## 0.1.21.10 · Bolted Gatling laser shoulders
 
 - Removed the hooked tab from both bolted laser shoulders. The front and side plates now share the same edge construction as the anti-tank cannon.

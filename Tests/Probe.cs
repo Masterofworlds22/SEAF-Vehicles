@@ -1135,7 +1135,7 @@ const string Reload="SEAF_RearmPatriot";
         static int responses;
         static bool TestDown(int button)=>button==0&&press14==1;
         static bool TestUp(int button)=>button==0&&press14==2;
-        static bool TestHeld(int button)=>button==0&&press14==1;
+        static bool TestHeld(int button)=>button==0&&press14 is 1 or 3;
         static void Cursor14(ref Vector2 __result)=>__result=cursor14;
         static IEnumerable<CodeInstruction> ClickSource(IEnumerable<CodeInstruction> source){
             int replaced=0;
@@ -1486,6 +1486,7 @@ const string Reload="SEAF_RearmPatriot";
             Require(!suit.CompUpgradeTree.Upgrading&&Mount(suit,0).Health==0&&Gun(suit).shellCount==13,"inspecting mutated old fit");
         }
         static IEnumerable<int> Run()=>mode switch{
+            _ when mode.StartsWith("hangarpaint")=>PaintChecks(),
             _ when ArmTrial=>ArmTrials(),
             _ when mode.StartsWith("battle")=>ArmorBattles(),
             _ when mode.StartsWith("plates")=>PlateChecks(),

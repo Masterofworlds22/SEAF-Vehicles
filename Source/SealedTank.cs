@@ -19,6 +19,20 @@ namespace Patriot {
         float reserve=-1f;
         CompProperties_FueledTravel factory;
         internal bool steel,seamless,rearm,autoRearm=true;
+        // Per hull, including unoccupied and temporarily empty sockets.
+        internal Walker.PaintScheme Paint;
+        void ExposePaint(){
+            if(Scribe.mode is not (LoadSaveMode.Saving or LoadSaveMode.LoadingVars))return;
+            int Field(string key,int value){
+                Scribe_Values.Look(ref value,key);
+                return Walker.PaintScheme.Valid(value);
+            }
+            var p=Paint;
+            var loaded=new Walker.PaintScheme(Field("seafPaintChassis",p.Chassis),Field("seafPaintPanels",p.Panels),
+                Field("seafPaintAccent",p.Accent),Field("seafPaintLeft",p.LeftArm),Field("seafPaintLeftAccent",p.LeftAccent),
+                Field("seafPaintRight",p.RightArm),Field("seafPaintRightAccent",p.RightAccent));
+            if(Scribe.mode==LoadSaveMode.LoadingVars)Paint=loaded;
+        }
         // Derived from VF's installed node. The in-progress order is separate.
         internal PlateKit plates;
         internal static PlateKit Plates(VehiclePawn v)=>v?.CompFueledTravel is SealedTank tank?tank.plates:PlateKit.None;
@@ -105,6 +119,7 @@ namespace Patriot {
             Scribe_Values.Look(ref automaticRockets,"seafAutoRockets",false);
             ExposeRoofGun();
             ExposeArms();
+            ExposePaint();
             Scribe_Values.Look(ref automaticOrder,"seafAutoOrder",-1);
             if(Scribe.mode==LoadSaveMode.PostLoadInit){
                 // VF serializes an absolute amount. Normalize pre-0.1.7 tanks

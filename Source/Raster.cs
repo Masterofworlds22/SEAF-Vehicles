@@ -120,6 +120,7 @@ namespace Patriot.Walker
                 Reframes++;
             }
             int count=0;
+            var mask=new PaintMask(pose.Paint);
             var ix=rig.Indices;
             for(int mirror=0;mirror<passes;mirror++)
             foreach(ref readonly var section in rig.Sections.AsSpan()){
@@ -161,11 +162,13 @@ namespace Patriot.Walker
                             if(mirror!=0&&parts[idx]==26)parts[idx]=LeftBarrel;
                             if(steel)paint[idx]=SteelLayout.Paint(surface,fixedShell,joint,a.Detail,local,parts[idx],color,pose.Finish,out RGBA[idx]);
                             else {paint[idx]=color;if(pose.Steel)RGBA[idx]=0;}
+                            if(mask.active&&(!steel||(RGBA[idx]&255)==0))
+                                paint[idx]=mask.Stock(side,joint,a.Detail,local,parts[idx],color,paint[idx]);
                         }
                     }
                 }
             }
-            for(int k=0;k<surfaceCount;k++)if(surfaces[k]!=null)count+=DrawPlates(k,pose);
+            for(int k=0;k<surfaceCount;k++)if(surfaces[k]!=null)count+=DrawPlates(k,pose,in mask);
             LastTriangles=count;
             Ink(Math.Max(0,(int)xMin-pad),Math.Min(Size,(int)xMax+pad+1),
                 Math.Max(0,(int)yMin-pad),Math.Min(Size,(int)yMax+pad+1));

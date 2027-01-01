@@ -21,6 +21,12 @@ namespace Patriot.Walker {
         }
     }
 
+    // A worker or cache entry only retains values. Never retain a vehicle,
+    // its upgrade tab or a mutable draft as part of the appearance key.
+    internal readonly record struct PoseAppearance(Loss Damage,Loss Worn,int Heated,LampState Lamps,
+        SteelFinish Finish,bool Chemfuel,bool Service,sbyte Stroke,RoofKit Roof,ArmWeapon Right,ArmWeapon Left,
+        PlateKit Plates,ArmFrame RightFrame,ArmFrame LeftFrame,PaintScheme Paint);
+
     internal sealed partial class Stride {
         internal int Heated;
         // A functional limb at half health needs a spark cutout at its intact
@@ -28,8 +34,9 @@ namespace Patriot.Walker {
         internal Loss Worn;
 
         internal PlateKit Plates;
-        internal (Loss,Loss,int,LampState,SteelFinish,bool,(bool,sbyte,RoofKit,ArmWeapon,ArmWeapon,PlateKit,ArmFrame,ArmFrame)) Appearance=>
-            (Damage,Worn,Heated,Lamps,Finish,Chemfuel,(Supply.installed,Supply.stroke,Roof,Kits[0],Kits[1],Plates,Arms[0].frame,Arms[1].frame));
+        internal PaintScheme Paint;
+        internal PoseAppearance Appearance=>new(Damage,Worn,Heated,Lamps,Finish,Chemfuel,
+            Supply.installed,Supply.stroke,Roof,Kits[0],Kits[1],Plates,Arms[0].frame,Arms[1].frame,Paint);
         internal Vector3 BarrelBase(int i)=>Placed(Spindle(i),rig.Sockets[2]);
         internal Vector3 BarrelTip(int i)=>Placed(Spindle(i),rig.SpindleTip);
     }
