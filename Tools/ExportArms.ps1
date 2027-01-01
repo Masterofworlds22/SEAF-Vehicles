@@ -50,6 +50,8 @@ $harness=$harness.Replace($anchor,@'
 '@)
 $harness=$harness.Replace('[IO.File]::WriteAllText($run,$recipe)',@'
         $recipe=$recipe.Replace('$src=(Resolve-Path -LiteralPath "$studies\..\..\GitHub\SEAF-Vehicles-Armory\Source").Path','$src=$env:EXO31_BASE')
+        # The laser study's generated copy also belongs to the scratch build.
+        $recipe=$recipe.Replace("'Study.cs','Emitter.cs','AntiTank.cs',","'Study.cs','Emitter.cs','Forms.cs','AntiTank.cs',")
         if(!$recipe.Contains('$src=$env:EXO31_BASE') -or !$recipe.Contains('ArmExport') -or !$recipe.Contains('Helical.cs')){throw 'Check the compiler recipe'}
         [IO.File]::WriteAllText($run,$recipe)
 '@)
