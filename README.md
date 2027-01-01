@@ -1,6 +1,6 @@
 # SEAF Vehicles: Patriot
 
-**RimWorld 1.7** · **0.1.21** · **Vanilla and Combat Extended**
+**RimWorld 1.7** · **0.1.22** · **Vanilla and Combat Extended**
 
 [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22** adds the EXO-45 Patriot to Super Destroyer's Galactic War Table. Hire a destroyer, reserve a Patriot in a colonist's loadout and mark an outdoor landing site. One beacon delivers one single-seat exosuit. Keep the entire 3 × 3 landing area clear.
 
@@ -11,7 +11,7 @@
 
 ## What this checkout contains
 
-This is the source for `mow.seafvehicles.patriot` version 0.1.21. See the [version history](CHANGELOG.md) and [build record](build-info.json) for the matching package.
+This is the source for `mow.seafvehicles.patriot` version 0.1.22. See the [version history](CHANGELOG.md) and [build record](build-info.json) for the matching package.
 
 **A clone can compile both assemblies but cannot run as a standalone mod.** The game also needs five model and animation data files, textures and sounds. These are excluded along with game files and third-party binaries. The [player guide](Mod/README.txt) describes a complete packaged installation. Keep the source checkout outside the game's Mods directory.
 

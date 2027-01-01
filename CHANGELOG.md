@@ -1,5 +1,10 @@
 # SEAF Vehicles version history
 
+## 0.1.22 · Patriot command icon
+
+- The ready EXO-45 button now uses the same dark blue background as the GL-21 and AC-8. The incoming call uses Super Destroyer’s matching ivory overlay.
+- The loadout and map icons, game logic and both combat assemblies are unchanged.
+
 ## 0.1.21 · First delivery
 
 - Updated the license to [CC BY-NC-ND 4.0 with additional permissions](LICENSE) on 1 January 2027. The game files are unchanged.

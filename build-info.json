@@ -1,13 +1,13 @@
 {
-  "version": "0.1.21",
+  "version": "0.1.22",
   "packageId": "mow.seafvehicles.patriot",
-  "archive": "mow.seafvehicles.patriot-0.1.21-RW1.7.zip",
-  "archiveSha256": "144885d82f7596f20b3de5a98fdbcaa2412cbc7674b18841b67170bbec3904c1",
+  "archive": "mow.seafvehicles.patriot-0.1.22-RW1.7.zip",
+  "archiveSha256": "be7bae6e2b4f94f3a722741f617422bceca062d56dda45431b819d67a96ff566",
   "rimworld": "1.7.5041 rev1065",
   "sdk": "6.0.202",
   "compilerSha256": "33b1337b694dc86af59e2a5c0ea8fd52c98da3a0fc06b84c1da098f9c52b612d",
   "sourceSha256": "7645b3548c7e2bd364a90dce9c0fe6788c87f6d1c1b320ba8967ba35e4f8817d",
-  "modTextSha256": "80d8fc93806d945418e641268a2555e685d2537c6e9efc3c503d98509a417c71",
+  "modTextSha256": "994f5c16b185b6e0511a7f45204c559881fca178bb4d521fe98b7b6a3c8c5927",
   "symbolDirectory": "Build/{backend}",
   "backends": {
     "Vanilla": {
@@ -30,5 +30,9 @@
   "vehiclePhysics": "1.3.5",
   "vehiclePhysicsSha256": "344352d79fe86060cc35a50c002d92b2702c8cbff8d1154c34f0df4f3a425164",
   "superDestroyerArchiveSha256": "1681917d9aebd44c61f7293c5d4cd4fa4926f7973b6c717321374d3bc29f529b",
-  "superDestroyerWorkshopManifestSha256": "43b76c2c31e9b00b3cac8b01ad3fa1db1fd84940da620538a333a1b91e443cd4"
+  "superDestroyerWorkshopManifestSha256": "43b76c2c31e9b00b3cac8b01ad3fa1db1fd84940da620538a333a1b91e443cd4",
+  "commandTextures": {
+    "Common/Textures/UI/Phases/Ivory/Patriot45.png": "129f6681de007b02a688ad1d9e66acae1c9b2f89be4a1aa5724e57fb77214140",
+    "Common/Textures/UI/Phases/Native/Patriot45.png": "9178584ca16b269f2296f8a2865b70af65c34fe716cac94be91b4c34035a5563"
+  }
 }
