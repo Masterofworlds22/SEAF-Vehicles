@@ -1,7 +1,7 @@
 {
-  "version": "0.1.21.5",
-  "checkpoint": "armament31-local",
-  "parentCommit": "c17a19dde29ee451aee219b15286ec9fd50716cf",
+  "version": "0.1.21.6",
+  "checkpoint": "shoulder32-local",
+  "parentCommit": "084ff9e6a4ffab8b36df04395722702f9b86602d",
   "packageId": "mow.seafvehicles.patriot",
   "baseCommit": "a67b0cd697677e3ab78c1e3719730d2f86cfd690",
   "baseArchiveSha256": "09e587adb33cb75943eeb8bdc2d968d0c33cd3e2375a38d0d77ad0513c94a545",
@@ -9,10 +9,10 @@
   "sdk": "6.0.202",
   "compilerSha256": "33b1337b694dc86af59e2a5c0ea8fd52c98da3a0fc06b84c1da098f9c52b612d",
   "sourceSha256": "0d5f981ada5906e3cfc9b0e68ce14e7412f2c0164531d86a3a0ac7a5b6254fba",
-  "modTextSha256": "4c9f9055087fe5a9aca9d2bb9ad35e94c5f923bec0ebecfc404ec7ba8b321c35",
+  "modTextSha256": "df0fa160d4f25be1a490a530d3d5c81ff5c2c2da09173a69367c0a033dd8fe45",
   "trialSourceSha256": "8a6438cde400af35266054b392001917bbe5c5e20aaab5b388ec205e656984ee",
-  "trialReceiptSha256": "b70e0ade0eede82c32947578b0797567eeaa93e153dca4136955262ce0373b44",
-  "trialStageSha256": "a7255965530c916b85979d253477bfd63499262b65b2c02d05e51922a624ec51",
+  "trialReceiptSha256": "00abe9c3a58a81138cb51fcdb425f90ab436b36c5b1aa5a51dfcb025b0330486",
+  "trialStageSha256": "15230a243c7706f1595ee2e198a4529b676da72d6fcdf3754781803aecaf6309",
   "appendSources": [
     "Adapter.cs",
     "ShellPaint.cs",
@@ -81,16 +81,16 @@
       "P45_RearmFeedInLatch.wav": "9cd199b56c92a87511597b2fa096afcbcbe30f55abd8c02346666198d60aadbe"
     }
   },
-  "archiveSha256": "ed4e97668d9ce101e061a483c36613e51c79e5c4187770a967c5de6d8d9e6ef8",
+  "archiveSha256": "4d23866812d5393ad7ae6bbdd9147d9a9e7b0f41eb8d56996e2ce2eaeaa87d2a",
   "armament": {
     "meshes": {
       "Model/auto.bin": "508cd1fdb3068406322adabf476604b9b75306cf83b37b4d926c00c6f5525ebc",
       "Model/brace.bin": "751ac8ada9103b97f75dcdea39e4c4d12919c9c9de0bae8bbe30c22c62db38a6",
       "Model/laser.bin": "b64f4a0f2facd174ab03be5b49a9aeef67f711731dbafb433209f30037656398",
-      "Model/tank.bin": "e203d0f98f66bea12d75edfc107ea058a131aceaa3a94dfac53570859decdb40"
+      "Model/tank.bin": "71c0aabb309ad9be478943a8a4505115d5ce8b0ea9d39a72e8daf16ca161422f"
     },
     "icons": {
-      "Common/Textures/UI/Patriot/Arms/AntiTank.png": "5c237aff07a2a0dc6679d4e8098daa9d55087009954c667d02a67ce65d7d3674",
+      "Common/Textures/UI/Patriot/Arms/AntiTank.png": "6af1c940541c8c6df52c02fce2da08d8b3ac7bb6d33f05fe05a83932c90e61f6",
       "Common/Textures/UI/Patriot/Arms/Autocannon.png": "97e881153cc3930e8f1dcab2a1d0986a7f07676adf0f355cd64d2c357ae4ea37",
       "Common/Textures/UI/Patriot/Arms/GatlingLaser.png": "5988bbc6ab3006869376be5cfda0ebd5d77c15d92923f19cba32d0e62ef913ae"
     },

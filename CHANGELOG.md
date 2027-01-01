@@ -1,5 +1,11 @@
 # SEAF Vehicles version history
 
+## 0.1.21.6 · Anti-tank shoulder
+
+- Widened the anti-tank shoulder over the receiver and gave it a steep outer taper. The rear shelf and the gun’s original pivots stay in place.
+- Fitted both armor kits to the wider shoulder. The bolted side plate now meets the front plate along one edge, removing the hook under the front corner.
+- Updated the anti-tank upgrade icon. The Vanilla and Combat Extended assemblies are unchanged from 0.1.21.5.
+
 ## 0.1.21.5 · Experimental arm weapons
 
 - Fit Emancipator twin autocannons, anti-tank cannons or Gatling lasers to either arm after installing Rearm. Retain the original factory loadout and use the same sockets and damage zones.

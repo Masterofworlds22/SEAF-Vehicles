@@ -1,8 +1,8 @@
 # SEAF Vehicles: Patriot
 
-**RimWorld 1.7** · **0.1.21.5 · Experimental arm weapons** · **Vanilla and Combat Extended**
+**RimWorld 1.7** · **0.1.21.6 · Experimental arm weapons** · **Vanilla and Combat Extended**
 
-This experimental build follows [Armor 17](https://github.com/Masterofworlds22/SEAF-Vehicles/commit/c17a19dde29ee451aee219b15286ec9fd50716cf). The package ID remains `mow.seafvehicles.patriot`. The [build record](build-info.json) identifies both assemblies and the matching local package.
+This build updates the anti-tank shoulder and armor from [the first experimental arm build](https://github.com/Masterofworlds22/SEAF-Vehicles/commit/084ff9e6a4ffab8b36df04395722702f9b86602d). The package ID remains `mow.seafvehicles.patriot`. The [build record](build-info.json) identifies both assemblies and the matching local package.
 
 [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22** adds the EXO-45 Patriot to Super Destroyer's Galactic War Table. Hire a destroyer, reserve a Patriot in a colonist's loadout and mark an outdoor landing site. One beacon delivers one single-seat exosuit. Keep the entire 3 × 3 landing area clear.
 

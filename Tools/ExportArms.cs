@@ -57,7 +57,13 @@ namespace Patriot.Walker {
                  int id=q.joint>=100?20+q.joint%10:q.joint-40-20*side;
 #endif
                  w.Write(id);w.Write(q.until-q.first);w.Write(q.end-q.index);
-                 w.Write(MemoryMarshal.AsBytes(mesh.vertices.AsSpan(q.first,q.until-q.first)));
+                 var points=mesh.vertices.AsSpan(q.first,q.until-q.first);
+#if TANK
+                 if(stage!=0){
+                    foreach(var p in points)Vec(w,PlateLayout.CannonGuard(p));
+                 }else
+#endif
+                 w.Write(MemoryMarshal.AsBytes(points));
                  for(int i=q.index;i<q.end;i++){
                     var t=mesh.triangles[i];
                     w.Write(checked((ushort)(t.a-q.first)));

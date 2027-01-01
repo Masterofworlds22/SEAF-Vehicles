@@ -1,6 +1,9 @@
-SEAF Vehicles: Patriot 0.1.21.5
+SEAF Vehicles: Patriot 0.1.21.6
 EXO-45 Patriot for RimWorld 1.7
 Experimental retrofit build
+
+The anti-tank cannon has a wider shoulder and a straight lower edge on
+the bolted side plate. Combat and save data are unchanged from 0.1.21.5.
 
 This build uses the normal Patriot package ID. Keep the regular folder
 outside Mods while testing and load a copy of your colony. To go back,
