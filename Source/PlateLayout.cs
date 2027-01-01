@@ -79,8 +79,6 @@ namespace Patriot.Walker {
                 if(!bolted)FrontCap();
                 Chin();
                 Finish(1,Loss.Hull);
-                Skirt();
-                Finish(0,Loss.Hips);
                 for(hand=-1;hand<=1;hand+=2){
                     if(bolted)SplitBrow();
                     Cheek();

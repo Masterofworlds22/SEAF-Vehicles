@@ -29,22 +29,21 @@ namespace Patriot.Walker {
                         Slab(bar,Grille,0x7c8086u,.054f,.016f,(-.284f,-.052f),(.284f,-.052f),(.235f,.049f),(-.235f,.049f));
                     }
                 }
-                // Upper face stays under the grille. A separate tapered plate rides the hips.
+                // Tie the guard into the grille and rake the lower edge clear of the knees.
                 Slab(face,Sill,bolted?0x68655eu:0x50545au,.094f,.017f,
-                        (-.330f,2.527f),(.330f,2.527f),(.252f,2.458f),(-.252f,2.458f));
-            }
-            void Skirt(){
-                var returnPlate=new Board(new V(dx,0,1.947f),X,Y,Z);
-                Slab(returnPlate,Return,0x34363a,.116f,.024f,(-.18f,.315f),(.18f,.315f),(.18f,1.248f),(-.18f,1.248f));
-                // Cab artwork sits 0.035 left of the hip pivot. Match it at rest.
-                var drop=new Board(dx*X+1.233f*Y+2.373f*Z,X,-Z+.032f*Y,V.Normalize(Y+.032f*Z));
+                    (-.330f,2.527f),(.330f,2.527f),(.252f,2.458f),(-.252f,2.458f));
+                Slab(face.Shift(-.095f),Return,0x34363a,.186f,.016f,
+                    (-.335f,2.494f),(.335f,2.494f),(.266f,2.340f),(-.266f,2.340f));
+                var chin=new Board(new V(dx,1.245f,2.525f),X,-Z+.45f*Y,V.Normalize(Y+.45f*Z));
                 if(bolted){
-                    var skirt=Slab(drop,Apron,0x706c64,.066f,.030f,(-.264f,0),(.264f,0),(.252f,.801f),(.166f,1.005f),(-.166f,1.005f),(-.252f,.801f));
-                    Bolts(skirt,.062f,(-.141f,.17f),(.141f,.17f));
-                    Stencil(skirt,ochre,(-.168f,.760f),(.168f,.760f),(.135f,.862f),(-.135f,.862f));
+                    var guard=Slab(chin,Apron,0x706c64,.066f,.023f,
+                        (-.374f,0),(.374f,0),(.483f,.044f),(.457f,.119f),(.329f,.224f),(-.329f,.224f),(-.457f,.119f),(-.483f,.044f));
+                    Bolts(guard,.057f,(-.319f,.100f),(.319f,.100f));
+                    Stencil(guard,ochre,(-.196f,.069f),(.196f,.069f),(.165f,.158f),(-.165f,.158f));
                 }else{
-                    var skirt=Slab(drop,Apron,0x5b6065,.074f,.045f,(-.272f,0),(.272f,0),(.203f,.902f),(.126f,1.052f),(-.126f,1.052f),(-.203f,.902f));
-                    Stencil(skirt,band,(-.162f,.753f),(.162f,.753f),(.11f,.864f),(-.11f,.864f));
+                    var guard=Slab(chin,Apron,0x5b6065,.074f,.030f,
+                        (-.409f,0),(.409f,0),(.492f,.04f),(.39f,.161f),(.277f,.224f),(-.277f,.224f),(-.39f,.161f),(-.492f,.04f));
+                    Stencil(guard,band,(-.249f,.067f),(.249f,.067f),(.20f,.16f),(-.20f,.16f));
                 }
             }
             void Cheek(){

@@ -24,9 +24,9 @@ These projects have their own terms. This repository includes SEAF Vehicles inte
 
 ## Experimental arm recordings
 
-The private 0.1.21.5 and 0.1.21.6 playtests use a locally supplied Emancipator model and a sampled walker stagger animation. The model data and animation remain outside this repository. The exporter and sampler do not grant any rights to the inputs or derived game content.
+The private 0.1.21.5 to 0.1.21.7 playtests use a locally supplied Emancipator model and a sampled walker stagger animation. The model data and animation remain outside this repository. The exporter and sampler do not grant any rights to the inputs or derived game content.
 
-The private 0.1.21.5 and 0.1.21.6 playtests use edited motor recordings by [jasonLON](https://freesound.org/people/jasonLON/sounds/125401/) and [onursamli](https://freesound.org/people/onursamli/sounds/846905/). The local source record identifies both as [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The remaining game recordings, including the LAS-12 layers, retain their respective owners' rights. The supplied IS-2 firing sample is for private testing. Its origin and redistribution rights have not been verified. Obtain clearance or substitute appropriate material before sharing a playable build.
+The private 0.1.21.5 to 0.1.21.7 playtests use edited motor recordings by [jasonLON](https://freesound.org/people/jasonLON/sounds/125401/) and [onursamli](https://freesound.org/people/onursamli/sounds/846905/). The local source record identifies both as [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The remaining game recordings, including the LAS-12 layers, retain their respective owners' rights. The supplied IS-2 firing sample is for private testing. Its origin and redistribution rights have not been verified. Obtain clearance or substitute appropriate material before sharing a playable build.
 
 ## Runtime assets
 

@@ -1,5 +1,10 @@
 # SEAF Vehicles version history
 
+## 0.1.21.7 · Chassis-mounted chin armor
+
+- Shortened and widened both chin guards and tucked the mounting bracket under the grille. The plate follows the chassis when the pilot turns while walking.
+- The guard now comes off with the damaged hull. Damage to the hips alone leaves it in place. Armor ratings, movement and saved data stay the same.
+
 ## 0.1.21.6 · Anti-tank shoulder
 
 - Widened the anti-tank shoulder over the receiver and gave it a steep outer taper. The rear shelf and the gun’s original pivots stay in place.
