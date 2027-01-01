@@ -30,11 +30,11 @@ namespace Patriot {
     // Both views use the same fitted equipment. Keep paint out of the
     // grayscale hit-test key so editing one color never rebuilds six layers.
     internal readonly record struct WorkshopFit(ArmWeapon right,ArmWeapon left,RoofKit roof,
-        bool tank,bool service,SteelFinish finish,PlateKit plates) {
+        bool tank,bool service,SteelFinish finish,PlateKit plates,int factoryId) {
         internal static WorkshopFit Read(SealedTank suit)=>new(suit.Installed(0),suit.Installed(1),
-            suit.Station,suit.Chemfuel,suit.rearm,Finishes.Visible(suit.steel,suit.seamless),SealedTank.Plates(suit.Vehicle));
+            suit.Station,suit.Chemfuel,suit.rearm,Finishes.Visible(suit.steel,suit.seamless),SealedTank.Plates(suit.Vehicle),suit.factoryId);
         internal Stride Pose(RigData data,float yaw,float tilt){
-            var pose=new Stride(data,0,0,yaw){Chemfuel=tank,Finish=finish,Plates=plates};
+            var pose=new Stride(data,0,0,yaw){Chemfuel=tank,Finish=finish,Plates=plates,FactoryId=factoryId};
             pose.Kits[0]=right;pose.Kits[1]=left;
             pose.SetSupply(service);
             pose.SetRoof(roof);

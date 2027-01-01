@@ -105,7 +105,9 @@ namespace Patriot
         internal void Kick(int arm,int tick)=>lastKick[arm]=tick;
         internal void ClearKick(int arm)=>lastKick[arm]=-100;
         internal void RefreshArms(){
-            bool changed=false;
+            int id=((SealedTank)Input.Vehicle.CompFueledTravel).factoryId;
+            bool changed=Pose.FactoryId!=id;
+            Pose.FactoryId=id;
             for(int i=0;i<2;i++){
                 var weapon=Input.Kind(i);
                 if(Pose.Kits[i]==weapon)continue;
@@ -197,6 +199,7 @@ namespace Patriot
             Pose.Tick(p.x,p.z,Input.Heading,(Input.Targeted||free)?new P(t.x,t.z):null,
                 Stride.Wrap(g.TurretRotation-g.TurretRotationTargeted),Stride.Wrap(r.TurretRotation-r.TurretRotationTargeted),
                 Input.Targeted?Stride.PlateHeight:Stride.Height,Input.Moving,beacon);
+            if(Pose.FactoryId==55)Cab.shieldFacing=Mathf.Repeat(Pose.ModelHeading,360);
             GaitSpeed.Update(Input.Vehicle,Pose);
             Steam(0,tick);Steam(1,tick);
             // Cross-check the actual ordered point against VF's current rotation
@@ -237,7 +240,11 @@ namespace Patriot
                 Pose.Finish=finish;Pose.Chemfuel=chemfuel;Pose.Plates=plates;revision++;
             }
             RefreshArms();
-            if(Pose.SetSupply(tank?.rearm==true,tank?.Service?.Extension??0))revision++;
+            bool oldFit=Pose.Supply.installed;
+            if(Pose.SetSupply(tank?.rearm==true,tank?.Service?.Extension??0)){
+                if(Pose.FactoryId==49&&oldFit!=Pose.Supply.installed)Pose.PositionArms();
+                revision++;
+            }
             if(Pose.SetRoof(tank?.Station??RoofKit.Empty))revision++;
             var lamps=Pose.LightsFor(Scene.LampsPowered(Input.Vehicle));
             if(lamps!=Pose.Lamps){Pose.Lamps=lamps;revision++;}

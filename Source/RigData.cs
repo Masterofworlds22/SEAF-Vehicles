@@ -70,7 +70,7 @@ namespace Patriot.Walker
         readonly float[] limp;
         readonly Vector3[] tilts,steps;
         readonly Vector2[] timing;
-        static T[] Read<T>(BinaryReader r,int n) where T:unmanaged {
+        internal static T[] Read<T>(BinaryReader r,int n) where T:unmanaged {
             var items=new T[n];
             var bytes=MemoryMarshal.AsBytes(items.AsSpan());
             while(bytes.Length>0) {
@@ -83,6 +83,7 @@ namespace Patriot.Walker
         public RigData(string path):this(path,true){}
         internal RigData(string path,bool loadAtlas){
             IndexWeapons(path);
+            factory=new Lazy<FactoryRig>(()=>new FactoryRig(this,path));
             string stagger=Path.Combine(path,"brace.bin");
             if(File.Exists(stagger)){
                 using var stream=new BinaryReader(File.OpenRead(stagger));

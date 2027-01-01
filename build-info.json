@@ -1,18 +1,18 @@
 {
-  "version": "0.1.21.11",
-  "checkpoint": "paint39-local",
-  "parentCommit": "f4cf59f35fcec20791b9c03305e865c111d89277",
+  "version": "0.1.21.12",
+  "checkpoint": "factory40-local",
+  "parentCommit": "bd2dba59b3cd6fc15709d9157a1f85fe951569e4",
   "packageId": "mow.seafvehicles.patriot",
   "baseCommit": "a67b0cd697677e3ab78c1e3719730d2f86cfd690",
   "baseArchiveSha256": "09e587adb33cb75943eeb8bdc2d968d0c33cd3e2375a38d0d77ad0513c94a545",
   "rimworld": "1.7.5041 rev1065",
   "sdk": "6.0.202",
   "compilerSha256": "33b1337b694dc86af59e2a5c0ea8fd52c98da3a0fc06b84c1da098f9c52b612d",
-  "sourceSha256": "056c2211e6c64db882bcb31d361a69c8aaddda307468d5958b793ca14f7cc8ac",
-  "modTextSha256": "9a21cbf390b92ca26f7f95de8f3dccb11bed6554fe274655afa87bf392aae62c",
-  "trialSourceSha256": "43e68f731b3a63b42fa2a441872c5013ed9e82b4729aa0e6f30162ab0da2b5ca",
-  "trialReceiptSha256": "cd3d86d95287f21ebaa917ef95a0c3bf1159c5848dc6764663b13eed4c944f0b",
-  "trialStageSha256": "c1d097175ad93adbe8faeaa97e44a91d4aa4fc019007b027d6991b4b6b80136c",
+  "sourceSha256": "3725e96b4e037ae54cd20b7cfa7b0d4f6ca8e9cc6dc18c05300964393f246f66",
+  "modTextSha256": "7048eab397827d2d31ab8732ccae769df5766df82bfe6406f1f6eea6c5faf370",
+  "trialSourceSha256": "9c851a30fcdbd2536124d7f1c95bd1ac62872dd887a5f4eb26b8f5a76235877f",
+  "trialReceiptSha256": "162c20b636ebcded9527d3260c505a63a423d500abc9479d05ec8a6c33aabd23",
+  "trialStageSha256": "ccc6f4c6b4e42c187af57fbe3db570c2ca8badf4bdcf198c29bd62f1a7b6eacb",
   "appendSources": [
     "Adapter.cs",
     "ShellPaint.cs",
@@ -32,15 +32,15 @@
     "Plume.cs",
     "Armament.cs"
   ],
-  "probeSha256": "c10e09b0e8bbd78f39383bc5eb90fabef0d69848d22b881ce49ceaebefaac36d",
+  "probeSha256": "f029cc624e86b6970c38466a6b65be457e7849eceb1511491735c4fd7987c427",
   "backends": {
     "Vanilla": {
       "superDestroyer": "0.4.96.1",
       "superDestroyerSha256": "728100fc579e06f87d12a4670a166244d0cb401468600f4eee710a96538bd706",
       "referenceCount": 195,
       "referencesSha256": "6b943e1eedf97798d42658e6e8dd158d707664a4aaba0495c466ab2ffc7f27b1",
-      "dllSha256": "3603058b7d2c28cd69deb638d804d390f43635e80d57640f76d84d6cd1571371",
-      "probeDllSha256": "8511da5e00a228a550dc454dfa8eba95033c9a3d2f2ae83db88a562b820a6e88"
+      "dllSha256": "d56d21e1151875371cbca7fac0c8d6a0870a7c18d67a6b898521a1df3ffeb005",
+      "probeDllSha256": "4e483e6ef42ac3e1581897bbd6d3849a8d2b501d73131e965736ba458c3cf33c"
     },
     "CE": {
       "superDestroyer": "0.4.96.1",
@@ -49,8 +49,8 @@
       "combatExtendedSha256": "7c2b02aaadba7b26ff6020a0ae2eee6e3d12d58dc8815625f91ccce8f4f2eb46",
       "referenceCount": 196,
       "referencesSha256": "74092a350380571c278aa20d7dfd7bc8d3fb4bdccdf35cfca724f77cc4801fb5",
-      "dllSha256": "d4b8cd795120913cf3800153c18d1620606fab9bf0347c8b062eeecced7fd89f",
-      "probeDllSha256": "59b0aad971e954b37410974655aad72fdb5beaee3bf674442efafc89770f5a6a"
+      "dllSha256": "8402c0bf2fd848e56abd4bc42ecafba1c16c6ab3bbc241e0b43e6bd371684b24",
+      "probeDllSha256": "2aa1c21c6a0d447a59ef7484852c3f1a45a2b29a2fbf2d47c4a346c96d4f46ba"
     }
   },
   "vehiclePhysics": "1.3.7",
@@ -81,7 +81,7 @@
       "P45_RearmFeedInLatch.wav": "9cd199b56c92a87511597b2fa096afcbcbe30f55abd8c02346666198d60aadbe"
     }
   },
-  "archiveSha256": "3dae5fc3b19cbb26dc2bc0dd9cfdd27bfc7f4ce378a978eae2c9224f71277d22",
+  "archiveSha256": "550a69379594d86f40861545fbe30227cf4943c1b692a023fdcaf3c5b5bf49c7",
   "armament": {
     "meshes": {
       "Model/auto.bin": "508cd1fdb3068406322adabf476604b9b75306cf83b37b4d926c00c6f5525ebc",
@@ -97,5 +97,42 @@
     "soundDefs": 94,
     "clips": 120,
     "audioInputsSha256": "c99601a3ec4d2872581b7f518cacbd6a4c2ff02c81193a766cab0315bed34253"
+  },
+  "factoryLoadouts": {
+    "models": [
+      45,
+      49,
+      51,
+      55
+    ],
+    "addedAssets": {
+      "Common/Textures/UI/Breakthrough55.png": "60b478ed70adee15d5be4fde0ffce8feab93e5609bb9474ef8c74448fc821491",
+      "Common/Textures/UI/Emancipator49.png": "76a8724210ef018f5963edf32312aa6d7e92944e333a2024bf9fe7ff9b31dc9e",
+      "Common/Textures/UI/Lumberer51.png": "349137664a730542d29ca4d1df8de210cb9c2d7452b732957cbbdb42826beb8b",
+      "Common/Textures/UI/Patriot/Factory/EXO49.png": "ca8cd2721ea107e770acf21c8cfd15207d41b4be6d5167089712e2628031b5a0",
+      "Common/Textures/UI/Patriot/Factory/EXO51.png": "43b2476b7c8250e58dfef58d45a315d7e53e933e32a9924ce102b2500c21c933",
+      "Common/Textures/UI/Patriot/Factory/EXO55.png": "27a9a79ea9d69f7a95c4e887c682a3277a180273825f4953c194b6e4769474ec",
+      "Common/Textures/UI/Patriot/Factory/Flak.png": "474467e4be733a6ab1e7ef99c7955fed7d0fca2774453f427120196331f2f5de",
+      "Common/Textures/UI/Patriot/Factory/Lumberer.png": "0c0ecef2f6044ba0f0addbd0b40c6e1ac8e00c083ca23687165688ebc164b25e",
+      "Common/Textures/UI/Patriot/Factory/Shield.png": "57c9688dbfa4efcfd187be60d7b6d3e007e60324feaad8ed754a1c91965adfd5",
+      "Common/Textures/UI/Patriot/Factory/Torch.png": "21616c9600f1d79a35f19db83d2ac2ca3e8c57f7150e18e4d6786143eba3e260",
+      "Common/Textures/UI/Phases/Ivory/Breakthrough55.png": "7073a2e4cc08e5606d02162bf0e108d374b45be6f4659272cb40dc7afefc2ef5",
+      "Common/Textures/UI/Phases/Ivory/Emancipator49.png": "e7d35e62526641096a0303058d87256a6edcf1c33e932bf1b406b14a39505e84",
+      "Common/Textures/UI/Phases/Ivory/Lumberer51.png": "be183d77474c8a7d9a0359b87410d81f1a9af979ddd0d75ad4b2d4b6880d9b1f",
+      "Common/Textures/UI/Phases/Native/Breakthrough55.png": "f84c8e2a53b3d9f3734e940d2d9cde79c84ed71a80fba5daa7aa1c903e5d52ab",
+      "Common/Textures/UI/Phases/Native/Emancipator49.png": "fbc91bfd2028055a6b9316d0120687c38cf5f28b0bf9b1aad1d574225f7189f2",
+      "Common/Textures/UI/Phases/Native/Lumberer51.png": "4e61ead7462336275a8c4d7d45c95d38e654523a33a5cc4683fea5536510a535",
+      "Common/Textures/UI/White/Breakthrough55.png": "5ee934cec1d6bf5c76dcd3f073b0c666e9be8b365715fd2250b158f3c342ae41",
+      "Common/Textures/UI/White/Emancipator49.png": "86e800d5d8208b4fe217c4a9222d5d6d6eec456665837b37d985f51d4dcd1dd0",
+      "Common/Textures/UI/White/Lumberer51.png": "65b1bfa99bfccc3f1c0d8b645c725311ddc8df443231281544ff69f3a24b4ed9",
+      "Model/BreakthroughFlak.arm": "c8bee0211b8a2184f6533da1eebe557a942ce993462c41fd94b866881a62d9a4",
+      "Model/BreakthroughShield.arm": "33e014430ba2e44acfea8c0b1ccc3b13864dbf6d8a6c6f5955e0785a5e70eeee",
+      "Model/Chassis.motion": "24843dea3197a764f6a05d0248c4e031cccbd269a646746b9c41dc6743564540",
+      "Model/EmancipatorLeft.arm": "f827cc2da0b28a4ea2f898c87161b3e408a1cdc48c33a2e46f888daf59dc9452",
+      "Model/EmancipatorRight.arm": "7d670b62df55d10c54b256096b6a8115e1b1d6e3a440361eaa5de175f491e37b",
+      "Model/Factory.motion": "5a82b580979de5e3b4eb77f0bccdb856e074862f3fbc38b888bd12a2c4625a16",
+      "Model/LumbererCannon.arm": "4593ecb128c4dc1d16067592ff0523db0e039dffb10eccbe549646f81691d707",
+      "Model/LumbererTorch.arm": "0d613edffe4946bb3aec48510bacffa58e538dfdee47bb1f6a32e87383b2eb29"
+    }
   }
 }

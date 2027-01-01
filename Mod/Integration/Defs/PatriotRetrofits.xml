@@ -143,7 +143,7 @@
         <slot>LeftArm</slot><caption>Gatling</caption><order>10</order>
         <label>Left Gatling</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li></replaces>
+        <replaces><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftMissiles</li></replaces>
         <description>Mount a Gatling on the left. New weapons arrive empty. Haulers load them while parked. Stowed weapons keep their ammunition. Changing the loadout leaves socket damage in place.</description>
         <icon>Things/Item/Equipment/WeaponRanged/Minigun</icon>
         <work>2100</work>
@@ -159,7 +159,7 @@
         <slot>RightArm</slot><caption>Missiles</caption><order>20</order>
         <label>Right missile pod</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li></replaces>
+        <replaces><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightGatling</li></replaces>
         <description>Mount a missile pod on the right. New weapons arrive empty. Haulers load them while parked. Stowed weapons keep their ammunition. Changing the loadout leaves socket damage in place.</description>
         <icon>Things/Item/Equipment/WeaponRanged/RocketLauncher</icon>
         <work>2100</work>
@@ -175,7 +175,7 @@
         <slot>LeftArm</slot><caption>No arm</caption><order>0</order>
         <label>Empty left socket</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li></replaces>
+        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftMissiles</li></replaces>
         <description>Leave the left socket empty. Stowed weapons keep their ammunition. Changing the loadout leaves socket damage in place.</description>
         <icon>UI/Designators/Deconstruct</icon>
         <work>2100</work>
@@ -191,7 +191,7 @@
         <slot>RightArm</slot><caption>No arm</caption><order>0</order>
         <label>Empty right socket</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li></replaces>
+        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightGatling</li></replaces>
         <description>Leave the right socket empty. Stowed weapons keep their ammunition. Changing the loadout leaves socket damage in place.</description>
         <icon>UI/Designators/Deconstruct</icon>
         <work>2100</work>
@@ -207,7 +207,7 @@
         <slot>LeftArm</slot><caption>Autocannon</caption><order>30</order>
         <label>Left twin autocannon</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li></replaces>
+        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftMissiles</li></replaces>
         <description>The barrels alternate for two shots per second. Haulers load the empty 75-round magazine with Patriot autocannon shells. Explosions can injure allies.</description>
         <icon>UI/Patriot/Arms/Autocannon</icon>
         <work>3400</work>
@@ -229,7 +229,7 @@
         <slot>RightArm</slot><caption>Autocannon</caption><order>30</order>
         <label>Right twin autocannon</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li></replaces>
+        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightGatling</li></replaces>
         <description>The barrels alternate for two shots per second. Haulers load the empty 75-round magazine with Patriot autocannon shells. Explosions can injure allies.</description>
         <icon>UI/Patriot/Arms/Autocannon</icon>
         <work>3400</work>
@@ -251,7 +251,7 @@
         <slot>LeftArm</slot><caption>Anti-tank</caption><order>40</order>
         <label>Left anti-tank cannon</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftGatlingLaser</li></replaces>
+        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftMissiles</li></replaces>
         <description>Fires one armor-piercing shell every 2.5 seconds. Each shot stops the suit for a second. Haulers reload the six-round drum. Explosions can injure allies.</description>
         <icon>UI/Patriot/Arms/AntiTank</icon>
         <work>3900</work>
@@ -273,7 +273,7 @@
         <slot>RightArm</slot><caption>Anti-tank</caption><order>40</order>
         <label>Right anti-tank cannon</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightGatlingLaser</li></replaces>
+        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightGatling</li></replaces>
         <description>Fires one armor-piercing shell every 2.5 seconds. Each shot stops the suit for a second. Haulers reload the six-round drum. Explosions can injure allies.</description>
         <icon>UI/Patriot/Arms/AntiTank</icon>
         <work>3900</work>
@@ -295,7 +295,7 @@
         <slot>LeftArm</slot><caption>Laser</caption><order>50</order>
         <label>Left Gatling laser</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li></replaces>
+        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftMissiles</li></replaces>
         <description>Fires one beam at a time and accelerates to 15 pulses per second. After 75 pulses, the heat sink needs four seconds to cool. Uses no ammunition.</description>
         <icon>UI/Patriot/Arms/GatlingLaser</icon>
         <work>4400</work>
@@ -317,7 +317,7 @@
         <slot>RightArm</slot><caption>Laser</caption><order>50</order>
         <label>Right Gatling laser</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li></replaces>
+        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatling</li></replaces>
         <description>Fires one beam at a time and accelerates to 15 pulses per second. After 75 pulses, the heat sink needs four seconds to cool. Uses no ammunition.</description>
         <icon>UI/Patriot/Arms/GatlingLaser</icon>
         <work>4400</work>
@@ -395,6 +395,38 @@
           <ComponentIndustrial>4</ComponentIndustrial>
           <Plasteel>20</Plasteel>
         </ingredients>
+      </li>
+      <li Class="Patriot.ExoNode">
+        <key>SEAF_LeftMissiles</key>
+        <slot>LeftArm</slot><caption>Missiles</caption><order>20</order>
+        <label>Left missile pod</label>
+        <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
+        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li></replaces>
+        <description>Mount a missile pod on the left. New weapons arrive empty. Haulers load them while parked. Stowed weapons keep their ammunition. Changing the loadout leaves socket damage in place.</description>
+        <icon>Things/Item/Equipment/WeaponRanged/RocketLauncher</icon>
+        <work>2100</work>
+        <gridCoordinate>(12, 22)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.ArmFit"><side>1</side><weapon>Rockets</weapon></li>
+        </upgrades>
+      </li>
+      <li Class="Patriot.ExoNode">
+        <key>SEAF_RightGatling</key>
+        <slot>RightArm</slot><caption>Gatling</caption><order>10</order>
+        <label>Right Gatling</label>
+        <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
+        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li></replaces>
+        <description>Mount a Gatling on the right. New weapons arrive empty. Haulers load them while parked. Stowed weapons keep their ammunition. Changing the loadout leaves socket damage in place.</description>
+        <icon>Things/Item/Equipment/WeaponRanged/Minigun</icon>
+        <work>2100</work>
+        <gridCoordinate>(28, 22)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.ArmFit"><side>0</side><weapon>Gun</weapon></li>
+        </upgrades>
       </li>
     </nodes>
   </Vehicles.UpgradeTreeDef>

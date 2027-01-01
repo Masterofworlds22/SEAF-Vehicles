@@ -76,7 +76,7 @@ namespace Patriot {
         }
         internal static bool Request(IntVec3 target,out string reason)=>Request(Kind,target,out reason);
         internal static bool Request(StratagemKind kind,IntVec3 target,out string reason) {
-            if(!Seated){reason="A drafted Patriot with a seated pilot is required.";return false;}
+            if(!Seated){reason="A drafted exosuit with a seated pilot is required.";return false;}
             var c=SDService.Registry?.Active(Pilot);
             if(c==null){reason="The pilot has no active Super Destroyer.";return false;}
             // The queue still performs input timing, loadout, obstruction,

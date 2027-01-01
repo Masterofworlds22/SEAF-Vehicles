@@ -68,8 +68,12 @@ namespace Patriot.Walker {
     internal sealed class FlightRig {
         internal readonly Stride Pose;
         readonly Matrix4x4[] rest;
-        internal FlightRig(RigData rig){
-            Pose=new Stride(rig,0,0,0){Cabin=CabPose.Dropping};
+        internal FlightRig(RigData rig,int factoryId=45){
+            Pose=new Stride(rig,0,0,0){Cabin=CabPose.Dropping,FactoryId=factoryId,Paint=Exosuits.Finish(factoryId)};
+            for(int i=0;i<2;i++){
+                Pose.Kits[i]=Exosuits.Arm(factoryId,i);
+                if(Pose.Kits[i]==ArmWeapon.Shield)Pose.Arms[i].Factory=new FactoryFrame(Motion:CabMotion.Drop);
+            }
             Pose.Tick(0,0,0,null,0,0);
             rest=(Matrix4x4[])Pose.Joints.Clone();
         }

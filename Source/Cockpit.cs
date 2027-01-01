@@ -13,6 +13,7 @@ namespace Patriot {
     // Never persist Unity objects, input state or pending mouse clicks.
     public sealed class CabState:IExposable {
         internal int id,operatorId=-1,began;
+        internal float shieldFacing=-1f;
         internal CabMotion motion;
         internal bool soundPending;
         internal readonly BarrelHeat[] heat=new BarrelHeat[2];
@@ -39,6 +40,7 @@ namespace Patriot {
         public void ExposeData(){
             Scribe_Values.Look(ref id,"hull");
             Scribe_Values.Look(ref operatorId,"pilot",-1);
+            Scribe_Values.Look(ref shieldFacing,"shieldFacing",-1f);
             Scribe_Values.Look(ref motion,"motion");
             Scribe_Values.Look(ref soundPending,"startCue");
             Scribe_Values.Look(ref began,"began");

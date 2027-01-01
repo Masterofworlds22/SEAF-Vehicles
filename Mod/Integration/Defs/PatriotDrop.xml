@@ -16,4 +16,55 @@
     <effectTicks>144</effectTicks>
     <footprintRadius>1.5</footprintRadius>
   </SuperDestroyer.StratagemDef>
+
+  <SuperDestroyer.StratagemDef>
+    <defName>SEAF_EXO49_Deployment</defName>
+    <label>EXO-49 Emancipator Exosuit</label>
+    <kind>49</kind>
+    <inclusionCost>2500</inclusionCost>
+    <category>Vehicles</category>
+    <role>Two twin autocannons alternate barrels on each arm for sustained explosive fire.</role>
+    <catalogueDetails>One delivery per hire. Throwing the beacon spends the charge. Crushes everyone and everything in the 3 × 3 landing zone, including friendlies. Overhead mountains block the drop. Carries 100 autocannon rounds per arm. E-710 is a Super Earth trade secret. Refueling, repairs and rearming each require a separate retrofit.</catalogueDetails>
+    <code>LDRULDU</code>
+    <authoredCode>true</authoredCode>
+    <iconPath>UI/Emancipator49</iconPath>
+    <cooldownTicks>0</cooldownTicks>
+    <callInTicks>96</callInTicks>
+    <effectTicks>144</effectTicks>
+    <footprintRadius>1.5</footprintRadius>
+  </SuperDestroyer.StratagemDef>
+
+  <SuperDestroyer.StratagemDef>
+    <defName>SEAF_EXO51_Deployment</defName>
+    <label>EXO-51 Lumberer Exosuit</label>
+    <kind>51</kind>
+    <inclusionCost>2500</inclusionCost>
+    <category>Vehicles</category>
+    <role>A right-arm anti-tank cannon cracks heavy armor. A left-arm flamethrower clears close threats.</role>
+    <catalogueDetails>One delivery per hire. Throwing the beacon spends the charge. Crushes everyone and everything in the 3 × 3 landing zone, including friendlies. Overhead mountains block the drop. Carries 25 cannon shells and 500 units of flame fuel. E-710 is a Super Earth trade secret. Refueling, repairs and rearming each require a separate retrofit.</catalogueDetails>
+    <code>LDRURLU</code>
+    <authoredCode>true</authoredCode>
+    <iconPath>UI/Lumberer51</iconPath>
+    <cooldownTicks>0</cooldownTicks>
+    <callInTicks>96</callInTicks>
+    <effectTicks>144</effectTicks>
+    <footprintRadius>1.5</footprintRadius>
+  </SuperDestroyer.StratagemDef>
+
+  <SuperDestroyer.StratagemDef>
+    <defName>SEAF_EXO55_Deployment</defName>
+    <label>EXO-55 Breakthrough Exosuit</label>
+    <kind>55</kind>
+    <inclusionCost>2500</inclusionCost>
+    <category>Vehicles</category>
+    <role>A six-shot flak cannon tears through close formations. The left shield guards the cockpit and strikes enemies in front of the suit.</role>
+    <catalogueDetails>One delivery per hire. Throwing the beacon spends the charge. Crushes everyone and everything in the 3 × 3 landing zone, including friendlies. Overhead mountains block the drop. Carries 6 loaded shells and 64 reserve shells. E-710 is a Super Earth trade secret. Refueling, repairs and rearming each require a separate retrofit.</catalogueDetails>
+    <code>LDRLRDU</code>
+    <authoredCode>true</authoredCode>
+    <iconPath>UI/Breakthrough55</iconPath>
+    <cooldownTicks>0</cooldownTicks>
+    <callInTicks>96</callInTicks>
+    <effectTicks>144</effectTicks>
+    <footprintRadius>1.5</footprintRadius>
+  </SuperDestroyer.StratagemDef>
 </Defs>

@@ -65,6 +65,7 @@ namespace Patriot {
             foreach(var pawn in inside.OrderBy(p=>p.thingIDNumber))
                 if(!pawn.Dead&&!pawn.Destroyed)pawn.Kill(crush);
             var suit=NewPatriot(call.beacon,map,facing,false);
+            ((SealedTank)suit.CompFueledTravel).Deliver((int)call.kind);
             // Use the real incoming hull's identity. A pawn killed above may
             // also have dropped a carried Flag onto an impact cell.
             if(impact!=null)LandingFlags.Resolve(call,map,site,suit,impact);

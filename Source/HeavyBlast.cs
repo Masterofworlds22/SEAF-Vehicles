@@ -30,7 +30,7 @@ namespace Patriot {
                 if(!cell.InBounds(v.Map)||cell.Fogged(v.Map)||v.Position.Fogged(v.Map))continue;
                 var muzzle=Project(Pose.Muzzles[arm]);
                 var tip=muzzle.ToIntVec3();
-                bool lit=age<8&&Input.Working(arm)&&Input.Kind(arm)==ArmWeapon.AntiTank&&tip.InBounds(v.Map)&&!tip.Fogged(v.Map);
+                bool lit=age<8&&Input.Working(arm)&&Input.Kind(arm) is (ArmWeapon.AntiTank or ArmWeapon.Lumberer)&&tip.InBounds(v.Map)&&!tip.Fogged(v.Map);
                 AirEffects.HeavyBlast(age,shot.seed,shot.origin.WithY(y),shot.bore,shot.port,SDMapLighting.AmbientTintFor(v.Map),
                     lit,muzzle.WithY(y),Plane(Pose.Rays[arm]),Plane(V.TransformNormal(V.UnitX,Pose.Joints[arm+2])));
             }

@@ -1,9 +1,26 @@
-SEAF Vehicles: Patriot 0.1.21.11
-EXO-45 Patriot for RimWorld 1.7
+SEAF Vehicles: Patriot 0.1.21.12
+Factory exosuits for RimWorld 1.7
 Experimental retrofit build
 
+Super Destroyer call-ins
+Choose a suit under Supply. Each selected model costs 2,500 silver in
+addition to the ship hire and carries one independent deployment per hire.
+All models share the map limit. Clear a 3 x 3 landing zone before throwing.
+
+EXO-45 Patriot         LDRULDD    Right Gatling, left rockets
+EXO-49 Emancipator     LDRULDU    Twin autocannons, 100 rounds per arm
+EXO-51 Lumberer        LDRURLU    Right cannon (25), left flamethrower (500)
+EXO-55 Breakthrough    LDRLRDU    Right flak (6 + 64), left shield
+
+In Pilot mode use the mouse button on the side of the weapon. Hold for
+sustained flame or alternating autocannon shots. The shield guards the
+front while piloted. Left click to bash forward. An empty flak cylinder
+feeds from reserve automatically. Use Reload to top up a partial cylinder.
+The rearm retrofit permits resupply from colony stores. A flamethrower
+takes chemfuel independently of the engine conversion.
+
 Paint
-Select a Patriot and open its upgrade tab, then choose Paint. Start from
+Select a suit and open its upgrade tab, then choose Paint. Start from
 a preset or pick a color using the swatches, RGB sliders or a six-digit
 hex code. Rotate the preview to check both sides. Apply paint saves the
 scheme on this suit. Cancel discards your changes.
@@ -26,7 +43,7 @@ Mods/SEAFVehiclesPatriot/About/About.xml. Enable SEAF Vehicles: Patriot after Su
 Vehicle Framework and Vehicle Physics. Harmony must be active. Leave the
 Patriot practice range disabled.
 
-Retrofitting a Patriot
+Retrofitting an exosuit
 
 Park the suit, undraft it and let the pilot out. Open Customize and
 select a part on the diagram. Each suit takes one job at a time. Haulers
@@ -88,6 +105,8 @@ Research Machining. Make Patriot ammunition at a machining table.
   2 rockets cost 14 steel and 8 chemfuel.
   25 autocannon rounds cost 18 steel and 4 chemfuel.
   2 anti-tank shells cost 24 steel and 8 chemfuel.
+  25 Breakthrough flak shells cost 18 steel and 4 chemfuel.
+  1 chemfuel supplies 10 units of Lumberer flamethrower fuel.
 Leave Auto-rearm on and keep the suit parked. Haulers take ammunition
 from the map directly to each working arm. They can top up a partly used
 magazine. Placing rounds in cargo does not load them. Broken arms need
@@ -95,14 +114,17 @@ repairs before they can accept ammunition.
 
 Arms and roof
 
-Rearm unlocks all arm choices. Select the left or right arm in Customize.
+Rearm unlocks the retrofit choices. The original shield, flak cannon,
+Lumberer cannon and flamethrower stay specific to their factory sockets.
+Restoring a factory arm restores only its remaining ammunition. Select the left or right arm in Customize.
 Use the arrows for more options. Fit the same weapon twice, mix weapons
 or leave either socket empty. New ballistic arms arrive empty. Stowed
 guns retain ammunition or heat. Socket damage remains when changing arms.
 
 Emancipator twin autocannon (+997 silver per arm)
 180 steel, 10 components, 15 plasteel and 1 advanced component.
-Hold to alternate the two barrels. The arm carries 75 shells in total.
+Hold to alternate the two barrels. Retrofitted arms carry 75 shells.
+An original Emancipator arm keeps its 100-shell capacity after rearm.
 
 Anti-tank cannon (+1,227 silver per arm)
 220 steel, 12 components, 25 plasteel and 1 advanced component.

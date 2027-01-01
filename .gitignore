@@ -16,6 +16,8 @@
 !/Tests/ArmTrials.cs
 !/Tests/ArmRange.cs
 !/Tests/PaintChecks.cs
+!/Tests/FactoryCalls.cs
+!/Tests/FactoryCombat.cs
 !/Tools/
 /Tools/*
 !/Tools/rearm_audio.py

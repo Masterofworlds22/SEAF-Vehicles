@@ -109,7 +109,7 @@ namespace Patriot {
         static void TogglePilot(){
             if(pilotMode){LeavePilot();return;}
             if(!Playing||!Available||!WalkerPhysics.Begin(vehicle,false)){
-                Reject("Select the drafted Patriot with its pilot aboard and finish any targeting order first.");return;
+                Reject("Select the drafted exosuit with its pilot aboard and finish any targeting order first.");return;
             }
             RelinquishAuto(unit);
             ResetInput();pilotMode=true;
@@ -122,7 +122,10 @@ namespace Patriot {
                 return side+" button "+(input.Kind(i) switch{
                     ArmWeapon.Gun=>"fires the Gatling. "+GunHelp,
                     ArmWeapon.Autocannon=>"fires the twin autocannon. Hold for alternating shots.",
-                    ArmWeapon.AntiTank=>"fires one anti-tank shell per press.",
+                    ArmWeapon.AntiTank or ArmWeapon.Lumberer=>"fires one anti-tank shell per press.",
+                    ArmWeapon.Torch=>"sprays flame up to 10 cells. Hold to sustain.",
+                    ArmWeapon.Flak=>"fires a fan of flak. The cylinder reloads from reserve when empty.",
+                    ArmWeapon.Shield=>"bashes forward. The shield automatically guards the front while occupied.",
                     ArmWeapon.GatlingLaser=>"fires the Gatling laser. Hold to accelerate. At 75 pulses the gun cools for four seconds.",
                     _=>"fires one missile."
                 })+" ";
@@ -131,14 +134,14 @@ namespace Patriot {
                 ?$"Limping at {GaitSpeed.LimpRate:P0} speed. Walls and closed doors block the suit. Columns, furniture, barricades, sandbags and fences still break on contact."
                 :"Walls, columns, fences, cover and furniture break on contact.";
             var cmd=new FuelCommand{hull=vehicle,
-                Order=-81,icon=vehicle.def.uiIcon,defaultLabel=Piloting?"Exit pilot":"Pilot mode",
+                Order=-81,icon=SuitIcon(vehicle),defaultLabel=Piloting?"Exit pilot":"Pilot mode",
                 defaultDesc=(Piloting?"Stop piloting and return to regular orders. Esc also exits.":
                     "WASD to move. Shift for full speed. Aim with the mouse. "+
                     KeyHelp(1)+KeyHelp(0)+
                     "Use the pilot’s stratagem commands to launch beacons.")+"\n"+guns+"\n"+movement
             };
             cmd.action=TogglePilot;
-            if(!Piloting&&!Available)cmd.Disable("Select only the piloted Patriot and finish targeting first.");
+            if(!Piloting&&!Available)cmd.Disable("Select only the piloted exosuit and finish targeting first.");
             return cmd;
         }
         internal static void PilotKey(Event e){
@@ -186,10 +189,11 @@ namespace Patriot {
                     overMap=true;
                     SetCursor(cell);
                     // A blocked click cannot launch a delayed rocket when a wall disappears.
-                    if(validCursor&&input.Working(arm)&&(arm==0?input.Gun:input.Pod).HasAmmo){
+                    if(input.Kind(arm)==ArmWeapon.Shield)Pull(arm);
+                    else if(validCursor&&input.Working(arm)&&input.Socket(arm).HasAmmo){
                         clicked[arm]=cell;
                         pending[arm]=Now+145;
-                        if(input.Kind(arm) is ArmWeapon.Gun or ArmWeapon.Autocannon or ArmWeapon.GatlingLaser)held[arm]=true;
+                        if(input.Kind(arm) is ArmWeapon.Gun or ArmWeapon.Autocannon or ArmWeapon.GatlingLaser or ArmWeapon.Torch)held[arm]=true;
                     }
                 }
             }

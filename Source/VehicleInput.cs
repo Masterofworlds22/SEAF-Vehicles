@@ -28,10 +28,12 @@ namespace Patriot
         internal VehicleTurret Socket(int i)=>i==0?Gun:Pod;
         internal ArmWeapon Kind(int i)=>((SealedTank)Vehicle.CompFueledTravel).Installed(i);
         internal bool Has(ArmWeapon w,bool workingOnly=false)=>
-            Kind(0)==w&&(!workingOnly||GunOK)||Kind(1)==w&&(!workingOnly||PodOK);
-        internal bool GunOK=>(Damage&Loss.Gun)==0&&Kind(0)!=ArmWeapon.Empty;
-        internal bool PodOK=>(Damage&Loss.Rockets)==0&&Kind(1)!=ArmWeapon.Empty;
-        internal bool Working(int i)=>i==0?GunOK:PodOK;
+            Kind(0)==w&&(!workingOnly||Working(0))||Kind(1)==w&&(!workingOnly||Working(1));
+        // An intact shield can still bash with the other arm blown off.
+        // Never ask the inert mount for a firing solution.
+        internal bool GunOK=>Working(0)&&Kind(0)!=ArmWeapon.Shield;
+        internal bool PodOK=>Working(1)&&Kind(1)!=ArmWeapon.Shield;
+        internal bool Working(int i)=>(Damage&(i==0?Loss.Gun:Loss.Rockets))==0&&Kind(i)!=ArmWeapon.Empty;
         internal bool Armed=>GunOK||PodOK;
         internal VehicleTurret Lead=>GunOK?Gun:Pod;
         internal bool Aligned=>(!GunOK||Gun.TargetLocked&&Gun.RotationAligned)&&

@@ -50,7 +50,7 @@ namespace Patriot {
         // next eligible launch, but it must still pass the actual firing gate.
         internal bool Ready(ArmWeapon weapon,int tick,int lead=0)=>weapon switch{
             ArmWeapon.Autocannon=>tick+lead>=acReady,
-            ArmWeapon.AntiTank=>tick+lead>=atReady,
+            ArmWeapon.AntiTank or ArmWeapon.Lumberer=>tick+lead>=atReady,
             ArmWeapon.GatlingLaser=>tick>=laserReady&&tick>=LockUntil&&Shots<Limit,
             _=>true
         };
@@ -102,7 +102,7 @@ namespace Patriot {
                 int lens=period>0&&purge==0?(station+5)%6:station;
                 return new ArmFrame(0,0,0,0,0,heat,open,purge,lens,advance,period);
             }
-            if(kind<ArmWeapon.Autocannon)return default;
+            if(kind<ArmWeapon.Autocannon||kind>=ArmWeapon.Lumberer)return default;
             bool ac=kind==ArmWeapon.Autocannon;
             int age=ac?tick-lastCannon:HeavyAge(tick);
             int recoil=age<0||age>=(ac?28:64)?0:age+1;
@@ -115,8 +115,11 @@ namespace Patriot {
     internal sealed partial class LiveDriver {
         void SampleArms(int tick){
             var fuel=(SealedTank)Input.Vehicle.CompFueledTravel;
-            for(int i=0;i<2;i++)
-                Pose.Arms[i].frame=fuel.Cannons[i].Frame(Input.Kind(i),i,tick,Input.Socket(i),fuel.Service);
+            for(int i=0;i<2;i++){
+                var kind=Input.Kind(i);
+                Pose.Arms[i].frame=fuel.Cannons[i].Frame(kind,i,tick,Input.Socket(i),fuel.Service);
+                Pose.Arms[i].Factory=fuel.FactoryAt(kind,i,tick,Cab);
+            }
         }
     }
 }

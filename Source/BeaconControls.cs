@@ -50,13 +50,13 @@ namespace Patriot {
             if(!Launcher.Armed&&!unit.Fire.Automatic&&(Busy||permits[0]>0||permits[1]>0))return "Finish the volley first.";
             return Launcher.Ready(kind,out var reason)?null:reason??"Stratagem unavailable.";
         }
-        static string BeaconHelp(StratagemKind kind)=>kind==PatriotCall.Kind?
-            "One delivery per hire. Throwing the beacon spends the charge. Crushes everything in the 3 × 3 landing zone, including friendlies. Right-click to cancel.":
+        static string BeaconHelp(StratagemKind kind)=>PatriotCall.Is(kind)?
+            Exosuits.Name((int)kind)+". One delivery per hire. Throwing the beacon spends the charge. Crushes everything in the 3 × 3 landing zone, including friendlies. Right-click to cancel.":
             SDCommands.ShortLabel(kind)+". Left-click a cell to queue this call. Right-click to cancel targeting.";
         // Match the stock readout on SD's on-foot buttons. The mounted EXO
         // call also has a single, non-replenishing charge per contract.
         static string SupportStock(ContractRecord hire,StratagemKind kind){
-            if(kind==PatriotCall.Kind)return PatriotCharge.Stock(hire);
+            if(PatriotCall.Is(kind))return PatriotCharge.Stock(hire,kind);
             if(kind==StratagemKind.Laser)return hire.laserCharges+"/3";
             if(EagleService.IsEagle(kind))return EagleService.Stock(hire,kind)+"/"+EagleService.MaximumStock(kind);
             if(EquipmentCatalogue.IsRepeatableWeapon(kind))return "\u221e";

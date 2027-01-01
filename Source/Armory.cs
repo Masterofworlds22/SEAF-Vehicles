@@ -83,6 +83,7 @@ namespace Patriot {
         internal readonly UpgradeNode node;
         internal readonly string caption,title,description;
         internal readonly int order;
+        internal ArmWeapon stockWeapon;
         internal bool Factory=>node==null;
         internal string Id=>node?.key??"Stock"+slot;
         internal Fitting(UpgradeNode n){
@@ -110,18 +111,41 @@ namespace Patriot {
     internal sealed class Fittings {
         internal readonly UpgradeTreeDef tree;
         readonly Dictionary<ExoSlot,List<Fitting>> slots=new();
-        internal Fittings(UpgradeTreeDef def){
+        internal readonly int factoryId;
+        static Fitting Stock(int id,int side){
+            var slot=side==0?ExoSlot.RightArm:ExoSlot.LeftArm;
+            var arm=Exosuits.Arm(id,side);
+            var (order,caption,guide)=arm switch{
+                ArmWeapon.Gun=>(10,"Gatling","Hold the right button to fire. The factory belt carries 1,000 rounds."),
+                ArmWeapon.Rockets=>(20,"Missiles","Left click fires one of 14 rockets."),
+                ArmWeapon.Autocannon=>(30,"Twin AC","Alternating barrels feed from 100 shells per arm. Hold the trigger for repeated fire."),
+                ArmWeapon.Lumberer=>(5,"Cannon","The factory gun carries 25 anti-tank shells. Each shot braces the suit."),
+                ArmWeapon.Torch=>(5,"Flamer","Hold to project a stream of burning fuel. The separate 500-unit tank can ignite allies and terrain."),
+                ArmWeapon.Flak=>(5,"Flak","Six shots with 64 in reserve. The pilot reloads one shell at a time when empty."),
+                ArmWeapon.Shield=>(5,"Shield","Guards the front while piloted. Left click to bash with the shield."),
+                _=>throw new ArgumentOutOfRangeException()
+            };
+            var title=(side==0?"Right ":"Left ")+Scene.WeaponName(arm);
+            return new Fitting(slot,order,caption,title,arm==ArmWeapon.Shield?guide:guide+" Restoring the original arm preserves its remaining ammunition."){stockWeapon=arm};
+        }
+        internal Fittings(UpgradeTreeDef def,int factoryId=45){
+            this.factoryId=factoryId;
             tree=def;
             foreach(ExoSlot s in Enum.GetValues<ExoSlot>())slots[s]=new List<Fitting>();
-            Add(new Fitting(ExoSlot.LeftArm,20,"Missiles","Left missile pod",
-                "The factory left arm carries 14 rockets. Left click launches one rocket. Refitting restores the rounds left in this pod."));
-            Add(new Fitting(ExoSlot.RightArm,10,"Gatling","Right Gatling",
-                "The factory right arm carries 1,000 rotary rounds. Hold the right mouse button to fire. Refitting restores the rounds left in this gun."));
+            Add(Stock(factoryId,1));
+            Add(Stock(factoryId,0));
             Add(new Fitting(ExoSlot.Roof,0,"None","No auxiliary weapon",
                 "Leave the roof station empty. The stratagem launcher works independently of the auxiliary mount."));
             Add(new Fitting(ExoSlot.Armor,0,"None","No extra plates",
                 "Keep the current hull material and remove any extra armor from the chassis, shoulders and legs. Removing plates leaves existing damage in place."));
-            foreach(var n in def.nodes)if(!n.hidden)Add(new Fitting(n));
+            foreach(var n in def.nodes){
+                if(n.hidden)continue;
+                // Restoring the original weapon removes the installed node.
+                // Never offer it a second time as a paid conversion.
+                if(factoryId==45&&n.key is "SEAF_RightGatling" or "SEAF_LeftMissiles")continue;
+                if(factoryId==49&&n.key is "SEAF_LeftAutocannon" or "SEAF_RightAutocannon")continue;
+                Add(new Fitting(n));
+            }
             foreach(var options in slots.Values)options.Sort((a,b)=>a.order.CompareTo(b.order));
         }
         void Add(Fitting option)=>slots[option.slot].Add(option);

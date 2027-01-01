@@ -1,15 +1,15 @@
 #requires -Version 7
-# Use the private model directory, including the three exported arm files.
+# Use the private model directory, including the exported arms and both factory motion files.
 param([Parameter(Mandatory)][string]$Model,[Parameter(Mandatory)][string]$Output)
 $ErrorActionPreference='Stop'
 $model=(Resolve-Path -LiteralPath $Model).Path
 $src=Join-Path (Split-Path $PSScriptRoot) 'Source'
 if(!(Test-Path -LiteralPath $Output)){[void](New-Item -ItemType Directory -Path $Output)}
 $w=(Resolve-Path -LiteralPath $Output).Path
-foreach($name in 'Autocannon','AntiTank','GatlingLaser'){
+foreach($name in 'Autocannon','AntiTank','GatlingLaser','EXO49','EXO51','EXO55','Lumberer','Torch','Flak','Shield'){
     if(Test-Path -LiteralPath "$w\$name.png"){throw "Icon already exists for $name. Supply a fresh output directory."}
 }
-$names='Access Adapter Approach CabPose CabWelds CaseProfiles DisplayMesh EffectMask Equipment Hardware Lamps LimbEffects Livery Loader PaintScheme PlateBody PlateForms PlateLayout PlateLegs PlateShoulders Pose Raster RigData RoofMount Rotor ShellPaint SteelLayout Stride ArmRig ArmSkin ArmModel'
+$names='Access Adapter Approach CabPose CabWelds CaseProfiles DisplayMesh EffectMask Equipment Hardware Lamps LimbEffects Livery Loader PaintScheme PlateBody PlateForms PlateLayout PlateLegs PlateShoulders Pose Raster RigData RoofMount Rotor ShellPaint SteelLayout Stride ArmRig ArmSkin ArmModel Exosuits FactoryRig FactorySkin FactoryMotion'
 $logic=foreach($name in $names.Split(' ')){Join-Path $src "$name.cs"}
 $inputs=@('namespace Patriot {')
 foreach($entry in @{Armament='ArmWeapon';Retrofit='PlateKit'}.GetEnumerator()){

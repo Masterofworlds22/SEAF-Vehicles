@@ -42,7 +42,14 @@ namespace Patriot {
                     Ink(x+i-2,y-4,4,9,tone);Ink(x+i-1,y-6,2,2,tone);
                     Ink(x+i-2,y+6,4,1,tone);
                 }
-            }else if(kind==ArmWeapon.AntiTank){
+            }else if(kind==ArmWeapon.Shield){
+                Ink(x-5,y-6,10,8,tone);Ink(x-4,y+2,8,2,tone);Ink(x-2,y+4,4,2,tone);
+            }else if(kind==ArmWeapon.Flak){
+                for(int i=-1;i<=1;i++)Ink(x+4*i-1,y-5+2*Mathf.Abs(i),3,3,tone);
+                Ink(x-3,y+1,6,5,tone);Ink(x-4,y+6,8,1,tone);
+            }else if(kind==ArmWeapon.Torch){
+                Ink(x-1,y-6,2,3,tone);Ink(x-2,y-3,4,3,tone);Ink(x-4,y,8,5,tone);Ink(x-2,y+5,4,2,tone);
+            }else if(kind is ArmWeapon.AntiTank or ArmWeapon.Lumberer){
                 Ink(x-3,y-3,6,8,tone);Ink(x-2,y-5,4,2,tone);
                 Ink(x-1,y-7,2,2,tone);Ink(x-4,y+6,8,2,tone);
             }else if(kind==ArmWeapon.GatlingLaser){
@@ -59,7 +66,9 @@ namespace Patriot {
             return u<.64f?Color.Lerp(GaugeWhite,hot,u/.64f):
                 Color.Lerp(hot,new Color(1f,.105f,.065f,1),(u-.64f)/.36f);
         }
-        static int Instrument(int hand)=>input.Kind(hand)==ArmWeapon.GatlingLaser?
+        static int Instrument(int hand)=>input.Kind(hand)==ArmWeapon.Shield?
+            Mathf.CeilToInt(100f*input.Vehicle.statHandler.GetComponent("ArmLeft").HealthPercent):
+            input.Kind(hand)==ArmWeapon.GatlingLaser?
             unit.Fire.orders.Cannons[hand].DisplayHeat(Now):input.Socket(hand).shellCount;
         static void Gauge(float x,float y,int arm,int count){
             const float length=72;
@@ -80,7 +89,7 @@ namespace Patriot {
             if(kind==ArmWeapon.Empty)return;
             float icon=x+dir*15;
             if(gone)count=0;
-            float fill=Mathf.Round(Mathf.Clamp01(count/(float)input.Socket(arm).def.magazineCapacity)*(length-6));
+            float fill=Mathf.Round(Mathf.Clamp01(count/(kind==ArmWeapon.Shield?100f:input.Socket(arm).def.magazineCapacity))*(length-6));
             if(count>0){
                 fill=Mathf.Max(1f,fill);
                 Ink(x-3,y+length-2-fill,6,fill,tone);
@@ -88,7 +97,9 @@ namespace Patriot {
             WeaponMark(icon+1,y+38,kind,GaugeShade);
             WeaponMark(icon,y+37,kind,tone);
             var number=gone?"--":Counts[Mathf.Clamp(count,0,Counts.Length-1)];
-            var label=new Rect(X(x-24),Y(y+length+1),48,22);
+            if(!gone&&kind==ArmWeapon.Flak)number+="+"+Counts[unit.Fire.orders.flakSpare];
+            if(!gone&&kind==ArmWeapon.Shield)number+="%";
+            var label=new Rect(X(x-28),Y(y+length+1),56,22);
             GUI.color=new Color(.02f,.02f,.03f,.88f);
             Widgets.Label(new Rect(label.x+1,label.y+1,label.width,label.height),number);
             Widgets.Label(new Rect(label.x-1,label.y,label.width,label.height),number);

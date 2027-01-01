@@ -73,8 +73,10 @@ namespace Patriot {
             var v=SelPawn as VehiclePawn;
             if(!Fittings.Eligible(v))return;
             var tree=v.CompUpgradeTree;
-            if(menu==null||menu.tree!=tree.Props.def||v.thingIDNumber!=owner){
-                if(menu==null||menu.tree!=tree.Props.def)menu=new Fittings(tree.Props.def);
+            var tank=(SealedTank)v.CompFueledTravel;
+            bool rebuild=menu==null||menu.tree!=tree.Props.def||menu.factoryId!=tank.factoryId;
+            if(rebuild||v.thingIDNumber!=owner){
+                if(rebuild)menu=new Fittings(tree.Props.def,tank.factoryId);
                 LeavePaint();owner=v.thingIDNumber;
                 var active=menu.Pending(tree);
                 Choose(tree,active?.slot??ExoSlot.Core,active);
@@ -89,12 +91,11 @@ namespace Patriot {
             if(overflow)Widgets.BeginScrollView(new Rect(0,0,size.x,size.y),ref scroll,new Rect(0,0,w,h));
             try{
                 float mid=Mathf.Round(w*.434f);
-                var tank=(SealedTank)v.CompFueledTravel;
                 if(painting){
                     DrawPaint(tank,mid,w,h);
                     return;
                 }
-                Label(new Rect(17,7,mid-182,36),"EXO-45 Patriot",Pale,GameFont.Medium);
+                Label(new Rect(17,7,mid-(menu.Pending(tree)==null?100:182),36),Exosuits.Name(tank.factoryId),Pale,tank.factoryId!=45&&menu.Pending(tree)!=null?GameFont.Small:GameFont.Medium);
                 var status=new Rect(mid-164,10,77,29);
                 if(menu.Pending(tree) is {} pending){
                     Frame(status,Brown,Gold);Center(status,"View job",Gold);
@@ -273,8 +274,8 @@ namespace Patriot {
                 GUI.color=locked?Muted:Pale;
                 Widgets.DrawTextureFitted(r.ContractedBy(5),TexButton.Minus,1);
             }else{
-                var image=f.node!=null?f.node.UpgradeImage:ContentFinder<Texture2D>.Get(
-                    f.slot==ExoSlot.LeftArm?"Things/Item/Equipment/WeaponRanged/RocketLauncher":"Things/Item/Equipment/WeaponRanged/Minigun");
+                var image=f.node!=null?f.node.UpgradeImage:f.stockWeapon==ArmWeapon.Autocannon?
+                    ContentFinder<Texture2D>.Get("UI/Patriot/Arms/Autocannon"):Scene.WeaponIcon(f.stockWeapon);
                 GUI.color=locked?new Color(.56f,.56f,.56f):Color.white;
                 if(image!=null)Widgets.DrawTextureFitted(r,image,1);
             }
@@ -309,6 +310,9 @@ namespace Patriot {
                 status=part?.HealthPercent>0?"Socket  "+part.HealthPercent.ToString("P0"):"Socket destroyed";
                 reading=fuel.Installed(left?1:0) switch{
                     ArmWeapon.Empty=>"No weapon",
+                    ArmWeapon.Shield=>"Ballistic shield",
+                    ArmWeapon.Flak=>$"Loaded  {turret.shellCount} / 6    Reserve  {fuel.flakSpare}",
+                    ArmWeapon.Torch=>$"Fuel  {turret.shellCount} / 500",
                     ArmWeapon.GatlingLaser=>turret.shellCount>0?$"Heat  {CannonState.Limit-turret.shellCount} / {CannonState.Limit}":"Cooling",
                     _=>$"Ammo  {turret.shellCount:N0} / {turret.def.magazineCapacity:N0}"
                 };
@@ -449,7 +453,7 @@ namespace Patriot {
             float x=r.x+16,w=r.width-32,y=r.y+12;
             Label(new Rect(x,y,w-111,34),"Stock motors",Pale,GameFont.Medium);
             Right(new Rect(x+w-100,y+2,100,30),"Installed",Green);
-            Label(new Rect(x,y+44,w,84),"Destroying either leg makes the Patriot limp. The Steel retrofit lets constructors rebuild destroyed legs.",
+            Label(new Rect(x,y+44,w,84),"Destroying either leg makes the suit limp. The Steel retrofit lets constructors rebuild destroyed legs.",
                 Pale,GameFont.Small,TextAnchor.UpperLeft,true);
             if(r.height<317){
                 // Keep the motor status above the tab edge with scaled UI.

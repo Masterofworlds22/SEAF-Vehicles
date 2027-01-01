@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,7 +16,7 @@ namespace Patriot {
     // retains control of grid lifetime and still performs its normal spawn.
     internal static partial class ArrivalWarmup {
         internal static bool Equipped(ContractRecord contract) =>
-            contract?.loadout?.Contains(PatriotCall.Kind)==true && !PatriotCharge.Spent(contract);
+            contract?.loadout?.Any(k=>PatriotCall.Is(k)&&!PatriotCharge.Spent(contract,k))==true;
 
         internal static void ReadyOn(Map map,bool inbound,bool loading=false){
             if(map==null||map.Disposed)return;
@@ -142,7 +143,7 @@ namespace Patriot {
             // Release has already consumed the charge on a mid-air save.
             // An Effect resumes without another pending beacon callback.
             if(registry?.calls!=null)foreach(var c in registry.calls){
-                if(c?.map!=map||c.kind!=PatriotCall.Kind||
+                if(c?.map!=map||!PatriotCall.Is(c.kind)||
                     c.phase is not (CallPhase.Flight or CallPhase.Beacon or CallPhase.Effect))continue;
                 ArrivalWarmup.ReadyOn(map,inbound:true,loading:true);
                 return;

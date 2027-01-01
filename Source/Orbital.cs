@@ -21,24 +21,24 @@ namespace Patriot {
             // footprint before touching any roof, occupant or Flag.
             foreach(var p in CellRect.CenteredOn(anchor,3,3)){
                 if(!p.InBounds(map)||p.Fogged(map)){reason="Choose nine visible cells inside the map.";return false;}
-                if(p.GetRoof(map)?.isThickRoof==true){reason="The Patriot cannot penetrate an overhead mountain.";return false;}
+                if(p.GetRoof(map)?.isThickRoof==true){reason="An exosuit cannot penetrate an overhead mountain.";return false;}
                 var terrain=p.GetTerrain(map);
                 if(terrain==TerrainDefOf.Space||terrain.IsWater||terrain.passability==Traversability.Impassable){
-                    reason="The Patriot needs a 3 × 3 patch of solid ground.";return false;
+                    reason="An exosuit needs a 3 × 3 patch of solid ground.";return false;
                 }
             }
             var calls=SDService.Registry?.calls;
             if(calls!=null)foreach(var c in calls){
-                if(c.kind!=PatriotCall.Kind||c.map!=map||c.id==callId||c.phase==CallPhase.Complete||c.phase==CallPhase.Cancelled)continue;
+                if(!PatriotCall.Is(c.kind)||c.map!=map||c.id==callId||c.phase==CallPhase.Complete||c.phase==CallPhase.Cancelled)continue;
                 var other=c.phase==CallPhase.Flight?c.requested:c.beacon;
                 if(Math.Abs(anchor.x-other.x)<3&&Math.Abs(anchor.z-other.z)<3){
-                    reason="Another Patriot is inbound here.";return false;
+                    reason="Another exosuit is inbound here.";return false;
                 }
             }
             return true;
         }
         static void DeclineDelivery(CallRecord c,string reason){
-            c.phase=CallPhase.Cancelled;c.result="Patriot landing blocked. "+reason;
+            c.phase=CallPhase.Cancelled;c.result=Exosuits.Name((int)c.kind)+" landing blocked. "+reason;
             // This is a post-release failure. The ship has already committed its suit.
             c.result+=" The delivery charge was spent.";
             if(c.map==Find.CurrentMap)Messages.Message(c.result,MessageTypeDefOf.RejectInput,false);
@@ -127,7 +127,7 @@ namespace Patriot {
                 Play("Impact",c.beacon);
             }
             SentrySupport.Cue("SD_SentryDropImpact",map,c.position);
-            if(map==Find.CurrentMap)Messages.Message("EXO-45 landed. Select a pilot to board.",hull,MessageTypeDefOf.PositiveEvent,false);
+            if(map==Find.CurrentMap)Messages.Message(Exosuits.Name((int)c.kind)+" landed. Select a pilot to board.",hull,MessageTypeDefOf.PositiveEvent,false);
         }
         static VehiclePawn NewPatriot(IntVec3 where,Map map,Rot4 rotation,bool pilot){
             var def=DefDatabase<VehicleDef>.GetNamed("SEAF_EXO45_Patriot");
@@ -217,7 +217,7 @@ namespace Patriot {
             void Queue(CallRecord call,int tick,Airframe frame,int side){
                 var work=slots[n]??=new FlightSlot();
                 work.canvas=LiveDriver.AirCanvas(data,n,side);
-                work.rig??=new FlightRig(data);
+                if(work.rig?.Pose.FactoryId!=(int)call.kind)work.rig=new FlightRig(data,(int)call.kind);
                 work.age=tick;work.body=frame;
                 var pose=PathFor(call).Attitude(Mathf.Clamp01(tick/(float)PatriotCall.Descent),PatriotCall.Descent-tick);
                 work.rig.Apply(pose);
@@ -230,7 +230,7 @@ namespace Patriot {
                 if(calls.Count>1){
                     var view=Find.CameraDriver.CurrentViewRect.ExpandedBy(8);
                     foreach(var c in calls){
-                        if(c==first||c.kind!=PatriotCall.Kind||c.map!=map||c.phase!=CallPhase.Effect||c.emissionCursor!=1)continue;
+                        if(c==first||!PatriotCall.Is(c.kind)||c.map!=map||c.phase!=CallPhase.Effect||c.emissionCursor!=1)continue;
                         int tick=SDService.Tick-c.startTick;
                         if(!view.Contains(FlightAt(c,tick,out _,out float h).ToIntVec3()))continue;
                         var next=HullFor(c);

@@ -18,7 +18,7 @@ namespace Patriot {
             // its center. Keep the muzzle and order out of the suit itself.
             if(vehicle.OccupiedRect().Contains(target.Cell)&&!(target.Thing is Pawn victim&&
                !vehicle.OccupiedRect().Contains(victim.DrawPos.ToIntVec3()))){
-                if(!quiet)Reject("Choose a target outside the Patriot's footprint.");
+                if(!quiet)Reject("Choose a target outside the suit's footprint.");
                 return false;
             }
             if(!unit.Fire.Automatic&&Busy&&!(quiet&&SteeringDuringSpin)){if(!quiet)Reject("Finish the current burst before changing targets.");return false;}
@@ -100,6 +100,7 @@ namespace Patriot {
             }
             if(Playing&&Launcher.Seated){
                 yield return PilotCommand();
+                if(input.Kind(0)==ArmWeapon.Flak)yield return FlakCommand(unit);
                 if(unit.Fire.orders.Station!=Walker.RoofKit.Empty)yield return RoofCommand(unit);
                 if(!Piloting){
                     if(input.Armed)yield return AimCommand();
@@ -107,7 +108,7 @@ namespace Patriot {
                     for(int i=0;i<2;i++)if(input.Kind(i)!=ArmWeapon.Empty)yield return ArmCommand(i);
                     for(int i=0;i<2;i++){
                         var kind=input.Kind(i);
-                        if(kind!=ArmWeapon.Empty&&(i==0||kind!=input.Kind(0)))yield return AutoCommand(unit,kind);
+                        if(kind is not (ArmWeapon.Empty or ArmWeapon.Shield or ArmWeapon.Torch)&&(i==0||kind!=input.Kind(0)))yield return AutoCommand(unit,kind);
                     }
                 }
                 foreach(var command in SupportCommands())yield return command;
@@ -118,9 +119,10 @@ namespace Patriot {
         static Command_Action ArmCommand(int i){
             var arm=input.Socket(i);
             var kind=input.Kind(i);
+            if(kind==ArmWeapon.Shield)return ShieldCommand(unit);
             string label=kind switch{
                 ArmWeapon.Gun=>"Burst",ArmWeapon.Rockets=>"Rocket",ArmWeapon.Autocannon=>"Twin AC",
-                ArmWeapon.AntiTank=>"AT",_=>"Laser"
+                ArmWeapon.AntiTank or ArmWeapon.Lumberer=>"AT",ArmWeapon.Flak=>"Flak",ArmWeapon.Torch=>"Flame",_=>"Laser"
             };
             var cmd=new Command_Action {
                 groupable=false,
@@ -129,7 +131,9 @@ namespace Patriot {
                     ArmWeapon.Gun=>"Fire eight rounds at the tracked target.",
                     ArmWeapon.GatlingLaser=>"Fire one pulse at the tracked target. Hold the trigger in Pilot mode to accelerate.",
                     ArmWeapon.Autocannon=>"Fire one shell from the next barrel of the twin autocannon.",
-                    ArmWeapon.AntiTank=>"Fire one anti-tank shell at the tracked target.",
+                    ArmWeapon.AntiTank or ArmWeapon.Lumberer=>"Fire one anti-tank shell at the tracked target.",
+                    ArmWeapon.Flak=>"Fire a spread of flak at the tracked target.",
+                    ArmWeapon.Torch=>"Fire a burst of flame toward the tracked target, up to 10 cells.",
                     _=>"Launch a single explosive rocket at the tracked target."
                 }),
                 icon=WeaponIcon(kind),

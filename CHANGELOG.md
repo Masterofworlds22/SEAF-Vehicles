@@ -1,5 +1,12 @@
 # SEAF Vehicles version history
 
+## 0.1.21.12 · Factory exosuit stratagems
+
+- Added the EXO-49 Emancipator, EXO-51 Lumberer and EXO-55 Breakthrough in **Supply** beside the Patriot. Each has its own code, icons, purchase and single use per hire.
+- Delivered the paired autocannons, heavy cannon and flamethrower, and flak cannon and shield with their own firing, reload and movement behavior. The shield takes frontal hits and drives the suit forward during a bash.
+- Preserved the model, paint, equipment, damage and ammunition through saves and refits. The original factory arms can be restored without refilling them. Existing Patriots keep their loadout.
+- Added workshop, combat, payment, launch, queue and mid-flight save checks to the isolated range.
+
 ## 0.1.21.11 · Individual paint schemes
 
 - Added **Customize → Paint** with a rotating preview, four presets, color swatches, RGB sliders and hex input.

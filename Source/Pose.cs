@@ -62,12 +62,17 @@ namespace Patriot.Walker
             center.Z=Mix(targetHeight,bind[0].Z+filtered,.55f);
             // The firing arm sends the chassis backward over the planted
             // shoes. Feed the lean into the existing joint and reach solver.
-            int right=Kits[0]==ArmWeapon.AntiTank?Arms[0].frame.Recoil:0;
+            int right=Kits[0] switch{
+                ArmWeapon.AntiTank=>Arms[0].frame.Recoil,
+                ArmWeapon.Lumberer when Arms[0].Factory.Shot<=64=>Arms[0].Factory.Shot,
+                _=>0
+            };
             int left=Kits[1]==ArmWeapon.AntiTank?Arms[1].frame.Recoil:0;
             rig.Brace(right,left,out var setback,out var shock);
             center+=Rot(setback,Yaw(Body));
-            var pitch=Q.CreateFromAxisAngle(V.UnitX,Cabin.Pitch*Rad);
-            center+=Z*Cabin.Height+Forward(Hips)*Cabin.Forward;
+            float block=HasShield?GuardCompression():0;
+            var pitch=Q.CreateFromAxisAngle(V.UnitX,(Cabin.Pitch+1.17f*block)*Rad);
+            center+=Z*(Cabin.Height-.044f*block)+Forward(Hips)*(Cabin.Forward-.068f*block);
             // The reference animates the pelvis as well as the cockpit.
             // Keep its full weight transfer while aiming. The arm solver
             // stabilizes the bores. Only the fixed beacon mount needs the
@@ -78,6 +83,9 @@ namespace Patriot.Walker
             yaw=Yaw(Hips+twist);
             var pelvis=yaw*lean*pitch;
             ModelHeading=Hips+twist+(Following&&!Tracking?Limit(Waist-twist,Stop):Waist);
+            var body=Yaw(ModelHeading)*lean*pitch*Q.CreateFromAxisAngle(V.UnitX,channels[3]*blend)*Q.CreateFromAxisAngle(V.UnitY,channels[4]*blend);
+            float strike=HasShield?BashPose(ref center,ref yaw,ref pelvis,ref body):0;
+            injury*=1-strike;
             float MaxSpan(int i)=>V.Distance(bind[i],bind[i+1])+V.Distance(bind[i+1],bind[i+2])+V.Distance(bind[i+2],bind[i+3])-.016f;
             // On a sharp change of course, a late pickup can momentarily
             // leave an injured leg too far behind. Shift weight toward the
@@ -107,11 +115,10 @@ namespace Patriot.Walker
             BodyBob=center.Z-bind[0].Z;
             Joints[0]=Pivoted(bind[0],center,pelvis);
             V waist=WaistPoint=Placed(1,0);
-            var body=Yaw(ModelHeading)*lean*pitch*Q.CreateFromAxisAngle(V.UnitX,channels[3]*blend)*Q.CreateFromAxisAngle(V.UnitY,channels[4]*blend);
             Joints[1]=Pivoted(bind[1],waist,body);
             Doors();
             ReachMargin=10;
-            foreach(var f in Feet)Leg(f,yaw);
+            foreach(var f in Feet)Leg(f,yaw,strike,Cabin.Bend-1.5f*block);
             lastBody=body;lastRight=rightLag;lastLeft=leftLag;
             // Bind-space offsets rotate first, then inherit the live body and weapon poses.
             var socket=rig.Sockets;
@@ -130,7 +137,7 @@ namespace Patriot.Walker
             StowRoof();
             MaxArmError=Max(Miss[0],Miss[1]);
         }
-        void Leg(Shoe f,Q yaw){
+        void Leg(Shoe f,Q yaw,float strike,float cabBend){
             int i=4+10*f.Id;
             var b=rig.Bind;
             V hip=Placed(i,0);
@@ -140,14 +147,14 @@ namespace Patriot.Walker
             float span=d.Length();
             f.Reach=l0+l1+l2-span;ReachMargin=Min(ReachMargin,f.Reach);
             V axis=Normal(d);
-            V face=Forward(Hips-limpTilt.Z*blend*Deg);
+            V face=strike>0?Rot(V.UnitY,yaw):Forward(Hips-limpTilt.Z*blend*Deg);
             V pole=Normal(face-axis*V.Dot(face,axis));
             // Recover the three rigid lengths. The signed angle between the long
             // links is the remaining degree of freedom, sampled from the walk.
             V upper0=Normal(b[i+1]-b[i]),lower0=Normal(b[i+3]-b[i+2]);
             float neutral=Atan2(upper0.Y,-upper0.Z)-Atan2(lower0.Y,-lower0.Z);
             float allowed=Acos(Cosine(((span-l1)*(span-l1)-l0*l0-l2*l2)/(2*l0*l2)));
-            float bend=Limit(Mix(neutral,channels[5+f.Id*2],blend)+Cabin.Bend*Rad,.98f*allowed);
+            float bend=Limit(Mix(neutral,channels[5+f.Id*2],blend*(1-strike))+cabBend*Rad,.98f*allowed);
             // The triangle also has a lower bend bound. When a fast pivot
             // compresses the other leg, a nearly straight pair can be longer
             // than the combined ankle span and middle segment.

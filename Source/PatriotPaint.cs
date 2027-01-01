@@ -25,9 +25,8 @@ namespace Patriot {
             "Bands and stripes on the pilot's right arm."
         };
         static readonly string[] presetNames={"Factory","Emancipator","Lumberer","Breakthrough"};
-        static PaintScheme Preset(int body,int stripe)=>new(PaintScheme.Store(body),0,PaintScheme.Store(stripe),0,0,0,0);
         static readonly PaintScheme[] presets={
-            default,Preset(0xfad538,0x1e2022),Preset(0xb7ac9e,0xf5a832),Preset(0x687f90,0xf5c631)
+            default,Exosuits.Finish(49),Exosuits.Finish(51),Exosuits.Finish(55)
         };
         static readonly int[] swatches={
             0xf0eee3,0xd0d9df,0x959b9e,0x686f77,0x3c414a,0x1e2022,0x7f0a0a,0xca3831,
@@ -73,7 +72,7 @@ namespace Patriot {
             float top=shortTab?38:h<420?45:52,bottom=h<420?7:14;
             float available=h-top-bottom;
             var area=new Rect(14,top,mid-22,available-(shortTab?39:0));
-            Label(new Rect(18,shortTab?1:5,mid-126,36),"EXO-45 Patriot",Pale,GameFont.Medium);
+            Label(new Rect(18,shortTab?1:5,mid-126,36),Exosuits.Name(suit.factoryId),Pale,GameFont.Medium);
             Right(new Rect(mid-106,shortTab?3:8,96,32),"Paint",Gold,GameFont.Medium);
             Frame(area,new Color(.06f,.091f,.114f),Line);
             float y=shortTab?area.center.y-15:area.yMax-40;
@@ -86,16 +85,19 @@ namespace Patriot {
             float step=(width-22)/4;
             for(int i=0;i<presets.Length;i++){
                 var r=new Rect(x+i*step,shortTab?5:9,step-4,shortTab?28:30);
-                bool active=draft==presets[i];
-                if(PaintButton(r,presetNames[i],"Paint.Preset."+i,active)){
-                    draft=presets[i];RefreshHex(suit.steel);
+                // Slot zero restores this chassis. Its regular slot offers Patriot gray instead.
+                int own=suit.factoryId switch{49=>1,51=>2,55=>3,_=>0};
+                int index=i==0?own:i==own?0:i;
+                string label=i!=0&&index==0?"Patriot":presetNames[i];
+                if(PaintButton(r,label,"Paint.Preset."+i,draft==presets[index])){
+                    draft=presets[index];RefreshHex(suit.steel);
                 }
             }
             float listWidth=Mathf.Floor(width*.417f);
             var list=new Rect(x,top,listWidth,available-(shortTab?0:46));
             var editor=new Rect(list.xMax+9,top,width-listWidth-9,list.height);
             DrawZones(list,suit.steel);
-            DrawPicker(editor,suit.steel);
+            DrawPicker(editor,suit.steel,Exosuits.Finish(suit.factoryId).Chassis);
             var stage=shortTab?new Rect(area.x+62,area.y+5,area.width-124,area.height-10)
                 :new Rect(area.x+12,area.y+10,area.width-24,area.height-60);
             if(!preview.Draw(suit,draft,view,stage))Center(stage,"Preview unavailable",Muted);
@@ -138,7 +140,7 @@ namespace Patriot {
                 draft=draft.With(zone,PaintScheme.Store(rgb));
             }
         }
-        void DrawPicker(Rect box,bool steel){
+        void DrawPicker(Rect box,bool steel,int factoryChassis){
             Frame(box,Surface,Line);
             bool tight=box.height<242;
             float pad=tight?9:12,x=box.x+pad,w=box.width-2*pad,top=box.y+(tight?4:10);
@@ -181,8 +183,9 @@ namespace Patriot {
             string label=zone==PaintZone.Chassis?"Use factory finish":linked?"Unlink from "+source:"Match "+source;
             // A linked swatch can be pinned before changing its parent. An
             // untouched factory material has no single RGB until painted.
-            if(PaintButton(follow,label,"Paint.Link",false,draft.Resolve(zone)!=0||!validHex))
-                SetColor(linked?PaintScheme.Store(current):0,steel);
+            int reset=zone==PaintZone.Chassis?factoryChassis:0;
+            if(PaintButton(follow,label,"Paint.Link",false,draft.Resolve(zone)!=reset||!validHex))
+                SetColor(linked?PaintScheme.Store(current):reset,steel);
         }
     }
 }

@@ -25,7 +25,8 @@ namespace Patriot.Walker {
     // its upgrade tab or a mutable draft as part of the appearance key.
     internal readonly record struct PoseAppearance(Loss Damage,Loss Worn,int Heated,LampState Lamps,
         SteelFinish Finish,bool Chemfuel,bool Service,sbyte Stroke,RoofKit Roof,ArmWeapon Right,ArmWeapon Left,
-        PlateKit Plates,ArmFrame RightFrame,ArmFrame LeftFrame,PaintScheme Paint);
+        PlateKit Plates,ArmFrame RightFrame,ArmFrame LeftFrame,PaintScheme Paint,
+        int FactoryId,FactoryFrame RightFactory,FactoryFrame LeftFactory,float GuardPhase,float GuardWeight);
 
     internal sealed partial class Stride {
         internal int Heated;
@@ -36,7 +37,8 @@ namespace Patriot.Walker {
         internal PlateKit Plates;
         internal PaintScheme Paint;
         internal PoseAppearance Appearance=>new(Damage,Worn,Heated,Lamps,Finish,Chemfuel,
-            Supply.installed,Supply.stroke,Roof,Kits[0],Kits[1],Plates,Arms[0].frame,Arms[1].frame,Paint);
+            Supply.installed,Supply.stroke,Roof,Kits[0],Kits[1],Plates,Arms[0].frame,Arms[1].frame,Paint,
+            FactoryId,Arms[0].Factory,Arms[1].Factory,HasShield&&blend>0?Phase%1:0,HasShield?blend:0);
         internal Vector3 BarrelBase(int i)=>Placed(Spindle(i),rig.Sockets[2]);
         internal Vector3 BarrelTip(int i)=>Placed(Spindle(i),rig.SpindleTip);
     }

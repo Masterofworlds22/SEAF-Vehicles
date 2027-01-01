@@ -34,7 +34,7 @@ namespace Patriot {
         public override float TransformValue(VehiclePawn v,float value)=>
             v!=null&&factors.TryGetValue(v,out var f)?value*f.value*f.power:value;
         public override string ExplanationPart(VehiclePawn v)=>
-            v!=null&&factors.TryGetValue(v,out var f)?"EXO-45 gait × "+f.value.ToString("0.000")+
+            v!=null&&factors.TryGetValue(v,out var f)?"Exosuit gait × "+f.value.ToString("0.000")+
                 (f.power<1?"\nChemfuel engine × "+f.power.ToString("0.00"):""):null;
     }
 }

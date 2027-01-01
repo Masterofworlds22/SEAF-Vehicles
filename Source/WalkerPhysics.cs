@@ -34,17 +34,18 @@ namespace Patriot {
         // Rotate the travel basis, never the drawn hips or arms. VP still integrates
         // acceleration, speed cap, terrain resistance, braking, impacts and position.
         internal static void Walk(object body,ref float throttle,ref float brake){
+            var wish=Scene.PilotDirection();
             var vel=(Vector2)velocity.GetValue(body);
             float speed=vel.magnitude;
-            var direction=speed>.03f?vel/speed:Wish;
-            bool drive=Wish.sqrMagnitude>.5f;
+            var direction=speed>.03f?vel/speed:wish;
+            bool drive=wish.sqrMagnitude>.5f;
             if(drive&&speed>.03f){
-                float dot=Vector2.Dot(direction,Wish);
+                float dot=Vector2.Dot(direction,wish);
                 if(dot<-.01f)drive=false; // brake through zero, no reverse gear
                 else if(dot<.99999f){
                     var p=(VehiclePhysicsProfile)profile.GetValue(body);
-                    direction=Vector2.MoveTowards(vel,Wish*speed,Mathf.Max(3,p.MaxBrakeDecel)/60f).normalized;
-                }else direction=Wish;
+                    direction=Vector2.MoveTowards(vel,wish*speed,Mathf.Max(3,p.MaxBrakeDecel)/60f).normalized;
+                }else direction=wish;
             }
             if(direction.sqrMagnitude>.5f){
                 float a=Mathf.Atan2(direction.x,direction.y)*Mathf.Rad2Deg;
@@ -205,7 +206,7 @@ namespace Patriot {
         static MethodBase TargetMethod()=>WalkerPhysics.DriverMethod("HasInput");
         static bool Prefix(VehiclePawn vehicle,ref bool __result){
             if(!Scene.Piloting||!LiveDriver.Owns(vehicle))return true;
-            __result=WalkerPhysics.Wish.sqrMagnitude>.5f;return false;
+            __result=Scene.PilotDirection().sqrMagnitude>.5f;return false;
         }
     }
     // Keep VP's native camera follow, replace its track keys and predictive route UI.

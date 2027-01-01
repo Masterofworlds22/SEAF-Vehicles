@@ -22,6 +22,7 @@ namespace Patriot {
     }
 
     internal sealed partial class LiveDriver {
+        internal JetTrail armJet;
         Sustainer jetVoice;
         bool spraying;
         int retryJet;
@@ -32,7 +33,7 @@ namespace Patriot {
             spraying=false;
         }
         internal void UpdateJetSound(int tick){
-            if(Roof.jet==null||!Roof.jet.Open(tick)||!Scene.AudibleMap){
+            if(!Scene.AudibleMap||Roof.jet?.Open(tick)!=true&&armJet?.Open(tick)!=true){
                 if(spraying)StopJet(true);
                 return;
             }
@@ -74,7 +75,7 @@ namespace Patriot {
         protected override void Impact(Thing hitThing,bool blockedByShield=false){
             if(Arrive(hitThing,blockedByShield))base.Impact(hitThing,blockedByShield);
         }
-        internal void StartFlight(Thing hull,Vector3 start,Vector3 aim,Pawn target){
+        internal void StartFlight(Thing hull,Vector3 start,Vector3 aim,LocalTargetInfo target){
             Launch(hull,start,target,target,ProjectileHitFlags.All,true);
             destination=aim.Yto0();
             ticksToImpact=Math.Max(1,Mathf.CeilToInt(StartingTicksToImpact));
@@ -195,7 +196,10 @@ namespace Patriot {
             }
             return true;
         }
-        static bool LaunchJet(LiveDriver d,Vector3 ground,Vector3 target,Pawn mark){
+        static bool LaunchJet(LiveDriver d,Vector3 ground,Vector3 target,Pawn mark)=>
+            LaunchStream(d,ground,target,mark,false);
+        static bool LaunchStream(LiveDriver d,Vector3 ground,Vector3 target,LocalTargetInfo mark,bool arm){
+            var tip=arm?d.Pose.Muzzles[1]:d.Pose.RoofTip;
             var hull=d.Input.Vehicle;
             var path=(target-ground).Yto0();
             float length=path.magnitude;
@@ -204,8 +208,8 @@ namespace Patriot {
 #if SD_CE
             var prop=(ProjectilePropertiesCE)def.projectile;
             var worker=prop.TrajectoryWorker;
-            var from=ground.WithY(d.Pose.RoofTip.Z*Stride.Unit);
-            var aim=target.WithY(CE_Utility.GetBoundsFor(mark).center.y);
+            var from=ground.WithY(tip.Z*Stride.Unit);
+            var aim=target.WithY(mark.Thing is Pawn pawn?CE_Utility.GetBoundsFor(pawn).center.y:.35f);
             float angle=worker.ShotAngle(prop,from,aim,prop.speed);
             float rotation=worker.ShotRotation(prop,from,aim);
             if(!float.IsFinite(angle)||!float.IsFinite(rotation))return false;
@@ -217,9 +221,9 @@ namespace Patriot {
 #else
             stream.StartFlight(hull,ground,target,mark);
 #endif
-            var trail=d.Roof.jet??=new JetTrail();
-            stream.Prime(ground,length,trail.Start(stream.thingIDNumber,d.Project(d.Pose.RoofTip),ground,length,Now));
-            JetLaunch(d,stream,mark);
+            var trail=arm?(d.armJet??=new JetTrail()):(d.Roof.jet??=new JetTrail());
+            stream.Prime(ground,length,trail.Start(stream.thingIDNumber,d.Project(tip),ground,length,Now));
+            JetLaunch(d,stream,mark.Thing as Pawn);
             return true;
         }
         // Stable, weapon-specific observation points for the isolated range.

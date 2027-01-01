@@ -23,15 +23,18 @@ namespace Patriot.Walker {
             var result=new SteelLayout.Line[body.triangles.Length][];
             var local=new List<SteelLayout.Line>();
             bool ac=kind==ArmWeapon.Autocannon;
+            bool otherFactory=factoryIndex>=0&&!ac;
             foreach(var section in body.sections){
                 int piece=section.joint;
-                bool shoulder=piece==(ac?1:0);
-                if(!shoulder&&piece!=(ac?2:1))continue;
+                bool shoulder=piece==(otherFactory?2-(factoryIndex&1):ac?1:0);
+                if(!shoulder&&(otherFactory||piece!=(ac?2:1)))continue;
                 var faces=new Dictionary<(V,V),(V normal,bool lid)>();
                 var lines=new List<SteelLayout.Line>();
                 for(int k=section.index;k<section.end;k++){
                     ref readonly var tri=ref body.triangles[k];
-                    if(ac){
+                    if(otherFactory){
+                        if(FactoryTone(tri.color)==0)continue;
+                    }else if(ac){
                         if(!shoulder&&tri.color is not (0xff433f3c or 0xff5a5653 or 0xff716e6b))continue;
                     }else if(!Skin(tri.color)&&(shoulder||!Casting(tri.color)))continue;
                     var a=body.vertices[tri.a];var b=body.vertices[tri.b];var c=body.vertices[tri.c];
@@ -97,9 +100,13 @@ namespace Patriot.Walker {
             int start=160+40*side;
             int tag=layer-164-side*12;
             var points=model.body.vertices;
-            var p=finish!=SteelFinish.Factory||model.kind==ArmWeapon.Autocannon&&layer<208?
+            var p=model.factoryIndex>=0||finish!=SteelFinish.Factory||model.kind==ArmWeapon.Autocannon&&layer<208?
                 points[tri.a]*(1-u-v)+points[tri.b]*u+points[tri.c]*v:default;
-            if(model.kind==ArmWeapon.Autocannon){
+            if(model.factoryIndex>=0){
+                tag=layer-160-40*(model.factoryIndex&1);
+                if(model.kind==ArmWeapon.Autocannon)AutocannonPaint(part,p,ref color,ref tag);
+                else color=FactoryMark(part,tag,p,color);
+            }else if(model.kind==ArmWeapon.Autocannon){
                 if(layer>=224){
                     // Each brass window sits flush in its cylinder. Separate fill,
                     // shared contour, with the sliding cradle still outlined.
@@ -123,7 +130,7 @@ namespace Patriot.Walker {
                 }else if(heat>0&&tag is 8 or 9)color=Blend(color,tag==8?0xff1a70ffu:0xff8ceaffu,heat);
                 tag=edge;
             }
-            if(finish!=SteelFinish.Factory||mask.active)
+            if(model.factoryIndex>=0||finish!=SteelFinish.Factory||mask.active)
                 color=Refinish(part,face,tag,p,color,finish,in mask);
             layer=(byte)(start+tag);
         }
@@ -137,6 +144,13 @@ namespace Patriot.Walker {
                 }else if(part is 2 or 21&&tag==16&&color is 0xff433f3c or 0xff5a5653 or 0xff716e6b)
                     tone=color==0xff716e6b?91:color==0xff5a5653?71:55;
                 else return mask.active?mask.ArmBand(side,model.kind,part,tag,color):color;
+            }else if(model.factoryIndex>=0){
+                if(color==0xff31c6f5)return mask.FactoryBand(side,color);
+                tone=ArmModel.FactoryTone(color);
+                if(tone==0)return color;
+                color=tone switch{124=>0xff807e7cu,103=>0xff696867u,81=>0xff545251u,
+                    _=>0xff000000u+0x10101u*(uint)tone};
+                tone=(int)(tone*.81f);
             }else{
                 bool skin=ArmModel.Skin(color),casting=ArmModel.Casting(color);
                 bool armor=part==0&&tag==0&&skin||part==1&&tag==2&&(casting||skin);

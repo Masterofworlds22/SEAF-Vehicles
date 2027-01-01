@@ -96,6 +96,7 @@ namespace Patriot.Walker {
             int swatch=side<0&&tag>=PlateLayout.LeftLeg?panels:Shell(side);
             return Tint(swatch,c,(int)(c&255));
         }
+        internal uint FactoryBand(int side,uint c)=>Tint(Stripe(side),c,128);
         internal uint Housing(int side,uint c)=>Tint(Shell(side),c,(int)(c&255));
         internal uint ArmBand(int side,ArmWeapon kind,int part,int tag,uint c){
             // AT shells use some of the same pigments as the drum stripe.

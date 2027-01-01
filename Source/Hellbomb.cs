@@ -217,7 +217,7 @@ namespace Patriot {
 
     static partial class Scene {
         static string Interlock(VehiclePawn v){
-            if(!Playing||v!=vehicle||!LocalHull(v)||Find.Selector.SingleSelectedThing!=v)return "Select one Patriot.";
+            if(!Playing||v!=vehicle||!LocalHull(v)||Find.Selector.SingleSelectedThing!=v)return "Select one exosuit.";
             if(marker.ActiveFuse(v.thingIDNumber)?.primed==false)return "Countdown in progress.";
             return null;
         }

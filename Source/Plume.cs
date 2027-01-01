@@ -97,13 +97,17 @@ namespace Patriot {
         static void DrawJets(float y,CellRect view){
             int now=Now;
             foreach(var d in fleet.Values){
-                var stream=d.Roof.jet;
-                if(stream==null||now-stream.last>48)continue;
                 var v=d.Input.Vehicle;
+                if(d.Roof.jet==null&&d.armJet==null)continue;
                 if(!v.Spawned||v.Map!=Map||v.Position.Fogged(Map)||!view.ExpandedBy(11).Contains(v.Position))continue;
+                DrawStream(d.Roof.jet,d.Pose.Roof==RoofKit.Flamer,d.Project(d.Pose.RoofTip));
+                DrawStream(d.armJet,d.Input.Kind(1)==ArmWeapon.Torch,d.Project(d.Pose.Muzzles[1]));
+            }
+            void DrawStream(JetTrail stream,bool fitted,Vector3 nozzle){
+                if(stream==null||now-stream.last>48)return;
                 if(lobes==null)JetMaterials();
-                bool open=stream.Open(now)&&d.Pose.Roof==RoofKit.Flamer;
-                var origin=d.Project(d.Pose.RoofTip).WithY(y);
+                bool open=stream.Open(now)&&fitted;
+                var origin=nozzle.WithY(y);
                 for(int n=0;n<stream.shots.Length;n++){
                     var p=stream.shots[n];
                     if(p==null||now-p.tick[p.head]>14)continue;

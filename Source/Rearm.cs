@@ -15,8 +15,16 @@ namespace Patriot {
         internal const int Charges=10;
         internal static bool Parked(VehiclePawn v)=>v!=null&&SealedTank.Orbital(v)&&v.Spawned&&v.Faction==Faction.OfPlayer&&
             v.CompFueledTravel is SealedTank { rearm:true,autoRearm:true }&&SealedTank.Serviceable(v);
-        internal static int Missing(VehicleTurret t)=>t==null||t.ComponentDisabled||
-            ((SealedTank)t.vehicle.CompFueledTravel).Installed(t.key=="rotary"?0:1) is ArmWeapon.Empty or ArmWeapon.GatlingLaser?0:Math.Max(0,t.def.magazineCapacity-t.shellCount);
+        internal static int Missing(VehicleTurret t){
+            if(t==null||t.ComponentDisabled)return 0;
+            var tank=(SealedTank)t.vehicle.CompFueledTravel;
+            int shortfall=Math.Max(0,t.def.magazineCapacity-t.shellCount);
+            return tank.Installed(t.key=="rotary"?0:1) switch{
+                ArmWeapon.Empty or ArmWeapon.Shield or ArmWeapon.GatlingLaser=>0,
+                ArmWeapon.Flak=>Math.Max(0,SealedTank.FlakReserve-tank.flakSpare),
+                ArmWeapon.Torch=>shortfall/Charges,_=>shortfall
+            };
+        }
 
         internal readonly struct Port {
             internal readonly string tag;
@@ -25,8 +33,8 @@ namespace Patriot {
             internal readonly int need;
             readonly SealedTank tank;
             internal Port(string tag,VehicleTurret arm){
-                this.tag=tag;this.arm=arm;tank=null;
-                item=arm==null?null:Scene.Magazine(arm);
+                this.tag=tag;this.arm=arm;tank=arm?.vehicle.CompFueledTravel as SealedTank;
+                item=arm==null?null:tank.Installed(tag==Right?0:1)==ArmWeapon.Torch?ThingDefOf.Chemfuel:Scene.Magazine(arm);
                 need=Missing(arm);
             }
             internal Port(SealedTank tank){
@@ -44,7 +52,11 @@ namespace Patriot {
                 int n=Math.Min(need,Math.Min(carried.stackCount,requested));
                 if(n<=0||carried.def!=item||tag==null)return;
                 carried.SplitOff(n).Destroy();
-                if(arm!=null){arm.loadedAmmo=item;arm.shellCount+=n;}
+                if(arm!=null){
+                    var kind=tank.Installed(tag==Right?0:1);
+                    if(kind==ArmWeapon.Flak)tank.flakSpare+=n;
+                    else{arm.loadedAmmo=Scene.Magazine(arm);arm.shellCount+=kind==ArmWeapon.Torch?n*Charges:n;}
+                }
                 else if(tag==Belt)tank.roofRounds+=n;
                 else if(tag==Bottle)tank.jetFuel+=n*Charges;
             }
@@ -68,6 +80,8 @@ namespace Patriot {
                 var t=Socket(v,tag).arm;
                 var weapon=((SealedTank)v.CompFueledTravel).Installed(tag==Right?0:1);
                 if(t==null||weapon==ArmWeapon.Empty)return "empty";
+                if(weapon==ArmWeapon.Shield&&!t.ComponentDisabled)return "ballistic shield  guarding front when piloted";
+                if(weapon==ArmWeapon.Flak&&!t.ComponentDisabled)return "flak cannon  "+t.shellCount+" / 6  + "+((SealedTank)v.CompFueledTravel).flakSpare+" reserve";
                 if(weapon==ArmWeapon.GatlingLaser&&!t.ComponentDisabled)
                     return Scene.WeaponName(weapon)+"  "+(t.shellCount==0?"cooling":t.shellCount+" pulses available");
                 return Scene.WeaponName(weapon)+"  "+(t.ComponentDisabled?"disabled":t.shellCount+" / "+t.def.magazineCapacity);

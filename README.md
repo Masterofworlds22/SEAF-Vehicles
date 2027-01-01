@@ -1,21 +1,36 @@
 # SEAF Vehicles: Patriot
 
-**RimWorld 1.7** · **0.1.21.11 · Experimental retrofits** · **Vanilla and Combat Extended**
+**RimWorld 1.7** · **0.1.21.12 · Experimental factory exosuits** · **Vanilla and Combat Extended**
 
-Each Patriot now has its own paint scheme. Use **Customize → Paint** to preview the fitted suit, change its colors and apply them while paused. The package ID remains `mow.seafvehicles.patriot`. The [build record](build-info.json) identifies both assemblies and the matching local package.
+Choose a factory loadout at the Galactic War Table, then change the paint or refit the suit in your colony. The package ID remains `mow.seafvehicles.patriot`. The [build record](build-info.json) identifies both assemblies and the matching local package.
 
-[SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22** adds the EXO-45 Patriot to Super Destroyer's Galactic War Table. Hire a destroyer, reserve a Patriot in a colonist's loadout and mark an outdoor landing site. One beacon delivers one single-seat exosuit. Keep the entire 3 × 3 landing area clear.
+[SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22** adds four single-seat exosuits to Super Destroyer. Choose **Supply** in a colonist's loadout. Each selected model costs 2,500 silver in addition to the ship hire. Each has its own single use per hire. Throwing its beacon spends that charge. Clear everyone from the 3 × 3 landing area. A drop crushes friendlies too. Overhead mountains block delivery.
+
+| Factory suit | Code | Pilot's right arm | Pilot's left arm |
+| --- | --- | --- | --- |
+| EXO-45 Patriot | ← ↓ → ↑ ← ↓ ↓ | Gatling, 1,000 rounds | 14 rockets |
+| EXO-49 Emancipator | ← ↓ → ↑ ← ↓ ↑ | Twin autocannon, 100 rounds | Twin autocannon, 100 rounds |
+| EXO-51 Lumberer | ← ↓ → ↑ → ← ↑ | Heavy cannon, 25 shells | Flamethrower, 500 fuel |
+| EXO-55 Breakthrough | ← ↓ → ← → ↓ ↑ | Flak, six loaded and 64 in reserve | Frontal shield and bash |
+
+All four count toward the same optional map limit. Each model keeps its name, stock arm fittings and original finish when saved. Pre-existing Patriots remain EXO-45s.
+
+At 1280 × 720, the War Table fits at 112.5% effective interface scale. At 150%, the scrolling picker has room for only part of an icon and the details panel clips even the original Patriot's statistics. Check RimWorld's system scaling preference if you see this.
+
+- Hold an Emancipator trigger to alternate the two barrels on that arm. The Lumberer braces for each heavy shot. Hold its other trigger for a short-range stream of flame.
+- The piloted Breakthrough diverts 80% of incoming physical damage from the forward 120° arc to its shield, up to the shield's remaining health. Left click to lunge and bash. The flak cannon feeds from reserve when empty. Use **Reload** to top up early.
+- Open **Customize → Paint** to recolor any model. Factory weapons can be swapped after Rearm. Choosing a paint preset leaves the weapons in place.
 
 - Give vehicle orders or take direct control. In Pilot mode, use WASD to walk, Shift for full speed and the mouse to aim. Left click fires the left arm and right click fires the right. Hold a Gatling trigger for repeated bursts in vanilla or continuous fire after spin-up in CE. A missile pod fires once per click.
 - Queue mounted stratagems while moving. The torso tracks the target while the legs can step sideways or backwards.
-- Manage a sealed supply of E-710, 14 rockets and 1,000 minigun rounds. A disabled arm loses its weapon. A destroyed leg makes the suit limp. A factory suit stays sealed until you install the corresponding retrofit.
+- Manage a sealed supply of E-710 and the ammunition for your loadout. A disabled arm loses its weapon. A destroyed leg makes the suit limp. A factory suit stays sealed until you install the corresponding retrofit.
 - Arm the Hellbomb with one click and start its ten-second countdown with a second. The pilot stays aboard until ordered out. Destroying an armed suit detonates it immediately.
 
 ## Testing the retrofits
 
 Use a copy of a colony. This experimental build replaces the regular Patriot for the duration of the test and shares its package ID. To return to production, restore the normal mod and the pre-test save. Avoid opening an experimental save with an older build.
 
-Park the Patriot, undraft it and have the pilot disembark. Select the suit and open **Customize**. Click a part on the front view or its label. The pilot's left arm appears on your right. Use the arrow beside the four arm options to reach the anti-tank cannon and Gatling laser. The highlighted silhouette shows the equipment fitted to this suit. Selecting an option lets you read its effects and cost before placing an order.
+Park the suit, undraft it and have the pilot disembark. Select the suit and open **Customize**. Click a part on the front view or its label. The pilot's left arm appears on your right. Use the arrow beside the arm options for additional choices. The highlighted silhouette shows the equipment fitted to this suit. Selecting an option lets you read its effects and cost before placing an order.
 
 | Select | Choices |
 | --- | --- |
@@ -54,7 +69,7 @@ With **Auto-rearm** enabled, haulers take matching ammunition to the weapons dir
 
 ## Paint
 
-Select a Patriot and open **Customize → Paint**. Use the arrows to rotate the fitted model. Pick a swatch, drag the RGB sliders or enter a six-digit hex color with or without `#`. **Apply paint** updates this suit immediately. **Cancel** discards the draft. Painting costs no materials and leaves vehicle jobs, equipment and stats alone.
+Select an exosuit and open **Customize → Paint**. Use the arrows to rotate the fitted model. Pick a swatch, drag the RGB sliders or enter a six-digit hex color with or without `#`. **Apply paint** updates this suit immediately. **Cancel** discards the draft. Painting costs no materials and leaves vehicle jobs, equipment and stats alone.
 
 | Zone | Default source | Painted surfaces |
 | --- | --- | --- |
@@ -66,7 +81,7 @@ Select a Patriot and open **Customize → Paint**. Use the arrows to rotate the 
 
 Changing a linked color makes it independent. **Unlink** pins the inherited RGB before you change its parent. **Match** restores the link. Left and right are the pilot's sides, so left appears on the viewer's right from the front. Colors stay with the socket even when it is empty.
 
-**Factory** restores the unpainted suit, including its original yellow markings, and clears all overrides. The Emancipator, Lumberer and Breakthrough presets change only the colors. The preview shows the complete fitted suit in a neutral stance. The map keeps the current damage, lighting and movement. Earlier saves retain the original finish until you apply paint.
+**Factory** restores the delivered model's colors and clears all overrides. The Emancipator, Lumberer and Breakthrough presets change only the colors. The preview shows the complete fitted suit in a neutral stance. The map keeps the current damage, lighting and movement. Earlier saves retain the original finish until you apply paint.
 
 ## Additional armor
 
@@ -95,7 +110,7 @@ Under CE 17.8 a fresh welded titanium hull stops an ordinary .50 BMG FMJ hit wit
 
 ## Arm and roof choices
 
-Install **Rearm** and choose either arm on the diagram. Each side accepts every weapon below, the factory Gatling or missile pod, or an empty socket. Matching pairs and mixed pairs both work. The Patriot arrives with missiles on the left and a Gatling on the right. New ballistic arms arrive empty. Stowing a weapon keeps its ammunition or heat with that weapon on the same side. Changing guns preserves damage to the socket.
+Install **Rearm** and choose either arm on the diagram. Each side accepts every weapon below, the factory Gatling or missile pod, or an empty socket. Matching pairs and mixed pairs both work. The Lumberer's cannon and flamethrower stay on their original sockets, as do the Breakthrough's flak cannon and shield. You can swap them out and restore them later. Their factory geometry has no extra shoulder plates. Armor bonuses still apply. New ballistic arms arrive empty. Stowing a weapon keeps its ammunition or heat with that weapon on the same side. Changing guns preserves damage to the socket.
 
 | New weapon per arm | Operation in Pilot mode | Service | Steel / components / plasteel / advanced components | Added value |
 | --- | --- | --- | ---: | ---: |
@@ -107,7 +122,7 @@ An anti-tank shot interrupts walking for one second at normal speed. The suit re
 
 Steel changes the shoulder and receiver finish on each of these weapons. The welds follow panel edges. Seamless welds retain the steel color and panel outlines. This finish is independent of extra armor.
 
-Make 25 autocannon rounds with 18 steel and 4 chemfuel, or two anti-tank shells with 24 steel and 8 chemfuel at the machining table. Leave Auto-rearm enabled and park the suit. Haulers can deliver a partial load. The laser needs no shells.
+At the machining table, 18 steel and 4 chemfuel make 25 autocannon rounds or 25 flak shells. Two anti-tank shells cost 24 steel and 8 chemfuel. The Lumberer cannon uses these shells. One chemfuel adds 10 units of flame fuel independently of the engine retrofit. The 75-round capacity above applies to a converted arm. Factory Emancipator sockets retain their 100-round magazines. Leave Auto-rearm enabled and park the suit. Haulers can deliver a partial load. The laser needs no shells.
 
 In Pilot mode the laser gauge starts white at 0 and fills through amber to red at 75. It empties as the vents close. A ballistic gauge counts rounds remaining. Empty sockets show an empty bracket, unloaded ballistic weapons show a red 0 and broken arms show red dashes.
 
@@ -125,7 +140,7 @@ The roof mount tracks nearby hostiles independently. Fit one of the following we
 
 The repository includes the C# source, XML definitions, [player guide](Mod/README.txt), [version history](CHANGELOG.md) and separate [test fixtures](Tests/). The gameplay assemblies exclude the test fixtures.
 
-**A clone can compile both assemblies but cannot run as a standalone mod.** The playable package also contains nine model and animation data files, textures and sounds. These are excluded along with game files and third-party binaries. Keep the source checkout outside the game's Mods directory.
+**A clone can compile both assemblies but cannot run as a standalone mod.** The playable package also contains 17 model and animation data files, textures and sounds. These are excluded along with game files and third-party binaries. Keep the source checkout outside the game's Mods directory.
 
 ## Dependencies and saves
 
@@ -166,7 +181,7 @@ Verification checks the source, mod text, game version, compiler, reference set 
 
 The [arm exporter](Tools/ExportArms.ps1) uses the private geometry studies, the pinned 0.1.21.4 checkout and local reference data. It writes three external meshes for the animated arms. The [helical magazine](Tools/Helical.cs) and [tapered shoulder](Tools/Shoulders.cs) builders run during export. The [reaction sampler](Tools/stagger.py) takes a local walker GLB and a destination path for `Model/brace.bin`. It keeps the pelvis motion of the backward stagger and leaves root travel to vehicle physics. The runtime uses the exported files directly. These optional asset steps need separate inputs and play no part in compiling the mod.
 
-The [icon renderer](Tools/RenderIcons.ps1) takes a local `-Model` directory containing the complete rig and the three exported arms. Supply an empty `-Output` directory and use PowerShell 7 with the .NET 6 SDK and Windows Desktop reference pack. The three transparent icons go under `Common/Textures/UI/Patriot/Arms` in a local package.
+The [icon renderer](Tools/RenderIcons.ps1) takes a local `-Model` directory containing the complete rig, three retrofit meshes, six factory arms and both factory motion files. Supply an empty `-Output` directory and use PowerShell 7 with the .NET 6 SDK and Windows Desktop reference pack. The three retrofit icons go under `Common/Textures/UI/Patriot/Arms` and the seven new suit and equipment thumbnails under `Common/Textures/UI/Patriot/Factory`. The War Table uses separate catalogue, white, Native and Ivory artwork for each suit.
 
 ### Optional rearm sounds
 
@@ -189,6 +204,8 @@ The first visible Armor or Legs node replaces its preview. Four choices fit on e
 ### Verifying the tab
 
 The optional range probe exercises the actual inspect tab at 720p and 1080p. Its input hooks exist only in the separate test assembly, inside a private headless game with an explicitly selected test profile. `hangar` and `hangarfull` cover navigation, prerequisites, ordering and cancellation. `hangarjob` and `hangarresume` exercise materials, construction, reload and arm changes. `hangarsets` covers a Steel-equipped fixture, roof changes and switching vehicles. `hangarlegacy` checks an earlier Armory 13 save.
+
+[Deployment checks](Tests/FactoryCalls.cs) use `factorycalls` on a fresh fixture, `factoryresume` on its in-flight save and `factorylanded` on the resulting save. Use `factorydirect` separately to exercise the order queue. Run [factory combat and workshop checks](Tests/FactoryCombat.cs) with `factorycombat` and `factoryworkshop` on the `factoryresume` save. Load the combat save using `factorycombatload` to verify the partially reloaded cylinder and remaining ammunition.
 
 [Paint checks](Tests/PaintChecks.cs) use `hangarpaint` or `hangarpaintwide` with a fresh fixture. Continue with `hangarpaintload` or `hangarpaintloadwide` from that run's save. These cover color links, previews, paused updates, weapon changes, shared rendering, fitted armor and hull damage. Use `hangarpaintlegacy` with a single Patriot saved before this version to check the original finish.
 

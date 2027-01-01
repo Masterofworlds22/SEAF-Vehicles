@@ -77,12 +77,14 @@ namespace Patriot {
         bool commissioned;
         bool enlarged;
         internal bool automaticGun=true,automaticRockets;
-        bool automaticAC,automaticAT,automaticLaser=true;
+        bool automaticAC,automaticAT,automaticLumberer,automaticFlak,automaticLaser=true;
         internal ref bool Automatic(ArmWeapon kind){
             switch(kind){
                 case ArmWeapon.Rockets:return ref automaticRockets;
                 case ArmWeapon.Autocannon:return ref automaticAC;
+                case ArmWeapon.Lumberer:return ref automaticLumberer;
                 case ArmWeapon.AntiTank:return ref automaticAT;
+                case ArmWeapon.Flak:return ref automaticFlak;
                 case ArmWeapon.GatlingLaser:return ref automaticLaser;
                 default:return ref automaticGun;
             }
@@ -92,7 +94,7 @@ namespace Patriot {
         internal static bool Unavailable(VehiclePawn v)=>Orbital(v)&&
             (v.CompFueledTravel?.EmptyTank==true||v.AllPawnsAboard.Count==0&&MapComponent_Patriot.Armed(v));
         internal static string Reason(VehiclePawn v)=>MapComponent_Patriot.Armed(v)?"Self-destruct armed. Leave the blast area.":
-            Converted(v)?"Chemfuel depleted. Refuel the Patriot before boarding.":Dry;
+            Converted(v)?"Chemfuel depleted. Refuel the suit before boarding.":Dry;
         internal string Readout=>Props.gizmoLabel+"  "+Mathf.CeilToInt(FuelPercent*100f)+"%";
         void Commission(){
             if(reserve<0)allowAutoRefuel=false;
@@ -114,7 +116,9 @@ namespace Patriot {
             Scribe_Values.Look(ref autoRearm,"seafAutoRearm",true);
             Scribe_Values.Look(ref automaticGun,"seafAutoGun",true);
             Scribe_Values.Look(ref automaticAC,"seafAutoAC");
+            Scribe_Values.Look(ref automaticFlak,"seafAutoFlak");
             Scribe_Values.Look(ref automaticAT,"seafAutoAT");
+            Scribe_Values.Look(ref automaticLumberer,"seafAutoLumberer");
             Scribe_Values.Look(ref automaticLaser,"seafAutoLaser",true);
             Scribe_Values.Look(ref automaticRockets,"seafAutoRockets",false);
             ExposeRoofGun();
@@ -168,9 +172,9 @@ namespace Patriot {
             if(!Vehicle.Spawned||Vehicle.Faction!=Faction.OfPlayer)return;
             if(EmptyTank){
                 if(Vehicle.Drafted)Vehicle.ignition.Drafted=false;
-                Messages.Message("Patriot out of "+FuelName+". Disembark the pilot.",Vehicle,MessageTypeDefOf.NegativeEvent,false);
+                Messages.Message(Exosuits.Name(factoryId)+" out of "+FuelName+". Disembark the pilot.",Vehicle,MessageTypeDefOf.NegativeEvent,false);
             }else if(before>.2f&&FuelPercent<=.2f)
-                Messages.Message("Patriot low on "+FuelName+". 20% remaining.",Vehicle,MessageTypeDefOf.CautionInput,false);
+                Messages.Message(Exosuits.Name(factoryId)+" low on "+FuelName+". 20% remaining.",Vehicle,MessageTypeDefOf.CautionInput,false);
         }
     }
 

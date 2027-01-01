@@ -415,7 +415,7 @@
       <Mass>2</Mass>
     </statBases>
   </ThingDef>
-  <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
+  <Vehicles.VehicleTurretDef Name="SEAF_StandardAutocannon" ParentName="SEAF_PatriotMount">
     <defName>SEAF_EXO45_Autocannon</defName>
     <label>Patriot twin autocannon</label>
     <description>The two barrels alternate. The two helical magazines hold 75 shells per arm in total.</description>
@@ -473,7 +473,7 @@
       <screenShakeFactor>0.08</screenShakeFactor>
     </projectile>
   </ThingDef>
-  <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
+  <Vehicles.VehicleTurretDef Name="SEAF_StandardAntiTank" ParentName="SEAF_PatriotMount">
     <defName>SEAF_EXO45_AntiTank</defName>
     <label>Patriot anti-tank cannon</label>
     <description>A six-shell drum feeds one high-penetration shot every 2.5 seconds.</description>
@@ -572,4 +572,114 @@
       <explosionRadius>0</explosionRadius>
     </projectile>
   </ThingDef>
+  <!-- These two factory magazines use the existing ammunition and ballistics. -->
+  <Vehicles.VehicleTurretDef ParentName="SEAF_StandardAutocannon">
+    <defName>SEAF_EXO45_Emancipator</defName>
+    <label>Emancipator twin autocannon</label>
+    <description>A pair of alternating guns with a shared supply of 100 shells.</description>
+    <magazineCapacity>100</magazineCapacity>
+  </Vehicles.VehicleTurretDef>
+  <Vehicles.VehicleTurretDef ParentName="SEAF_StandardAntiTank">
+    <defName>SEAF_EXO45_Lumberer</defName>
+    <label>Lumberer anti-tank cannon</label>
+    <description>A heavy gun supplied by a 25-shell magazine. The suit braces for each shot.</description>
+    <magazineCapacity>25</magazineCapacity>
+  </Vehicles.VehicleTurretDef>
+  <ThingDef ParentName="BaseBullet">
+    <defName>SEAF_EXO45_FlakShard</defName>
+    <label>flak fragment</label>
+    <thingClass>Patriot.RoofBullet</thingClass>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Small</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <projectile>
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>12</damageAmountBase>
+      <armorPenetrationBase>0.38</armorPenetrationBase>
+      <speed>133</speed>
+    </projectile>
+  </ThingDef>
+  <ThingDef ParentName="SEAF_PatriotAmmo">
+    <defName>Ammo_SEAF_EXO45_Flak</defName>
+    <label>Breakthrough flak shell</label>
+    <description>A canister of armor-piercing fragments for the EXO-55 flak cannon.</description>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Big</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <statBases>
+      <Mass>0.254</Mass>
+    </statBases>
+  </ThingDef>
+  <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
+    <defName>SEAF_EXO45_Flak</defName>
+    <label>Breakthrough flak cannon</label>
+    <description>Fires a cone of heavy fragments. The pilot reloads six chambers from an internal reserve.</description>
+    <projectile>SEAF_EXO45_FlakShard</projectile>
+    <magazineCapacity>6</magazineCapacity>
+    <fireModes>
+      <li>
+        <shotsPerBurst>1</shotsPerBurst>
+        <ticksBetweenShots>1</ticksBetweenShots>
+        <ticksBetweenBursts>43</ticksBetweenBursts>
+        <canMiss>false</canMiss>
+        <applyShooterAccuracy>false</applyShooterAccuracy>
+        <label>single</label>
+        <texPath>UI/Gizmos/FireRate_Single</texPath>
+      </li>
+    </fireModes>
+    <ammunition>
+      <thingDefs>
+        <li>Ammo_SEAF_EXO45_Flak</li>
+      </thingDefs>
+    </ammunition>
+  </Vehicles.VehicleTurretDef>
+  <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
+    <defName>SEAF_EXO45_Torch</defName>
+    <label>Lumberer flamethrower</label>
+    <description>A continuous short-range jet. Draws from a separate 500-unit fuel tank.</description>
+    <projectile>SEAF_EXO45_AuxFlame</projectile>
+    <magazineCapacity>500</magazineCapacity>
+    <fireModes>
+      <li>
+        <shotsPerBurst>1</shotsPerBurst>
+        <ticksBetweenShots>1</ticksBetweenShots>
+        <ticksBetweenBursts>7</ticksBetweenBursts>
+        <canMiss>false</canMiss>
+        <applyShooterAccuracy>false</applyShooterAccuracy>
+        <label>single</label>
+        <texPath>UI/Gizmos/FireRate_Single</texPath>
+      </li>
+    </fireModes>
+    <ammunition>
+      <thingDefs>
+        <li>Ammo_SEAF_EXO45_AP</li>
+      </thingDefs>
+    </ammunition>
+  </Vehicles.VehicleTurretDef>
+  <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
+    <defName>SEAF_EXO45_Shield</defName>
+    <label>Breakthrough shield</label>
+    <description>Covers the front when piloted. Drive it forward to bash nearby enemies.</description>
+    <projectile>SEAF_EXO45_Round</projectile>
+    <magazineCapacity>1</magazineCapacity>
+    <fireModes>
+      <li>
+        <shotsPerBurst>1</shotsPerBurst>
+        <ticksBetweenShots>1</ticksBetweenShots>
+        <ticksBetweenBursts>123</ticksBetweenBursts>
+        <canMiss>false</canMiss>
+        <applyShooterAccuracy>false</applyShooterAccuracy>
+        <label>single</label>
+        <texPath>UI/Gizmos/FireRate_Single</texPath>
+      </li>
+    </fireModes>
+    <ammunition>
+      <thingDefs>
+        <li>Ammo_SEAF_EXO45_AP</li>
+      </thingDefs>
+    </ammunition>
+  </Vehicles.VehicleTurretDef>
 </Defs>

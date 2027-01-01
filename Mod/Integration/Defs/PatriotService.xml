@@ -79,4 +79,16 @@
     </ingredients>
     <products><Ammo_SEAF_EXO45_AT>2</Ammo_SEAF_EXO45_AT></products>
   </RecipeDef>
+  <RecipeDef ParentName="SEAF_PatriotAmmunition">
+    <defName>SEAF_LoadBreakthroughFlak</defName>
+    <label>make 25 Breakthrough flak shells</label>
+    <description>Make 25 fragmentation shells for the EXO-55. Haulers load them while the suit is parked and undrafted.</description>
+    <jobString>Assembling Breakthrough flak shells.</jobString>
+    <workAmount>2100</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>Steel</li></thingDefs></filter><count>18</count></li>
+      <li><filter><thingDefs><li>Chemfuel</li></thingDefs></filter><count>4</count></li>
+    </ingredients>
+    <products><Ammo_SEAF_EXO45_Flak>25</Ammo_SEAF_EXO45_Flak></products>
+  </RecipeDef>
 </Defs>

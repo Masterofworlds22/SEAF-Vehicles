@@ -86,6 +86,8 @@ namespace Patriot {
             var item=pawn.carryTracker?.CarriedThing;
             if(item==null||item!=job.GetTarget(Ammo).Thing)return false;
             if(!PortFor(item,out var slot)||slot.arm==null)return false;
+            // Factory ports have no retractable Patriot feed door.
+            if(owner.Installed(slot.tag==Rearm.Left?1:0)>=ArmWeapon.Lumberer)return false;
             left=slot.tag==Rearm.Left;
             rockets=owner.Installed(left?1:0)==ArmWeapon.Rockets;
             return true;

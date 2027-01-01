@@ -86,12 +86,15 @@ namespace Patriot {
                 if(mount.targetInfo.Thing==mark)mount.SetTarget(LocalTargetInfo.Invalid);
             d.Input.ReadTarget();
         }
-        static bool Explosive(ArmWeapon kind)=>kind is ArmWeapon.Rockets or ArmWeapon.Autocannon or ArmWeapon.AntiTank;
+        static bool Explosive(ArmWeapon kind)=>kind is ArmWeapon.Rockets or ArmWeapon.Autocannon or ArmWeapon.AntiTank or ArmWeapon.Lumberer or ArmWeapon.Flak;
         static string ShortName(ArmWeapon kind)=>kind switch{
             ArmWeapon.Gun=>"minigun",ArmWeapon.Rockets=>"rockets",ArmWeapon.Autocannon=>"twin AC",
-            ArmWeapon.AntiTank=>"AT gun",_=>"laser"
+            ArmWeapon.AntiTank=>"AT gun",ArmWeapon.Lumberer=>"Lumberer",ArmWeapon.Flak=>"flak",_=>"laser"
         };
-        static Texture2D WeaponIcon(ArmWeapon kind)=>TD(kind switch{
+        static Texture2D SuitIcon(VehiclePawn v)=>v.CompFueledTravel is SealedTank tank&&tank.factoryId!=45
+            ?ContentFinder<Texture2D>.Get("UI/Patriot/Factory/EXO"+tank.factoryId):v.def.uiIcon;
+        internal static Texture2D WeaponIcon(ArmWeapon kind)=>kind>=ArmWeapon.Lumberer
+            ?ContentFinder<Texture2D>.Get("UI/Patriot/Factory/"+kind):TD(kind switch{
             ArmWeapon.Gun=>"Gun_Minigun",ArmWeapon.Rockets=>"SEAF_EXO45_Rocket",
             ArmWeapon.Autocannon=>"Ammo_SEAF_EXO45_AC",ArmWeapon.AntiTank=>"Ammo_SEAF_EXO45_AT",
             _=>"Gun_ChargeRifle"
@@ -119,7 +122,7 @@ namespace Patriot {
         }
         static bool AutomaticSocket(LiveDriver d,int i){
             var a=d.Input;
-            return a.Working(i)&&a.Socket(i).HasAmmo&&
+            return a.Kind(i) is not (ArmWeapon.Shield or ArmWeapon.Torch)&&a.Working(i)&&a.Socket(i).HasAmmo&&
                 d.Fire.orders.Automatic(a.Kind(i));
         }
         static bool CanEngage(LiveDriver d){
@@ -193,6 +196,10 @@ namespace Patriot {
                 var mount=a.Socket(i);
                 if(!AutomaticSocket(d,i)||mount.queuedToFire||!mount.ReadyToFire||mount.OnCooldown||
                    !f.orders.Cannons[i].Ready(a.Kind(i),Now,2))continue;
+                if(a.Kind(i)==ArmWeapon.Flak){
+                    if(f.orders.FactoryReady(a.Kind(i),Now)&&ClearShot(d,i))FireFactory(d,i);
+                    continue;
+                }
                 if(a.Kind(i)==ArmWeapon.GatlingLaser){
                     // A pulse applies damage immediately. A second automatic
                     // socket must not spend a shot on a newly downed pawn.

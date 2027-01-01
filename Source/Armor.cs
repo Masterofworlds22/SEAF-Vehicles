@@ -65,10 +65,12 @@ namespace Patriot {
             }
         }
         static void Prefix(VehicleComponent __0,ref float __1,DamageInfo __2,VehicleComponent.Penetration __3){
-            if(__3!=VehicleComponent.Penetration.Diminished||__1<=0||__2.Amount<=0||
-               __2.Def!=RimWorld.DamageDefOf.Bullet||__2.IgnoreArmor||!SealedTank.Orbital(__0.vehicle))return;
-            const float floor=.4f*.4f;
-            __1=Math.Clamp((__1-__2.Amount*floor)/(1f-floor),0f,__1);
+            if(__1<=0||__2.Amount<=0||__2.IgnoreArmor||!SealedTank.Orbital(__0.vehicle))return;
+            if(__3==VehicleComponent.Penetration.Diminished&&__2.Def==RimWorld.DamageDefOf.Bullet){
+                const float floor=.4f*.4f;
+                __1=Math.Clamp((__1-__2.Amount*floor)/(1f-floor),0f,__1);
+            }
+            __1=Scene.Guard(__0,__2,__1);
         }
     }
 #endif
@@ -130,7 +132,7 @@ namespace Patriot {
             int side=__instance.key=="rotary"?0:1;
             var tank=(SealedTank)v.CompFueledTravel;
             var kind=tank.Installed(side);
-            if(part?.HealthPercent<=0f||kind is ArmWeapon.Empty or ArmWeapon.GatlingLaser||
+            if(part?.HealthPercent<=0f||kind is ArmWeapon.Empty or ArmWeapon.GatlingLaser or ArmWeapon.Shield or ArmWeapon.Torch or ArmWeapon.Flak||
                !tank.Cannons[side].Ready(kind,Find.TickManager.TicksGame))return false;
             firing=__instance;
             return true;

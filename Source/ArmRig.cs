@@ -12,25 +12,29 @@ namespace Patriot.Walker {
         internal readonly ArmRig[] Arms={new(0),new(1)};
         void Articulate(int side,float lag){
             var arm=Arms[side];
-            arm.model=rig.Weapon(Kits[side],side);
+            var kind=Kits[side];
+            if(kind>=ArmWeapon.Lumberer||kind==ArmWeapon.Autocannon&&FactoryId==49&&!Supply.installed){
+                arm.model=rig.Factory.Weapon(kind,side);
+                arm.AnimateFactory(rig.Factory,this);
+            }else arm.model=rig.Weapon(kind,side);
             var parent=(side==0?M.Identity:Mirror)*Joints[1];
             var objective=Target-Position;
             if(Tracking)objective=SlewPoint[side]??Rot(objective,Yaw(lag));
             AimPlane[side]=objective;
             arm.Solve(parent,Tracking,objective);
+            if(!Tracking&&HasShield&&kind!=ArmWeapon.Shield)arm.BraceForBash(BashAge(1-side));
             var mount=Joints[side+2]=arm.Mount(parent);
             var muzzle=Muzzles[side]=arm.Exit(mount);
             var axis=Rays[side]=Normal(V.TransformNormal(V.UnitY,mount));
             var to=Target-Position-muzzle;
             // A point-blank target can be between the shoulder and the exit.
             // Evaluate the bore line, while preserving the physical firing port.
-            Miss[side]=Tracking?Unit*(to-axis*V.Dot(axis,to)).Length():0;
+            Miss[side]=Tracking&&kind!=ArmWeapon.Shield?Unit*(to-axis*V.Dot(axis,to)).Length():0;
             GunTurn[side]=Acos(Cosine(V.Dot(Normal(V.TransformNormal(V.UnitY,parent)),axis)))*Deg;
         }
     }
 
     internal sealed partial class ArmRig {
-        static readonly V pin=new(1.005f,-.100f,3.276f);
         internal readonly int side;
         internal ArmModel model;
         internal ArmFrame frame;
@@ -43,10 +47,11 @@ namespace Patriot.Walker {
         }
         internal void Solve(M parent,bool tracking,V objective){
             pitch=yaw=0;
-            if(!tracking||!M.Invert(parent,out M inverse))return;
+            if(!tracking||model.kind==ArmWeapon.Shield||!M.Invert(parent,out M inverse))return;
             // Shoulder pitch first, then yaw the entire receiver about its post.
             // During the last part of the AC recovery, converge the next barrel.
             V local=V.Transform(objective,inverse);
+            var pin=model.axis;
             V lip=model.Lip(Bore);
             if(model.kind==ArmWeapon.Autocannon&&frame.Recoil!=0)
                 lip=V.Lerp(lip,model.Lip(1-Bore),Ramp(frame.Recoil,17,28));
@@ -58,14 +63,15 @@ namespace Patriot.Walker {
             float offset=lip.X-model.post.X;
             yaw=Atan2(-x,y)+Asin(Math.Clamp(offset/Sqrt(Max(.00001f,x*x+y*y)),-1,1));
             int t=frame.Service;
-            if(t>0){
+            if(t>0&&model.factoryIndex<0){
                 int release=model.kind==ArmWeapon.AntiTank?612-Shorten:frame.Incoming==1?332:592;
                 float park=Ramp(t,18,60)-Ramp(t,release,release+42);
                 pitch*=1-park;yaw*=1-park;
             }
         }
-        internal M Mount(M parent)=>M.CreateRotationZ(yaw,model.post)*M.CreateRotationX(pitch,pin)*parent;
+        internal M Mount(M parent)=>M.CreateRotationZ(yaw,model.post)*M.CreateRotationX(pitch,model.axis)*parent;
         internal V Exit(M mount){
+            if(model.factoryIndex>=0)return FactoryExit(mount);
             if(model.kind==ArmWeapon.Autocannon)return V.Transform(model.Lip(Bore),Recoil(Bore,0)*mount);
             if(model.kind==ArmWeapon.AntiTank)return V.Transform(model.upper-V.UnitY*Stroke(),mount);
             return V.Transform(model.upper,mount);
@@ -74,10 +80,11 @@ namespace Patriot.Walker {
         // The schematic and orbital renderer can transform the complete pose
         // after solving. Always inherit the current cab transform for drawing.
         internal M Part(int part,Stride pose,bool cap){
-            var tilt=M.CreateRotationX(pitch,pin);
+            var tilt=M.CreateRotationX(pitch,model.axis);
             if(cap)return tilt*pose.Joints[1]; // Guards are already handed.
             var parent=(side==0?M.Identity:Stride.Mirror)*pose.Joints[1];
             var gun=pose.Joints[2+side];
+            if(model.factoryIndex>=0)return motion[part]*(part==0?parent:part==1?tilt*parent:gun);
             if(model.kind==ArmWeapon.Autocannon){
                 if(part==0)return parent;
                 if(part==1)return tilt*parent;

@@ -112,7 +112,7 @@ namespace RetrofitProof {
                 yield return 0;
             }
         }
-        static bool Hide()=>mode=="ui"||HangarTest;
+        static bool Hide()=>mode=="ui"||HangarTest||mode.StartsWith("factory");
         static object Get(object obj,string name)=>AccessTools.Field(obj.GetType(),name).GetValue(obj);
         static object Driver(VehiclePawn v)=>((System.Collections.IDictionary)AccessTools.Field(Scene,"fleet").GetValue(null))[v];
         static (object frame,byte[] bytes) Paint(VehiclePawn v,int mask,int pixels){
@@ -237,6 +237,7 @@ const string Reload="SEAF_RearmPatriot";
             h.Patch(AccessTools.Method(Scene,"Fired"),postfix:P(ArmTrial?nameof(TrialLaunch):nameof(Arm)));
             h.Patch(AccessTools.Method(Scene,"Impact"),prefix:P(nameof(OnHit)));
             h.Patch(AccessTools.Method(Scene,"Gauge"),prefix:P(nameof(ReadGauge)));
+            if(mode=="factorycombat")FactoryHooks(h);
             if(ArmTrial)ArmHooks(h);
             else h.Patch(AccessTools.Method(Scene,"Cartridge"),prefix:P(nameof(ReadIcon)));
         }
@@ -296,7 +297,8 @@ const string Reload="SEAF_RearmPatriot";
             if(!record)return;
             int i=hudArm=__2;
             dials[i]++;
-            int reading=Kit(v,i)==ArmWeapon.GatlingLaser?ExpectedHeat(i):Socket(v,i).shellCount;
+            int reading=Kit(v,i)==ArmWeapon.Shield?Mathf.CeilToInt(Mount(v,i).HealthPercent*100):
+                Kit(v,i)==ArmWeapon.GatlingLaser?ExpectedHeat(i):Socket(v,i).shellCount;
             // At either edge both instruments move to the open side. Keep the
             // right arm to the right of the left arm in all three layouts.
             float x=Mathf.Round(UI.MapToUIPosition(target).x*Prefs.UIScale)/Prefs.UIScale;
@@ -317,7 +319,7 @@ const string Reload="SEAF_RearmPatriot";
             if(!ReferenceEquals(active,t))Fault("unscoped "+__0+" socket="+i);
             bool gun=Kit(v,i)==ArmWeapon.Gun;
             if(Kit(v,i)==ArmWeapon.Empty||Mount(v,i).Health<=0||t.ComponentDisabled)Fault("disabled fired");
-            if(__0.def.defName!=(gun?"SEAF_EXO45_Round":"SEAF_EXO45_Rocket"))Fault("wrong round "+__0.def+" on "+i);
+            if(mode!="factorycombat"&&__0.def.defName!=(gun?"SEAF_EXO45_Round":"SEAF_EXO45_Rocket"))Fault("wrong round "+__0.def+" on "+i);
             var pos=(Vector3)Call("ExitFor",v,i,Vector3.zero);
             var opposite=(Vector3)Call("ExitFor",v,1-i,Vector3.zero);
             if((pos-__4).sqrMagnitude>.00001f||(opposite-__4).sqrMagnitude<.20f)Fault("projectile exit "+i+" ground="+__4+" native="+pos+" other="+opposite);
@@ -1124,7 +1126,7 @@ const string Reload="SEAF_RearmPatriot";
 
         // Only this assembly, under the private -NoWindow guard, supplies
         // deterministic IMGUI events to the game. No OS input is synthesized.
-        static bool HangarTest=>mode.StartsWith("hangar")||mode.StartsWith("plates");
+        static bool HangarTest=>mode.StartsWith("hangar")||mode.StartsWith("plates")||mode=="factoryworkshop";
         static Vector2 cursor14=new(1160,524);
         static int press14;
         static string received;
@@ -1153,7 +1155,12 @@ const string Reload="SEAF_RearmPatriot";
         static void SeeControl(Rect __0,string __1,bool __result){
             if(Event.current.type==EventType.Repaint){
                 if(__1=="Part.Core")controls.Remove("Action");
-                controls[__1]=GUIUtility.GUIToScreenPoint(__0.center);
+                // The 1080p inspect pane can move by a header row between
+                // the layout and input passes. Measure the local cursor error
+                // in this window before dispatching a simulated click.
+                controls[__1]=mode=="factoryworkshop"?
+                    cursor14+(__0.center-Event.current.mousePosition)*Prefs.UIScale:
+                    GUIUtility.GUIToScreenPoint(__0.center);
             }
             if(__result){received=__1;responses++;}
         }
@@ -1184,7 +1191,7 @@ const string Reload="SEAF_RearmPatriot";
                 }
                 if(best==0)continue;
                 var point=__0.position+new Vector2((index%w+.5f)/w*__0.width,(index/w+.5f)/h*__0.height);
-                surfaces[(ExoSlot)i]=GUIUtility.GUIToScreenPoint(point);
+                surfaces[(ExoSlot)i]=mode=="factoryworkshop"?cursor14+(point-Event.current.mousePosition)*Prefs.UIScale:GUIUtility.GUIToScreenPoint(point);
                 LogLine($"Hit area {(ExoSlot)i} pixels={counts[i]} point={surfaces[(ExoSlot)i]} margin={best}");
             }
         }
@@ -1201,6 +1208,10 @@ const string Reload="SEAF_RearmPatriot";
             var pos=slot==ExoSlot.None?controls[id]:surfaces[slot];
             Require(pos.x>0&&pos.y>0&&pos.x<Screen.width&&pos.y<Screen.height,"outside display "+pos);
             cursor14=pos;received=null;responses=0;
+            if(mode=="factoryworkshop"&&slot==ExoSlot.None){
+                yield return 0;yield return 0;
+                cursor14=pos=controls[id];
+            }
             yield return 0;yield return 0;
             press14=1;yield return 0;press14=2;yield return 0;press14=0;
             yield return 0;cursor14=new Vector2(Screen.width-30,Screen.height-180);
@@ -1486,6 +1497,9 @@ const string Reload="SEAF_RearmPatriot";
             Require(!suit.CompUpgradeTree.Upgrading&&Mount(suit,0).Health==0&&Gun(suit).shellCount==13,"inspecting mutated old fit");
         }
         static IEnumerable<int> Run()=>mode switch{
+            "factoryworkshop"=>FactoryWorkshop(),
+            "factorycombat" or "factorycombatload"=>FactoryCombat(),
+            "factorycalls" or "factoryresume" or "factorylanded" or "factorydirect"=>FactoryCalls(),
             _ when mode.StartsWith("hangarpaint")=>PaintChecks(),
             _ when ArmTrial=>ArmTrials(),
             _ when mode.StartsWith("battle")=>ArmorBattles(),

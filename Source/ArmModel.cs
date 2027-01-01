@@ -5,9 +5,10 @@ using M=System.Numerics.Matrix4x4;
 using V=System.Numerics.Vector3;
 
 namespace Patriot.Walker {
-    // One immutable pair of authored meshes per weapon. A factory suit never
-    // opens the three optional arm files. All painters share the same rig.
+    // Keep modular and factory meshes lazy. A stock Patriot needs neither.
     internal sealed partial class RigData {
+        readonly Lazy<FactoryRig> factory;
+        internal FactoryRig Factory=>factory.Value;
         readonly Lazy<ArmModel[]>[] weapons=new Lazy<ArmModel[]>[3];
         void IndexWeapons(string path){
             void Index(ArmWeapon kind,string file){
@@ -34,6 +35,9 @@ namespace Patriot.Walker {
 
     internal sealed partial class ArmModel {
         internal readonly ArmWeapon kind;
+        internal readonly int factoryIndex=-1;
+        internal readonly V axis=new(1.005f,-.100f,3.276f);
+        internal readonly V[] anchors;
         internal readonly V post,upper,lower;
         internal readonly M[] recoil;
         internal readonly PlateLayout body,bolted,welded;

@@ -144,6 +144,7 @@ namespace Patriot.Walker
         }
         // Delta, target and heading come only from the running game. No time or path keys.
         public void Tick(float x,float z,float heading,Vector2? point,float rightLag,float leftLag,float aimHeight=Height,bool locomotion=true,Vector2? beacon=null){
+            RestoreFeet();
             Vector3 prev=Position;
             Position=Space(x,z);
             Vector3 delta=Position-prev;

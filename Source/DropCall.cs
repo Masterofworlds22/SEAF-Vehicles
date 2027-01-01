@@ -11,19 +11,25 @@ using Verse;
 using K=SuperDestroyer.StratagemKind;
 
 namespace Patriot {
-    // A distinct, saved SD call kind. Leave the source DLL, static catalogue,
-    // sentries and all their delivery classes alone. Numeric ID 45 is free in
-    // both pinned 0.4.90 backends. Refuse to mask a future built-in entry.
+    // SD persists the numeric kind for a queued beacon, a live flight and
+    // each contract's stock. Never alias a future built-in stratagem.
     [HarmonyPatch]
     static class PatriotCall {
         internal const K Kind=(K)45;
+        internal static readonly K[] Family={Kind,(K)49,(K)51,(K)55};
+        internal static bool Is(K k)=>(int)k is 45 or 49 or 51 or 55;
+        internal static bool Label(string text){
+            foreach(var k in Family)if(string.Equals(text,StratagemDef.For(k)?.label,StringComparison.OrdinalIgnoreCase))return true;
+            return false;
+        }
         internal const int Descent=144;
         static IReadOnlyList<K> extended;
         public static IReadOnlyList<K> AvailableKinds(){
             if(extended==null){
-                if(Enum.IsDefined(typeof(K),Kind)||SDService.SupportedKinds.Contains(Kind))
-                    throw new InvalidOperationException("SD slot 45 already in use.");
-                extended=Array.AsReadOnly(SDService.SupportedKinds.Append(Kind).ToArray());
+                foreach(var k in Family)
+                    if(Enum.IsDefined(typeof(K),k)||SDService.SupportedKinds.Contains(k))
+                        throw new InvalidOperationException($"SD slot {(int)k} already in use.");
+                extended=Array.AsReadOnly(SDService.SupportedKinds.Concat(Family).ToArray());
             }
             return extended;
         }
@@ -51,31 +57,31 @@ namespace Patriot {
     [HarmonyPatch(typeof(Dialog_SDContract),nameof(Dialog_SDContract.CategoryFor))]
     static class SupplyEntry {
         static void Postfix(K __0,ref SDLoadoutCategory __result){
-            if(__0==PatriotCall.Kind)__result=SDLoadoutCategory.Supply;
+            if(PatriotCall.Is(__0))__result=SDLoadoutCategory.Supply;
         }
     }
     [HarmonyPatch(typeof(SDCommands),nameof(SDCommands.ShortLabel))]
     static class CallSign {
-        static void Postfix(K __0,ref string __result){if(__0==PatriotCall.Kind)__result="EXO-45 Patriot";}
+        static void Postfix(K __0,ref string __result){if(PatriotCall.Is(__0))__result=Exosuits.Model((int)__0);}
     }
     [HarmonyPatch(typeof(SDCommands),nameof(SDCommands.IconFrameColor))]
     static class DropTile {
-        static void Postfix(K __0,ref Color __result){if(__0==PatriotCall.Kind)__result=new Color(.27f,.674f,.78f);}
+        static void Postfix(K __0,ref Color __result){if(PatriotCall.Is(__0))__result=new Color(.27f,.674f,.78f);}
     }
     [HarmonyPatch(typeof(Effects),nameof(Effects.BeaconColor))]
     static class BlueSignal {
-        static void Postfix(K __0,ref Color __result){if(__0==PatriotCall.Kind)__result=new Color(.12f,.55f,1f);}
+        static void Postfix(K __0,ref Color __result){if(PatriotCall.Is(__0))__result=new Color(.12f,.55f,1f);}
     }
     [HarmonyPatch(typeof(StratagemPhases),nameof(StratagemPhases.PhaseColor))]
     static class BluePhase {
-        static void Postfix(K __0,ref Color __result){if(__0==PatriotCall.Kind)__result=new Color(.25f,.65f,1f);}
+        static void Postfix(K __0,ref Color __result){if(PatriotCall.Is(__0))__result=new Color(.25f,.65f,1f);}
     }
     // A parked Patriot is much wider than a beacon. Keep the actual SD
     // status and icon, clear of the touchdown, including on a close zoom.
     [HarmonyPatch(typeof(Effects),nameof(Effects.BeaconLabelRects))]
     static class PatriotLabel {
         static void Postfix(Vector2 __0,string __1,ref SDBeaconLabelLayout __result){
-            if(!Scene.Active||!string.Equals(__1,StratagemDef.For(PatriotCall.Kind)?.label,StringComparison.OrdinalIgnoreCase)
+            if(!Scene.Active||!PatriotCall.Label(__1)
                ||__0.x<0||__0.x>UI.screenWidth)return;
             var layout=__result;
             float gap=Mathf.Max(30f,2.65f*UI.screenHeight/(2*Math.Max(1f,Find.CameraDriver.RootSize)));
@@ -91,7 +97,7 @@ namespace Patriot {
     static class DropPhase {
         static bool Prefix(CallRecord __0,Map __1,ref SDStratagemPresentation __result){
             var c=__0;
-            if(c==null||c.map!=__1||c.kind!=PatriotCall.Kind||c.phase==CallPhase.Flight||c.phase==CallPhase.Cancelled)return true;
+            if(c==null||c.map!=__1||!PatriotCall.Is(c.kind)||c.phase==CallPhase.Flight||c.phase==CallPhase.Cancelled)return true;
             int arrival=c.startTick+PatriotCall.Descent,duration=Math.Max(1,arrival-c.landedTick);
             int remaining=Math.Max(0,arrival-SDService.Tick);
             var phase=remaining>0?SDStratagemPhase.Inbound:SDService.Tick<arrival+24?SDStratagemPhase.Impact:SDStratagemPhase.Unavailable;
@@ -102,7 +108,7 @@ namespace Patriot {
     [HarmonyPatch(typeof(SDCommands),nameof(SDCommands.Footprint))]
     static class LandingArea {
         static bool Prefix(Map __0,K __1,IntVec3 __2,bool __4,ref List<IntVec3> __result){
-            if(__1!=PatriotCall.Kind)return true;
+            if(!PatriotCall.Is(__1))return true;
             var cells=CellRect.CenteredOn(__2,3,3);
             if(__4)cells.ClipInsideMap(__0);
             __result=cells.Cells.ToList();return false;
@@ -111,7 +117,7 @@ namespace Patriot {
     [HarmonyPatch(typeof(SDCommands),nameof(SDCommands.DrawPreview))]
     static class LandingGuide {
         static bool Prefix(Pawn __0,K __1,IntVec3 __2){
-            if(__1!=PatriotCall.Kind)return true;
+            if(!PatriotCall.Is(__1))return true;
             var map=Launcher.MapOf(__0);
             if(map!=Find.CurrentMap||map==null)return false;
             GenDraw.DrawRadiusRing(Launcher.PositionOf(__0),SDCommands.ThrowRange,new Color(.3f,.8f,1));
@@ -127,14 +133,14 @@ namespace Patriot {
     [HarmonyPatch(typeof(SDCommands),nameof(SDCommands.ValidateTarget))]
     static class LandingGate {
         static void Postfix(Pawn __0,K __1,IntVec3 __2,ref string __4,ref bool __result){
-            if(__result&&__1==PatriotCall.Kind)
+            if(__result&&PatriotCall.Is(__1))
                 __result=Scene.ClearDrop(Launcher.MapOf(__0),__2,-1,out __4);
         }
     }
     [HarmonyPatch(typeof(Effects),nameof(Effects.TickPendingAudio))]
     static class DropPending {
         static bool Prefix(CallRecord __0){
-            if(__0.kind!=PatriotCall.Kind)return true;
+            if(!PatriotCall.Is(__0.kind))return true;
             LiveDriver.PrepareDrop(Scene.Root);
             return false;
         }
@@ -142,21 +148,21 @@ namespace Patriot {
     [HarmonyPatch(typeof(Effects),nameof(Effects.OnCallStart))]
     static class DispatchDrop {
         static bool Prefix(CallRecord __0,Map __1){
-            if(__0.kind!=PatriotCall.Kind)return true;
+            if(!PatriotCall.Is(__0.kind))return true;
             Scene.DropBegin(__0,__1);return false;
         }
     }
     [HarmonyPatch(typeof(Effects),nameof(Effects.TickCall))]
     static class FallClock {
         static bool Prefix(CallRecord __0,Map __1){
-            if(__0.kind!=PatriotCall.Kind)return true;
+            if(!PatriotCall.Is(__0.kind))return true;
             Scene.DropTick(__0,__1);return false;
         }
     }
     [HarmonyPatch(typeof(Effects),nameof(Effects.DrawCall))]
     static class DrawDelivery {
         static void Postfix(CallRecord __0,Map __1){
-            if(__0.kind==PatriotCall.Kind&&__0.phase==CallPhase.Effect&&__1==Find.CurrentMap)
+            if(PatriotCall.Is(__0.kind)&&__0.phase==CallPhase.Effect&&__1==Find.CurrentMap)
                 Scene.DropDraw(__0,__1);
         }
     }

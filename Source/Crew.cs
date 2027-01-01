@@ -48,7 +48,7 @@ namespace Patriot {
         }
         static string BoardReason(Pawn p,VehiclePawn v){
             if(!Playing||v==null||!v.Spawned||v.Map!=Map||v.Faction!=Faction.OfPlayer||v.def.defName!="SEAF_EXO45_Patriot")
-                return "Choose a friendly Patriot on this map.";
+                return "Choose a friendly exosuit on this map.";
             if(SealedTank.Unavailable(v))return SealedTank.Reason(v);
             if(v.AllPawnsAboard.Count!=0)return "There is already a pilot aboard.";
             if(!Fit(p)||!p.Spawned||p.Map!=Map||!p.IsColonistPlayerControlled||p.drafter==null)
@@ -88,7 +88,7 @@ namespace Patriot {
         }
         static string ExitReason(){
             if(!Playing||Occupant(vehicle)==null)return "The cockpit is empty.";
-            if(input.Moving||input.Delta.sqrMagnitude>.000001f)return "Bring the Patriot to a stop before leaving.";
+            if(input.Moving||input.Delta.sqrMagnitude>.000001f)return "Bring the suit to a stop before leaving.";
             if(Busy&&!unit.Fire.Automatic)return "Finish the burst before leaving.";
             foreach(var cell in GenAdj.OccupiedRect(vehicle).ExpandedBy(1).EdgeCells)
                 if(cell.InBounds(Map)&&cell.Standable(Map)&&cell.GetFirstPawn(Map)==null&&!cell.ContainsTrap(Map))return null;
@@ -112,7 +112,7 @@ namespace Patriot {
         static Command_Action SeatCommand(){
             var pilot=Occupant(vehicle);
             var cmd=new Command_Action{
-                Order=-82,icon=vehicle.def.uiIcon,defaultLabel=pilot==null?"Board Patriot":"Disembark",
+                Order=-82,icon=SuitIcon(vehicle),defaultLabel=pilot==null?"Board "+Exosuits.Model(((SealedTank)vehicle.CompFueledTravel).factoryId):"Disembark",
                 defaultDesc=pilot==null?"Choose a colonist. They will walk to the hatch and take the pilot seat.":
                     "Put "+pilot.LabelShort+" on foot. Cancels uncommitted calls and releases both triggers.",
                 action=pilot==null?PickCrew:Dismount
@@ -124,8 +124,8 @@ namespace Patriot {
         internal static IEnumerable<Gizmo> OnFoot(Pawn p,IEnumerable<Gizmo> vanilla){
             if(Playing&&p!=null&&p.Spawned&&p.Map==Map&&p.RaceProps.Humanlike&&p.IsColonistPlayerControlled&&Fit(p)&&
                 fleet.Keys.Any(v=>LocalHull(v)&&v.AllPawnsAboard.Count==0&&!SealedTank.Unavailable(v))){
-                yield return new Command_Action{Order=-82,icon=vehicle.def.uiIcon,defaultLabel="Board Patriot",
-                    defaultDesc="Pick an empty EXO-45 to board. The pilot keeps their own Super Destroyer contract.",
+                yield return new Command_Action{Order=-82,icon=SuitIcon(vehicle),defaultLabel="Board exosuit",
+                    defaultDesc="Pick an empty exosuit to board. The pilot keeps their own Super Destroyer contract.",
                     action=()=>PickSuit(p)};
             }
             foreach(var g in vanilla)yield return g;
