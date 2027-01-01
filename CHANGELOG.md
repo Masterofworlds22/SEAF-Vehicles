@@ -1,5 +1,10 @@
 # SEAF Vehicles version history
 
+## 0.1.21.8 · Upright chin guards
+
+- Restored the tapered shape, vertical face and low yellow stripe on both armor kits. The bolted version retains two visible fasteners.
+- Set the bracket forward for knee clearance while keeping the guard on the chassis. Armor values and damage rules stay unchanged.
+
 ## 0.1.21.7 · Chassis-mounted chin armor
 
 - Shortened and widened both chin guards and tucked the mounting bracket under the grille. The plate follows the chassis when the pilot turns while walking.

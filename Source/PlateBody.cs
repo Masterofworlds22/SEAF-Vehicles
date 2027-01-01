@@ -29,21 +29,21 @@ namespace Patriot.Walker {
                         Slab(bar,Grille,0x7c8086u,.054f,.016f,(-.284f,-.052f),(.284f,-.052f),(.235f,.049f),(-.235f,.049f));
                     }
                 }
-                // Tie the guard into the grille and rake the lower edge clear of the knees.
+                // Keep the face upright and support it ahead of the knee guards at full waist twist.
                 Slab(face,Sill,bolted?0x68655eu:0x50545au,.094f,.017f,
                     (-.330f,2.527f),(.330f,2.527f),(.252f,2.458f),(-.252f,2.458f));
-                Slab(face.Shift(-.095f),Return,0x34363a,.186f,.016f,
-                    (-.335f,2.494f),(.335f,2.494f),(.266f,2.340f),(-.266f,2.340f));
-                var chin=new Board(new V(dx,1.245f,2.525f),X,-Z+.45f*Y,V.Normalize(Y+.45f*Z));
+                Slab(face.Shift(-.105f),Return,0x34363a,.392f,.022f,
+                    (-.318f,2.505f),(.318f,2.505f),(.25f,2.312f),(-.25f,2.312f));
+                var chin=new Board(new V(dx,1.479f,2.510f),X,-Z,Y);
                 if(bolted){
-                    var guard=Slab(chin,Apron,0x706c64,.066f,.023f,
-                        (-.374f,0),(.374f,0),(.483f,.044f),(.457f,.119f),(.329f,.224f),(-.329f,.224f),(-.457f,.119f),(-.483f,.044f));
-                    Bolts(guard,.057f,(-.319f,.100f),(.319f,.100f));
-                    Stencil(guard,ochre,(-.196f,.069f),(.196f,.069f),(.165f,.158f),(-.165f,.158f));
+                    var guard=Slab(chin,Apron,0x706c64,.066f,.030f,
+                        (-.320f,0),(.320f,0),(.370f,.056f),(.341f,.561f),(.237f,.724f),(-.237f,.724f),(-.341f,.561f),(-.370f,.056f));
+                    Bolts(guard,.062f,(-.222f,.149f),(.222f,.149f));
+                    Stencil(guard,ochre,(-.220f,.486f),(.220f,.486f),(.183f,.594f),(-.183f,.594f));
                 }else{
-                    var guard=Slab(chin,Apron,0x5b6065,.074f,.030f,
-                        (-.409f,0),(.409f,0),(.492f,.04f),(.39f,.161f),(.277f,.224f),(-.277f,.224f),(-.39f,.161f),(-.492f,.04f));
-                    Stencil(guard,band,(-.249f,.067f),(.249f,.067f),(.20f,.16f),(-.20f,.16f));
+                    var guard=Slab(chin,Apron,0x5b6065,.094f,.042f,
+                        (-.340f,0),(.340f,0),(.378f,.051f),(.295f,.604f),(.191f,.748f),(-.191f,.748f),(-.295f,.604f),(-.378f,.051f));
+                    Stencil(guard,band,(-.209f,.485f),(.209f,.485f),(.158f,.595f),(-.158f,.595f));
                 }
             }
             void Cheek(){
