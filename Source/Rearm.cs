@@ -48,9 +48,14 @@ namespace Patriot {
                     need=Math.Max(0,SealedTank.JetCapacity-tank.jetFuel)/Charges;
                 }
             }
-            internal void Load(Thing carried,int requested){
+            // Only a pre-split job already working at this exact socket may
+            // finish with the shared shell it had in hand. New offers and
+            // unstarted hauling jobs always require the new ammunition.
+            internal bool Accepts(ThingDef supplied,bool legacyWait)=>
+                item==supplied||legacyWait&&item?.defName=="Ammo_SEAF_EXO45_Lumberer"&&supplied?.defName=="Ammo_SEAF_EXO45_AT";
+            internal void Load(Thing carried,int requested,bool legacyWait){
                 int n=Math.Min(need,Math.Min(carried.stackCount,requested));
-                if(n<=0||carried.def!=item||tag==null)return;
+                if(n<=0||!Accepts(carried.def,legacyWait)||tag==null)return;
                 carried.SplitOff(n).Destroy();
                 if(arm!=null){
                     var kind=tank.Installed(tag==Right?0:1);
@@ -129,7 +134,7 @@ namespace Patriot {
             slot=default;
             if(stack==null||stack.Destroyed||!Rearm.Parked(Suit)||Suit.Faction!=pawn.Faction)return false;
             slot=Rearm.Socket(Suit,job.dutyTag);
-            return slot.need>0&&slot.item==stack.def;
+            return slot.need>0&&slot.Accepts(stack.def,sequence==Sequence.Legacy);
         }
         public override bool TryMakePreToilReservations(bool errorOnFailed)=>
             PortFor(job.GetTarget(Ammo).Thing,out _)&&
@@ -149,7 +154,7 @@ namespace Patriot {
             yield return Toils_General.Do(()=>{
                 var item=pawn.carryTracker.CarriedThing;
                 if(item!=job.GetTarget(Ammo).Thing||!PortFor(item,out var slot)||!pawn.CanReachImmediate(Suit,PathEndMode.Touch))return;
-                slot.Load(item,job.count);
+                slot.Load(item,job.count,sequence==Sequence.Legacy);
             });
         }
     }

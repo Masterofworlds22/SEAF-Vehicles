@@ -1,10 +1,10 @@
-SEAF Vehicles: Patriot 0.1.21.14
+SEAF Vehicles: Patriot 0.1.21.15
 Factory exosuits for RimWorld 1.7
 Experimental retrofit build
 
 Before updating
 Use a copy of your colony and keep the old save. Use either Super Destroyer
-0.4.96.1 or 0.4.119. Keep the combat backend unchanged. IsoRim is optional.
+0.4.96.1 or 0.4.120. Keep the combat backend unchanged. IsoRim is optional.
 The 0.1.21.12 factory build conflicts with Super Destroyer 0.4.119.
 Upgrade Vehicles before loading that pairing. Vehicles migrates identifiable
 old calls in memory. Save to a new slot after checking your colony.
@@ -19,7 +19,7 @@ All models share the map limit. Clear a 3 x 3 landing zone before throwing.
 
 EXO-45 Patriot         LDRULDD    Right Gatling, left rockets
 EXO-49 Emancipator     LDRULDU    Twin autocannons, 100 rounds per arm
-EXO-51 Lumberer        LDRURLU    Right cannon (25), left flamethrower (500)
+EXO-51 Lumberer        LDRURLU    Right 75 mm cannon (25), left flamethrower (500)
 EXO-55 Breakthrough    LDRLRDU    Right flak (6 + 64), left shield
 
 In Pilot mode use the mouse button on the side of the weapon. Hold for
@@ -114,7 +114,8 @@ Research Machining. Make Patriot ammunition at a machining table.
   250 rotary rounds cost 14 steel and 2 chemfuel.
   2 rockets cost 14 steel and 8 chemfuel.
   25 autocannon rounds cost 18 steel and 4 chemfuel.
-  2 anti-tank shells cost 24 steel and 8 chemfuel.
+  2 Patriot 120 mm anti-tank shells cost 24 steel and 8 chemfuel.
+  5 Lumberer 75 mm shells cost 15 steel and 5 chemfuel.
   25 Breakthrough flak shells cost 18 steel and 4 chemfuel.
   1 chemfuel supplies 10 units of Lumberer flamethrower fuel.
 Leave Auto-rearm on and keep the suit parked. Haulers take ammunition
@@ -132,10 +133,28 @@ or leave either socket empty. New ballistic arms arrive empty. Stowed
 guns retain ammunition or heat. Socket damage remains when changing arms.
 
 Lumberer cannon and flamethrower
-The cannon holds 25 anti-tank shells and fires on the move. The barrel
+The cannon holds 25 Lumberer 75 mm shells and fires on the move. The barrel
 recoils and the breech cycles while the suit keeps walking.
+Each loose shell weighs 1 kg. The anti-tank arm uses 22.3 kg rounds instead.
 Each flamethrower has its own 500-unit reservoir, independent of the roof
 weapon and engine. Refuel it with chemfuel while parked.
+
+Updating an older save preserves loaded and stowed round counts. Existing
+anti-tank stock stays with the larger six-shot arm. A hauler already at
+the old cannon can finish using the shells in hand. Subsequent orders
+require 75 mm ammunition. A hauler still on the way may return the stock.
+
+After the rearm retrofit, the cannon's side hatch folds down into a loading
+tray. Its three visible shells show the end of the feed. The flamethrower
+unlocks and exchanges its cylinders one at a time. A hauler bringing up to
+25 chemfuel services one cylinder. A larger delivery services both. Allow
+six seconds at normal speed for the cannon or a single cylinder, eleven
+for both cylinders. Interrupting the job before it finishes leaves the
+weapon unchanged. An active reload saved in 0.1.21.14 finishes on its old
+timer. The new animations and sounds begin with the next service job.
+
+Bolted and welded armor now cover the shoulders on both Lumberer weapons.
+Either weapon fits either arm. The armor costs and protection are unchanged.
 
 Breakthrough flak cannon and shield
 Each cylinder holds six shots with a separate reserve of 64 per arm.
@@ -149,7 +168,7 @@ An original Emancipator arm keeps its 100-shell capacity after rearm.
 
 Anti-tank cannon (+1,227 silver per arm)
 220 steel, 12 components, 25 plasteel and 1 advanced component.
-Click once to fire. The six-shot drum cycles every 2.5 seconds.
+Click once to fire. The six-shot 120 mm drum cycles every 2.5 seconds.
 Each shot stops the suit for a second. Hold your movement key or
 leave a route set and the suit resumes walking after the recoil.
 

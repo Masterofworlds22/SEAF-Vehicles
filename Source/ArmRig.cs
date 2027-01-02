@@ -63,6 +63,11 @@ namespace Patriot.Walker {
             float offset=lip.X-model.post.X;
             yaw=Atan2(-x,y)+Asin(Math.Clamp(offset/Sqrt(Max(.00001f,x*x+y*y)),-1,1));
             int t=frame.Service;
+            if(Factory.Reload>0&&model.factoryIndex is 0 or 1){
+                int length=Factory.Incoming>LumbererLoad.CanUnits?LumbererLoad.DoubleTicks:LumbererLoad.SingleTicks;
+                float park=Ramp(Factory.Reload,1,30)-Ramp(Factory.Reload,length-30,length);
+                pitch*=1-park;yaw*=1-park;
+            }
             if(t>0&&model.factoryIndex<0){
                 int release=model.kind==ArmWeapon.AntiTank?612-Shorten:frame.Incoming==1?332:592;
                 float park=Ramp(t,18,60)-Ramp(t,release,release+42);
@@ -81,7 +86,13 @@ namespace Patriot.Walker {
         // after solving. Always inherit the current cab transform for drawing.
         internal M Part(int part,Stride pose,bool cap){
             var tilt=M.CreateRotationX(pitch,model.axis);
-            if(cap)return tilt*pose.Joints[1]; // Guards are already handed.
+            if(cap){
+                if(model.factoryIndex is not (0 or 1))return tilt*pose.Joints[1];
+                // These guards follow the pitch housing (torch) or the
+                // receiver (cannon). Their left vertices are already handed.
+                var joint=Part(part,pose,false);
+                return side==0?joint:Stride.Mirror*joint;
+            }
             var parent=(side==0?M.Identity:Stride.Mirror)*pose.Joints[1];
             var gun=pose.Joints[2+side];
             if(model.factoryIndex>=0)return motion[part]*(part==0?parent:part==1?tilt*parent:gun);
@@ -98,6 +109,7 @@ namespace Patriot.Walker {
             return model.kind==ArmWeapon.AntiTank?Drum(part)*gun:Emitter(part)*gun;
         }
         internal bool Show(int part){
+            if(model.factoryIndex is 0 or 1)return new LumbererLoad(Factory).Visible(part,Factory.Shot>0);
             if(model.kind==ArmWeapon.AntiTank){
                 if(part==4)return frame.Recoil is >=1 and <=6;
                 if(part>=20){

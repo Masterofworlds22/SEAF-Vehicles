@@ -122,7 +122,8 @@ namespace Patriot {
                 return side+" button "+(input.Kind(i) switch{
                     ArmWeapon.Gun=>"fires the Gatling. "+GunHelp,
                     ArmWeapon.Autocannon=>"fires the twin autocannon. Hold for alternating shots.",
-                    ArmWeapon.AntiTank or ArmWeapon.Lumberer=>"fires one anti-tank shell per press.",
+                    ArmWeapon.AntiTank=>"fires one 120 mm anti-tank shell per press.",
+                    ArmWeapon.Lumberer=>"fires one 75 mm shell per press.",
                     ArmWeapon.Torch=>"sprays flame up to 10 cells. Hold to sustain.",
                     ArmWeapon.Flak=>"fires a fan of flak. The cylinder reloads from reserve when empty.",
                     ArmWeapon.Shield=>input.Kind(1-i)==ArmWeapon.Shield?

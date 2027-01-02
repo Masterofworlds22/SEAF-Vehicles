@@ -1,6 +1,6 @@
 # SEAF Vehicles: Patriot
 
-**RimWorld 1.7** · **0.1.21.14 · Experimental armory** · **Vanilla and Combat Extended**
+**RimWorld 1.7** · **0.1.21.15 · Experimental armory** · **Vanilla and Combat Extended**
 
 Choose a factory loadout at the Galactic War Table, then change the paint or refit the suit in your colony. The package ID remains `mow.seafvehicles.patriot`. The [build record](build-info.json) identifies both assemblies and the matching local package.
 
@@ -10,7 +10,7 @@ Choose a factory loadout at the Galactic War Table, then change the paint or ref
 | --- | --- | --- | --- |
 | EXO-45 Patriot | ← ↓ → ↑ ← ↓ ↓ | Gatling, 1,000 rounds | 14 rockets |
 | EXO-49 Emancipator | ← ↓ → ↑ ← ↓ ↑ | Twin autocannon, 100 rounds | Twin autocannon, 100 rounds |
-| EXO-51 Lumberer | ← ↓ → ↑ → ← ↑ | Heavy cannon, 25 shells | Flamethrower, 500 fuel |
+| EXO-51 Lumberer | ← ↓ → ↑ → ← ↑ | 75 mm cannon, 25 shells | Flamethrower, 500 fuel |
 | EXO-55 Breakthrough | ← ↓ → ← → ↓ ↑ | Flak, six loaded and 64 in reserve | Frontal shield and bash |
 
 All four count toward the same optional map limit. Each model keeps its name, stock arm fittings and original finish when saved. Pre-existing Patriots remain EXO-45s.
@@ -28,7 +28,7 @@ At 1280 × 720, the War Table fits at 112.5% effective interface scale. At 150%,
 
 ## Super Destroyer compatibility
 
-Use **0.4.96.1** (stable) or **0.4.119** (unstable). Upgrade Vehicles before opening a 0.1.21.12 colony with the unstable ship. Keep a backup, load a copy and save to a new slot. Remain on the same combat backend.
+Use **0.4.96.1** (stable) or **0.4.120** (unstable). Upgrade Vehicles before opening a 0.1.21.12 colony with the unstable ship. Keep a backup, load a copy and save to a new slot. Remain on the same combat backend.
 
 | Vehicle | Persistent SD slot | Older experimental slot |
 | --- | ---: | ---: |
@@ -37,7 +37,7 @@ Use **0.4.96.1** (stable) or **0.4.119** (unstable). Upgrade Vehicles before ope
 | EXO-51 | 20002 | 51 |
 | EXO-55 | 20003 | 55 |
 
-[VehicleStratagems.cs](Source/VehicleStratagems.cs) owns these explicit assignments. The deployment defs mirror the allocation. Vehicles checks the loaded definitions and native roster before catalogue access and before resuming saved calls. The Super Destroyer maintainer has agreed to keep 45 and 20000–20999 clear for this integration. The two pinned ship builds predate a formal reservation API.
+[VehicleStratagems.cs](Source/VehicleStratagems.cs) owns these explicit assignments. The deployment defs mirror the allocation. Vehicles checks the loaded definitions and native roster before catalogue access and before resuming saved calls. The Super Destroyer maintainer has agreed to keep 45 and 20000–20999 clear for this integration. The stable ship predates the formal reservation API.
 
 Super Destroyer 0.4.120 documents these slots in its [extension API](https://github.com/Masterofworlds22/Super-Destroyer/blob/b7f3efb6b5141d1358f6a216482cfa6d4dfe8d16/STRATAGEM_API.md). Separate ship-side tests with Vehicles 0.1.21.13 passed four deliveries, the three native strikes and a queued 0.4.119 → 0.4.120 ship upgrade in Vanilla and CE. Vehicles still supports the older ships without a V1 dependency.
 
@@ -136,9 +136,9 @@ Install **Rearm** and choose either arm on the diagram. Each side accepts every 
 | New weapon per arm | Operation in Pilot mode | Service | Steel / components / plasteel / advanced components | Added value |
 | --- | --- | --- | ---: | ---: |
 | Emancipator twin autocannon | Hold to alternate barrels every 30 ticks | 75 shells across the two helical magazines | 180 / 10 / 15 / 1 | 997 |
-| Anti-tank cannon | Click once per shot. The suit braces for 60 ticks and the gun cycles in 150 ticks | Six shells in the rear drum | 220 / 12 / 25 / 1 | 1,227 |
+| Anti-tank cannon | Click once per shot. The suit braces for 60 ticks and the gun cycles in 150 ticks | Six 120 mm shells in the rear drum | 220 / 12 / 25 / 1 | 1,227 |
 | Gatling laser | Hold to accelerate from one pulse every 36 ticks to one every four ticks | At 75 heat the vents purge for 240 ticks | 140 / 14 / 40 / 2 | 1,474 |
-| Lumberer cannon | Fire on the move. The gun cycles in 150 ticks | 25 anti-tank shells | 220 / 12 / 25 / 1 | 1,227 |
+| Lumberer cannon | Fire on the move. The gun cycles in 150 ticks | 25 Lumberer 75 mm shells | 220 / 12 / 25 / 1 | 1,227 |
 | Flamethrower | Hold to project flame | 500 units from 50 chemfuel | 125 / 7 / 10 / 0 | 551.5 |
 | Flak cannon | Fire one spread per shot | Six loaded and 64 in reserve | 180 / 10 / 20 / 1 | 1,042 |
 | Ballistic shield | Use that arm's trigger to bash | Guards a 120° arc | 200 / 5 / 20 / 0 | 720 |
@@ -149,7 +149,24 @@ Only the six-round anti-tank cannon interrupts walking for one second at normal 
 
 Steel changes the shoulder and receiver finish on each of these weapons. The welds follow panel edges. Seamless welds retain the steel color and panel outlines. This finish is independent of extra armor.
 
-At the machining table, 18 steel and 4 chemfuel make 25 autocannon rounds or 25 flak shells. Two anti-tank shells cost 24 steel and 8 chemfuel. The Lumberer cannon uses these shells. One chemfuel adds 10 units of flame fuel independently of the engine retrofit. The 75-round capacity above applies to a converted arm. Factory Emancipator sockets retain their 100-round magazines. Leave Auto-rearm enabled and park the suit. Haulers can deliver a partial load. The laser needs no shells.
+At the machining table, 18 steel and 4 chemfuel make 25 autocannon rounds or 25 flak shells. Two 120 mm anti-tank shells cost 24 steel and 8 chemfuel. Five Lumberer 75 mm shells cost 15 steel and 5 chemfuel. One chemfuel adds 10 units of flame fuel independently of the engine retrofit. The 75-round capacity above applies to a converted arm. Factory Emancipator sockets retain their 100-round magazines. Leave Auto-rearm enabled and park the suit. Haulers can deliver a partial load. The laser needs no shells.
+
+### Lumberer service
+
+The Lumberer cannon now takes **75 mm shells**. Its 25 rounds weigh 25 kg as loose stock. Six 120 mm anti-tank rounds weigh 133.8 kg. The cannon keeps firing on the move. The larger gun briefly stops the suit with each shot.
+
+| Weapon | Damage in Vanilla | CE direct damage | CE sharp penetration | CE explosive damage |
+| --- | ---: | ---: | ---: | ---: |
+| Lumberer 75 mm | 100 | 206 | 120 | 60 |
+| Anti-tank 120 mm | 180 | 405 | 420 | 208 |
+
+The 75 mm uses the loaded weight of the Bulldog's regular AP round in Combat Extended 17.8, 1 kg. Its sharp penetration sits between AP and APCR. The 120 mm follows CE's 22.3 kg HEAT round. Its direct damage, penetration and blast match the reference values, with the exosuit's own projectile path and blast falloff. Both guns retain dedicated ammunition, recipes and effects. They require no additional vehicle packs.
+
+With **Rearm** installed, one hauler services one arm at a time. The outboard hatch folds into a tray and guides the cassette into the receiver. The window shows the last three shells. The flamethrower uses two twist-lock cylinders. A delivery of up to 25 chemfuel exchanges one cylinder in six seconds at normal speed. Larger deliveries exchange both in eleven seconds. A cannon load takes six seconds. Stock is consumed only at completion.
+
+An upgrade from 0.1.21.14 preserves magazine counts, including stowed arms. Existing stockpiles of anti-tank shells keep their original type. A hauler already working at a Lumberer with an old load can finish that one job on the old timer. A pending pickup needs the correct ammunition and may be dropped. New jobs use the 75 mm recipe. The same reload works on either arm under the factory, bolted and welded shoulders.
+
+### Controls and ammunition
 
 In Pilot mode the laser gauge starts white at 0 and fills through amber to red at 75. It empties as the vents close. A ballistic gauge counts rounds remaining. Empty sockets show an empty bracket, unloaded ballistic weapons show a red 0 and broken arms show red dashes.
 
@@ -214,6 +231,8 @@ The [icon renderer](Tools/RenderIcons.ps1) takes a local `-Model` directory cont
 
 With NumPy installed, run `python Tools/rearm_audio.py "<local Common/Sounds/Patriot directory>"` against a matching local sound bank. The [mixing script](Tools/rearm_audio.py) checks ten source recordings and verifies the eight resulting cues in memory. Supply `--write` to save a local copy into a new `Build/RearmAudio` folder. Existing output is never overwritten. The recordings remain subject to the [third-party notices](THIRD_PARTY_NOTICES.md).
 
+The [Lumberer sound builder](Tools/lumberer_audio.py) verifies 16 short effects against the [build record](build-info.json). Run `python Tools/lumberer_audio.py` with one `--bank <directory>` argument for each of the four decoded banks listed in the script. An optional `--out <new directory>` writes the verified WAVs. The mix uses local walker, GR-8 and FLAM-66 recordings timed to the shoulder and canister motions. The walker clips have known bank names, but their original event assignments are unconfirmed.
+
 ### Extending the equipment menu
 
 The Patriot uses `ArmoryProperties` to replace its own inspect tab. Vehicle Framework still stores the installed node keys, prerequisites, ingredients and jobs. The diagram uses a cached front view of the suit's local model. It redraws only when fitted equipment changes.
@@ -233,6 +252,8 @@ The first visible Armor or Legs node replaces its preview. Four choices fit on e
 The optional range probe exercises the actual inspect tab at 720p and 1080p. Its input hooks exist only in the separate test assembly, inside a private headless game with an explicitly selected test profile. `hangar` and `hangarfull` cover navigation, prerequisites, ordering and cancellation. `hangarjob` and `hangarresume` exercise materials, construction, reload and arm changes. `hangarsets` covers a Steel-equipped fixture, roof changes and switching vehicles. `hangarlegacy` checks an earlier Armory 13 save.
 
 [Deployment checks](Tests/FactoryCalls.cs) use `factorycalls` on a fresh fixture, `factoryresume` on its in-flight save and `factorylanded` on the resulting save. Use `factorydirect` separately to exercise the order queue. Run [factory combat and workshop checks](Tests/FactoryCombat.cs) with `factorycombat` and `factoryworkshop` on the `factoryresume` save. Load the combat save using `factorycombatload` to verify the partially reloaded cylinder and remaining ammunition.
+
+[Lumberer service checks](Tests/LumbererService.cs) use `lumberproof` to observe the two live hauler jobs, including both socket angles, sound playback and resource counts. `lumberfilm` captures both actions at two simulation ticks per frame with a three-quarter view. `lumberprofile` captures a side view. To compare live projectile definitions with other tank guns, `lumbershells` additionally requires Vanilla Vehicles Expanded, its Tier 3 pack and their dependencies. Use `lumberinterrupt` on a landed fleet for cancellation, partial deliveries and mixed ammunition. `lumberswap` fires both cannon types through the same turret and then services both arms on opposite sockets. Cases suffixed `c` and `t` cover the cannon and flamethrower respectively. Pair `lumberhold` with `lumberresume` for mid-job saves and `lumberold` on 0.1.21.14 with `lumbercarry` on the new player for migration.
 
 [Socket checks](Tests/SocketTrials.cs) cycle the four additional weapon choices on both sides of each chassis. Use `factorysockets` from a landed fleet and `factorysocketsload` and `factorymirror` from that save. These check market value, ammunition, hauler jobs, repeated swaps, pilot controls, damage and shield interception. From a landed fleet, `factoryinstall` selects both arms through the tab and follows the colony's material hauling and construction jobs. `factorycustom` uses a prior experimental fixture with partially used, stowed magazines and custom paint.
 

@@ -1,5 +1,13 @@
 # SEAF Vehicles version history
 
+## 0.1.21.15 · Lumberer armor, ammunition and service
+
+- Rebuilt the EXO-51 cannon and flamethrower shoulders, including separate bolted plates and raised continuous welded guards on either arm. Updated the three armory icons.
+- The Lumberer now takes 1 kg 75 mm rounds. One batch of five takes 15 steel and 5 chemfuel at a machining table. The six-shot anti-tank arm takes 22.3 kg 120 mm rounds. Old anti-tank stock and bills keep their identity, but loose stock is heavier.
+- Set CE direct damage, sharp penetration and blast to 206 / 120 / 60 for the 75 mm and 405 / 420 / 208 for the 120 mm. Only the 120 mm stops the suit when firing. Vanilla damage is 100 and 180 respectively.
+- Synchronized the hinged loading tray, magazine feed and two threaded fuel cylinders with the hauler's work. The cannon and single-can services take six seconds. Two cans take eleven. Sixteen positional sound cues follow the individual movements.
+- Preserved loaded and stored round counts. Haulers already working at the suit on an older save can complete the old wait. Interrupting a service before completion returns the stock. The two cannon types have separate CE ammunition sets.
+
 ## 0.1.21.14 · Lumberer recoil
 
 - The 25-shell Lumberer cannon on either arm now fires while walking. The barrel still recoils and the breech cycles. The six-round anti-tank cannon keeps its one-second stagger.

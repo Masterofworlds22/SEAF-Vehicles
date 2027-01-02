@@ -676,7 +676,7 @@
   </ThingDef>
   <Vehicles.VehicleTurretDef Name="SEAF_StandardAntiTank" ParentName="SEAF_PatriotMount">
     <defName>SEAF_EXO45_AntiTank</defName>
-    <label>Patriot anti-tank cannon</label>
+    <label>Patriot 120 mm anti-tank cannon</label>
     <description>A six-shell drum feeds one high-penetration shot every 2.5 seconds.</description>
     <projectile>SEAF_EXO45_ATShot</projectile>
     <magazineCapacity>6</magazineCapacity>
@@ -710,7 +710,7 @@
   </Vehicles.VehicleTurretDef>
   <CombatExtended.AmmoSetDef>
     <defName>SEAF_EXO45_ATSet</defName>
-    <label>EXO-45 anti-tank cannon</label>
+    <label>EXO-45 120 mm anti-tank cannon</label>
     <ammoTypes>
       <Ammo_SEAF_EXO45_AT>SEAF_EXO45_ATShot</Ammo_SEAF_EXO45_AT>
     </ammoTypes>
@@ -720,10 +720,10 @@
     <tradeTags Inherit="False"><li>CE_MediumAmmo</li></tradeTags>
     <menuHidden>false</menuHidden>
     <destroyOnDrop>false</destroyOnDrop>
-    <label>Patriot anti-tank shell</label>
-    <description>A high-penetration explosive shell for the EXO-45 anti-tank cannon. Its rotating drum holds six shells.</description>
+    <label>Patriot 120 mm anti-tank shell</label>
+    <description>A high-penetration explosive shell for the 120 mm anti-tank cannon. Its rotating drum holds six shells.</description>
     <graphicData>
-      <texPath>Things/Ammo/Recoilless/HEAT</texPath>
+      <texPath>Things/Ammo/Cannon/Tank/HEATFS</texPath>
       <graphicClass>Graphic_StackCount</graphicClass>
     </graphicData>
     <thingCategories>
@@ -731,15 +731,15 @@
     </thingCategories>
     <stackLimit>6</stackLimit>
     <statBases>
-      <Mass>3.5</Mass>
-      <Bulk>10.41</Bulk>
+      <Mass>22.3</Mass>
+      <Bulk>66.09</Bulk>
     </statBases>
     <ammoClass>RocketHEAT</ammoClass>
     <detonateProjectile>SEAF_EXO45_ATShot</detonateProjectile>
   </ThingDef>
   <ThingDef ParentName="BaseBullet">
     <defName>SEAF_EXO45_ATShot</defName>
-    <label>Patriot anti-tank shell</label>
+    <label>Patriot 120 mm anti-tank shell</label>
     <thingClass>Patriot.PatriotCEBullet</thingClass>
     <drawOffscreen>true</drawOffscreen>
     <graphicData>
@@ -749,14 +749,14 @@
     </graphicData>
     <projectile Class="CombatExtended.ProjectilePropertiesCE">
       <damageDef>Bullet</damageDef>
-      <damageAmountBase>680</damageAmountBase>
-      <armorPenetrationSharp>800</armorPenetrationSharp>
-      <armorPenetrationBlunt>140</armorPenetrationBlunt>
+      <damageAmountBase>405</damageAmountBase>
+      <armorPenetrationSharp>420</armorPenetrationSharp>
+      <armorPenetrationBlunt>62.411</armorPenetrationBlunt>
       <speed>165</speed>
       <castShadow>false</castShadow>
       <gravityFactor>1</gravityFactor>
-      <mass>1500</mass>
-      <diameter>85</diameter>
+      <mass>22300</mass>
+      <diameter>120</diameter>
       <ballisticCoefficient>2</ballisticCoefficient>
       <trajectoryWorker>Patriot.CannonPath</trajectoryWorker>
       <suppressionFactor>1</suppressionFactor>
@@ -765,9 +765,9 @@
     </projectile>
     <comps>
       <li Class="CombatExtended.CompProperties_ExplosiveCE">
-        <explosiveRadius>1.1</explosiveRadius>
+        <explosiveRadius>1.5</explosiveRadius>
         <explosiveDamageType>Bomb</explosiveDamageType>
-        <damageAmountBase>125</damageAmountBase>
+        <damageAmountBase>208</damageAmountBase>
         <damageFalloff>true</damageFalloff>
         <applyDamageToExplosionCellsNeighbors>false</applyDamageToExplosionCellsNeighbors>
         <explosionSound>SD_SentryRocketImpact</explosionSound>
@@ -844,12 +844,107 @@
     <description>A pair of alternating guns with a shared supply of 100 shells.</description>
     <magazineCapacity>100</magazineCapacity>
   </Vehicles.VehicleTurretDef>
-  <Vehicles.VehicleTurretDef ParentName="SEAF_StandardAntiTank">
+  <Vehicles.VehicleTurretDef ParentName="SEAF_PatriotMount">
     <defName>SEAF_EXO45_Lumberer</defName>
-    <label>Lumberer anti-tank cannon</label>
-    <description>A heavy gun with a 25-shell magazine. Its mount absorbs the recoil so the suit can keep walking.</description>
+    <label>Lumberer 75 mm cannon</label>
+    <description>A 25-shell medium cannon. The mount absorbs recoil so the suit can keep walking as it fires.</description>
+    <projectile>SEAF_EXO45_LumbererShot</projectile>
     <magazineCapacity>25</magazineCapacity>
+    <fireModes>
+      <li>
+        <shotsPerBurst>1</shotsPerBurst>
+        <ticksBetweenShots>1</ticksBetweenShots>
+        <!-- VF resolves the queued single shot one tick later. -->
+        <ticksBetweenBursts>149</ticksBetweenBursts>
+        <canMiss>false</canMiss>
+        <applyShooterAccuracy>false</applyShooterAccuracy>
+        <label>single</label>
+        <texPath>UI/Gizmos/FireRate_Single</texPath>
+      </li>
+    </fireModes>
+    <ammunition>
+      <thingDefs>
+        <li>Ammo_SEAF_EXO45_Lumberer</li>
+      </thingDefs>
+    </ammunition>
+    <modExtensions>
+      <li Class="Vehicles.CETurretDataDefModExtension">
+        <ammoSet>SEAF_EXO45_LumbererSet</ammoSet>
+        <speed>165</speed>
+        <shotHeight>2.25</shotHeight>
+        <spread>0</spread>
+        <sway>0</sway>
+        <recoil>0</recoil>
+      </li>
+    </modExtensions>
   </Vehicles.VehicleTurretDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>SEAF_EXO45_LumbererSet</defName>
+    <label>Lumberer 75 mm cannon</label>
+    <ammoTypes>
+      <Ammo_SEAF_EXO45_Lumberer>SEAF_EXO45_LumbererShot</Ammo_SEAF_EXO45_Lumberer>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <ThingDef Class="CombatExtended.AmmoDef" ParentName="MediumAmmoBase">
+    <defName>Ammo_SEAF_EXO45_Lumberer</defName>
+    <tradeTags Inherit="False"><li>CE_MediumAmmo</li></tradeTags>
+    <menuHidden>false</menuHidden>
+    <destroyOnDrop>false</destroyOnDrop>
+    <label>Lumberer 75 mm shell</label>
+    <description>An armor-piercing explosive round for the Lumberer cannon. The magazine holds 25 rounds. The six-shot anti-tank arm takes 120 mm shells.</description>
+    <graphicData>
+      <texPath>Things/Ammo/Cannon/Tank/APHE</texPath>
+      <graphicClass>Graphic_StackCount</graphicClass>
+    </graphicData>
+    <thingCategories>
+      <li>AmmoShells</li>
+    </thingCategories>
+    <stackLimit>25</stackLimit>
+    <statBases>
+      <Mass>1</Mass>
+      <Bulk>9.28</Bulk>
+    </statBases>
+    <ammoClass>ExplosiveAP</ammoClass>
+    <detonateProjectile>SEAF_EXO45_LumbererShot</detonateProjectile>
+  </ThingDef>
+  <ThingDef ParentName="BaseBullet">
+    <defName>SEAF_EXO45_LumbererShot</defName>
+    <label>Lumberer 75 mm shell</label>
+    <thingClass>Patriot.PatriotCEBullet</thingClass>
+    <drawOffscreen>true</drawOffscreen>
+    <graphicData>
+      <texPath>Things/Projectile/Bullet_Big</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(0.17,0.69)</drawSize>
+    </graphicData>
+    <projectile Class="CombatExtended.ProjectilePropertiesCE">
+      <damageDef>Bullet</damageDef>
+      <damageAmountBase>206</damageAmountBase>
+      <armorPenetrationSharp>120</armorPenetrationSharp>
+      <armorPenetrationBlunt>24149.06</armorPenetrationBlunt>
+      <speed>165</speed>
+      <castShadow>false</castShadow>
+      <gravityFactor>1</gravityFactor>
+      <mass>1000</mass>
+      <diameter>75</diameter>
+      <ballisticCoefficient>2</ballisticCoefficient>
+      <trajectoryWorker>Patriot.CannonPath</trajectoryWorker>
+      <suppressionFactor>1</suppressionFactor>
+      <tickToTruePos>0</tickToTruePos>
+      <weaponDeteriorationChance>0</weaponDeteriorationChance>
+    </projectile>
+    <comps>
+      <li Class="CombatExtended.CompProperties_ExplosiveCE">
+        <explosiveRadius>1</explosiveRadius>
+        <explosiveDamageType>Bomb</explosiveDamageType>
+        <damageAmountBase>60</damageAmountBase>
+        <damageFalloff>true</damageFalloff>
+        <applyDamageToExplosionCellsNeighbors>false</applyDamageToExplosionCellsNeighbors>
+        <explosionSound>SD_SentryRocketImpact</explosionSound>
+        <screenShakeFactor>0.12</screenShakeFactor>
+      </li>
+    </comps>
+  </ThingDef>
   <ThingDef ParentName="BaseBullet">
     <defName>SEAF_EXO45_FlakShard</defName>
     <label>flak fragment</label>

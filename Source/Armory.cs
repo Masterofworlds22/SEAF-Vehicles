@@ -119,7 +119,7 @@ namespace Patriot {
                 ArmWeapon.Gun=>(10,"Gatling","Hold the right button to fire. The factory belt carries 1,000 rounds."),
                 ArmWeapon.Rockets=>(20,"Missiles","Left click fires one of 14 rockets."),
                 ArmWeapon.Autocannon=>(30,"Twin AC","Alternating barrels feed from 100 shells per arm. Hold the trigger for repeated fire."),
-                ArmWeapon.Lumberer=>(60,"Cannon","Carries 25 anti-tank shells and fires on the move."),
+                ArmWeapon.Lumberer=>(60,"Cannon","Carries 25 Lumberer 75 mm shells and fires on the move."),
                 ArmWeapon.Torch=>(70,"Flamer","Hold to project a stream of burning fuel. The separate 500-unit tank can ignite allies and terrain."),
                 ArmWeapon.Flak=>(80,"Flak","Six shots with 64 in reserve. The pilot reloads one shell at a time when empty."),
                 ArmWeapon.Shield=>(90,"Shield","Guards the front while piloted. Left click to bash with the shield."),

@@ -18,6 +18,7 @@
 !/Tests/PaintChecks.cs
 !/Tests/FactoryCalls.cs
 !/Tests/FactoryCombat.cs
+!/Tests/LumbererService.cs
 !/Tests/SocketTrials.cs
 !/Tests/NativeStratagems.cs
 !/Tests/RegistryChecks.cs
@@ -25,6 +26,7 @@
 !/Tools/
 /Tools/*
 !/Tools/rearm_audio.py
+!/Tools/lumberer_audio.py
 !/Tools/stagger.py
 !/Tools/ExportArms.cs
 !/Tools/ExportArms.ps1

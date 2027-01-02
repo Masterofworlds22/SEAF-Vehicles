@@ -9,7 +9,7 @@ namespace Patriot.Walker {
     // one-based, with zero at rest. Index includes the current chamber
     // change. Cab age starts at zero, including the repeating idle cycle.
     internal readonly record struct FactoryFrame(int Shot=0,int Index=0,int Reload=0,
-        int Bash=0,int Hit=0,CabMotion Motion=CabMotion.Stand,int Age=0);
+        int Bash=0,int Hit=0,CabMotion Motion=CabMotion.Stand,int Age=0,int EmptyCases=0,int Incoming=0);
 
     // Per-rig immutable recordings and prepared meshes. The left AC has
     // its own barrel heights. Every mesh is mirrored only at the socket.
@@ -34,8 +34,10 @@ namespace Patriot.Walker {
             if(r.BaseStream.Position!=r.BaseStream.Length)throw new InvalidDataException("Trailing arm data.");
             return model;
         }
-        internal ArmModel Weapon(ArmWeapon kind,int hand)=>
-            models[kind==ArmWeapon.Autocannon?4+hand:(int)kind-(int)ArmWeapon.Lumberer].Value;
+        internal ArmModel Weapon(ArmWeapon kind,int hand){
+            var model=models[kind==ArmWeapon.Autocannon?4+hand:(int)kind-(int)ArmWeapon.Lumberer].Value;
+            return hand==1?model.leftLumberer??model:model;
+        }
     }
 
     internal sealed partial class ArmModel {
@@ -60,12 +62,21 @@ namespace Patriot.Walker {
                 bolted=serviced.bolted;welded=serviced.welded;
                 crown=new bool[body.triangles.Length];
             }
+            if(index is 0 or 1){
+                // The factory file supplies the inner drive, feed bones and
+                // pivots. Build one replacement shell over that same rig.
+                body=new PlateLayout(this,PlateKit.None);
+                bolted=new PlateLayout(this,PlateKit.Bolted);
+                welded=new PlateLayout(this,PlateKit.Welded);
+            }
             joins=BindJoins();
+            if(index is 0 or 1)leftLumberer=new ArmModel(this);
         }
     }
 
     internal sealed partial class ArmRig {
         internal FactoryFrame Factory;
+        internal bool factoryPlated;
         // This buffer belongs to the socket. Rendering can reuse the frozen
         // pose from any viewpoint without advancing another suit's motion.
         M[] motion;
@@ -82,7 +93,8 @@ namespace Patriot.Walker {
             return V.Transform(tip,motion[joint]*mount);
         }
         internal void AnimateFactory(FactoryRig rig,Stride p){
-            motion??=new M[22];
+            motion??=new M[LumbererLoad.Outer+2];
+            factoryPlated=p.Plates!=PlateKit.None;
             int t=Factory.Shot-1;
             switch(model.kind){
                 case ArmWeapon.Autocannon:
@@ -92,9 +104,11 @@ namespace Patriot.Walker {
                 case ArmWeapon.Lumberer:
                     if(t>=25)rig.Apply("BreechCycle",t-25,motion);
                     else rig.Apply("CannonRecoil",t,motion);
+                    LoadCannon();
                     break;
                 case ArmWeapon.Torch:
                     Array.Fill(motion,M.Identity,0,model.anchors.Length);
+                    LoadTorch();
                     break;
                 case ArmWeapon.Flak:
                     bool feed=Factory.Reload>0;

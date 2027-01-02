@@ -37,6 +37,7 @@ namespace RetrofitProof {
             seed=Environment.GetEnvironmentVariable("PR_SEED");backend=Environment.GetEnvironmentVariable("PR_BACKEND");
             LogLine("Begin "+backend+" "+mode+" seed="+seed);
             Listen(h);
+            if(LumberTest)ObserveLumberer(h);
             if(HangarTest)HangarHooks(h);
             if(mode.StartsWith("plates"))ObservePlateReservations(h);
             if(mode.StartsWith("battle"))BattleHooks(h);
@@ -160,6 +161,9 @@ const string Reload="SEAF_RearmPatriot";
         static void Cue(SoundDef __0,Verse.Sound.SoundInfo __1){
             if(__0?.defName?.StartsWith(AudioPrefix,StringComparison.Ordinal)!=true)return;
             var source=__1.Maker;
+            // The game can advance a single tick after loading before the
+            // first Update. Include a cue due on that exact tick.
+            if(LumberTest&&map==null)map=source.Map;
             var holder=Fleet().Single(v=>v.Position==source.Cell);
             var driver=(JobDriver)JobOf(holder);
             var name=__0.defName.Substring(AudioPrefix.Length);
@@ -1500,6 +1504,7 @@ const string Reload="SEAF_RearmPatriot";
         static IEnumerable<int> Run()=>mode switch{
             _ when mode.StartsWith("shipgroup")=>ShipGroup(),
             "factoryinstall"=>InstallPair(),
+            _ when LumberTest=>LumbererService(),
             "factoryworkshop"=>FactoryWorkshop(),
             "factorysockets" or "factorysocketsload"=>SocketTrial(),
             "factorymirror"=>MirrorCombat(),

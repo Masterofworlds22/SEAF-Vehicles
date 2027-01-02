@@ -79,6 +79,17 @@ namespace Patriot {
             Scribe_Values.Look(ref leftGun,"seafParkedLeftGun");
             Scribe_Values.Look(ref rightPod,"seafParkedRightPod");
             Scribe_Values.Look(ref leftPod,"seafParkedLeftPod");
+            if(Scribe.mode==LoadSaveMode.PostLoadInit){
+                // Factory arms have no ArmFit upgrade to replay. Rebind just
+                // the ammunition on old fitted cannons. Counts (including
+                // zero) and parked magazines are already owned by VF/the suit.
+                for(int side=0;side<2;side++){
+                    if(Installed(side)!=ArmWeapon.Lumberer)continue;
+                    var arm=Vehicle.CompVehicleTurrets?.GetTurret(side==0?"rotary":"rockets");
+                    if(arm?.def?.defName=="SEAF_EXO45_Lumberer")
+                        arm.loadedAmmo=arm.savedAmmoType=Scene.Magazine(arm);
+                }
+            }
         }
         // Only a new landing can issue a factory load. Clear the temporary
         // Patriot magazines before swapping, so neither can be recovered later.

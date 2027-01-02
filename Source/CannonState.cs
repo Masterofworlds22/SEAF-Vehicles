@@ -129,7 +129,7 @@ namespace Patriot {
             for(int i=0;i<2;i++){
                 var kind=Input.Kind(i);
                 Pose.Arms[i].frame=fuel.Cannons[i].Frame(kind,i,tick,Input.Socket(i),fuel.Service);
-                Pose.Arms[i].Factory=fuel.FactoryAt(kind,i,tick,Cab);
+                Pose.Arms[i].Factory=fuel.FactoryAt(kind,i,tick,Cab,Input.Socket(i));
             }
         }
     }

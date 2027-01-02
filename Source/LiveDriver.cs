@@ -105,12 +105,23 @@ namespace Patriot
         internal void Kick(int arm,int tick)=>lastKick[arm]=tick;
         internal void ClearKick(int arm)=>lastKick[arm]=-100;
         internal void RefreshArms(){
-            int id=((SealedTank)Input.Vehicle.CompFueledTravel).factoryId;
+            var fuel=(SealedTank)Input.Vehicle.CompFueledTravel;
+            int id=fuel.factoryId;
             bool changed=Pose.FactoryId!=id;
             Pose.FactoryId=id;
             for(int i=0;i<2;i++){
                 var weapon=Input.Kind(i);
-                if(Pose.Kits[i]==weapon)continue;
+                if(Pose.Kits[i]==weapon){
+                    // A job can start or be cancelled between ticks, including
+                    // while paused. Sample in the main thread before caching.
+                    if(weapon is ArmWeapon.Lumberer or ArmWeapon.Torch){
+                        var arm=Pose.Arms[i];
+                        changed|=arm.factoryPlated!=(Pose.Plates!=PlateKit.None);
+                        if(fuel.Service!=null||arm.Factory.Reload>0)
+                            changed|=arm.Factory!=fuel.FactoryAt(weapon,i,Find.TickManager.TicksGame,Cab,Input.Socket(i));
+                    }
+                    continue;
+                }
                 Pose.Kits[i]=weapon;
                 Pose.Spin[i]=Pose.Setback[i]=0;
                 Pose.Heated&=~(1<<i);

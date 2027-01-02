@@ -157,7 +157,7 @@ namespace RetrofitProof {
                 foreach(var f in Step(10))yield return 0;
                 foreach(int hand in new[]{0,1}){
                     if(id==55&&hand==1)continue;
-                    var ammo=id==49?Def("Ammo_SEAF_EXO45_AC"):id==55?Def("Ammo_SEAF_EXO45_Flak"):hand==0?Def("Ammo_SEAF_EXO45_AT"):ThingDefOf.Chemfuel;
+                    var ammo=id==49?Def("Ammo_SEAF_EXO45_AC"):id==55?Def("Ammo_SEAF_EXO45_Flak"):hand==0?Def("Ammo_SEAF_EXO45_Lumberer"):ThingDefOf.Chemfuel;
                     int n=id==55?3:1;
                     Supply(worker,ammo,n);
                     Start(worker,v,ammo,n);

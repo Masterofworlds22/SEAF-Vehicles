@@ -1,11 +1,15 @@
 #if RIMWORLD_1_7
 using Verse;
 using Verse.AI;
+using Verse.Sound;
 
 namespace Patriot {
     static partial class Scene {
         internal static void ServiceSound(Vehicles.VehiclePawn hull,string key){
-            if(hull.Spawned&&hull.Map==Map)Play(key,hull.Position);
+            // An active job can tick once during load before Scene.Frame
+            // binds the fleet. The hull already owns its position and map.
+            if(hull.Spawned&&hull.Map==Find.CurrentMap)
+                DefDatabase<SoundDef>.GetNamed(SoundPrefix+key).PlayOneShot(SoundInfo.InMap(hull));
         }
     }
 
@@ -13,7 +17,17 @@ namespace Patriot {
     // The job is authoritative. No persistent flags, map scans or extra toils.
     public sealed partial class JobDriver_RearmPatriot {
         const int AutoLength=672,TankLength=704;
-        int ServiceLength=>job.GetTarget(Ammo).Thing?.def.defName switch{
+        // 0.1.21.14 and earlier had no factory presentation. Preserve the
+        // original remaining ticks on an already-running wait after load.
+        enum Sequence:byte { Legacy,Original,Cassette,Can,BothCans }
+        Sequence sequence=Sequence.Original;
+        bool Animated=>sequence is Sequence.Cassette or Sequence.Can or Sequence.BothCans;
+        int ServiceLength=>sequence switch{
+            Sequence.Cassette or Sequence.Can=>Walker.LumbererLoad.SingleTicks,
+            Sequence.BothCans=>Walker.LumbererLoad.DoubleTicks,
+            _=>OriginalLength
+        };
+        int OriginalLength=>job.GetTarget(Ammo).Thing?.def.defName switch{
             "Ammo_SEAF_EXO45_AC"=>job.count==1?AutoLength-260:AutoLength,
             "Ammo_SEAF_EXO45_AT"=>TankLength-(6-System.Math.Clamp(job.count,1,6))*54,
             _=>Walker.Loader.Duration
@@ -23,8 +37,10 @@ namespace Patriot {
             if(!Serving(out bool left,out _)||hand!=(left?1:0))return;
             int length=ServiceLength;
             if(length==Walker.Loader.Duration)return;
-            tick=System.Math.Clamp(length-ticksLeftThisToil,1,length);
+            tick=System.Math.Clamp(length-ticksLeftThisToil+(Animated?1:0),1,length);
             amount=System.Math.Min(job.count,pawn.carryTracker.CarriedThing.stackCount);
+            if(Animated)
+                amount=System.Math.Min(amount,Rearm.Socket(Suit,job.dutyTag).need);
         }
         Toil work;
         SealedTank owner;
@@ -35,12 +51,29 @@ namespace Patriot {
         }
         void BeginService(){
             BindService();
+            var item=pawn.carryTracker.CarriedThing;
+            if(owner!=null&&PortFor(item,out var slot)&&slot.arm!=null){
+                // Wait starts after pickup, when the delivered stack is known.
+                // The flamethrower and roof gun both use chemfuel.
+                int n=System.Math.Min(slot.need,System.Math.Min(job.count,item.stackCount));
+                sequence=owner.Installed(slot.tag==Rearm.Left?1:0) switch{
+                    ArmWeapon.Lumberer=>Sequence.Cassette,
+                    ArmWeapon.Torch=>n>Walker.LumbererLoad.CanUnits?Sequence.BothCans:Sequence.Can,
+                    _=>Sequence.Original
+                };
+                if(Animated)work.defaultDuration=ticksLeftThisToil=ServiceLength;
+            }
             if(ServiceLength==Walker.Loader.Duration)Cue("RearmFeedOutMove","RearmRackOutMove");
         }
         // One game-tick callback. Do not dispatch from painting, which can
         // repeat while paused, happen off-thread or skip a distant vehicle.
         void ServiceTick(){
             int duration=ServiceLength;
+            if(Animated){
+                var cue=Walker.LumbererLoad.Cue(duration-ticksLeftThisToil,sequence==Sequence.Cassette,sequence==Sequence.BothCans);
+                if(cue!=null&&Serving(out _,out _))Scene.ServiceSound(Suit,cue);
+                return;
+            }
             if(duration!=Walker.Loader.Duration){
                 int elapsed=duration-ticksLeftThisToil;
                 // Partial jobs only index chambers or replace cylinders that
@@ -76,8 +109,13 @@ namespace Patriot {
             owner=null;
         }
         public override void ExposeData(){
+            Scribe_Values.Look(ref sequence,"seafLumbererService",Sequence.Legacy);
             base.ExposeData();
-            if(Scribe.mode==LoadSaveMode.PostLoadInit&&!ended&&work!=null&&ReferenceEquals(CurToil,work))BindService();
+            if(Scribe.mode!=LoadSaveMode.PostLoadInit)return;
+            if(!ended&&work!=null&&ReferenceEquals(CurToil,work)){
+                BindService();
+                if(Animated)work.defaultDuration=ServiceLength;
+            }else if(sequence==Sequence.Legacy)sequence=Sequence.Original;
         }
         bool Serving(out bool left,out bool rockets){
             left=rockets=false;
@@ -86,11 +124,14 @@ namespace Patriot {
             var item=pawn.carryTracker?.CarriedThing;
             if(item==null||item!=job.GetTarget(Ammo).Thing)return false;
             if(!PortFor(item,out var slot)||slot.arm==null)return false;
-            // Factory ports have no retractable Patriot feed door.
-            if(owner.Installed(slot.tag==Rearm.Left?1:0)>=ArmWeapon.Lumberer)return false;
             left=slot.tag==Rearm.Left;
-            rockets=owner.Installed(left?1:0)==ArmWeapon.Rockets;
-            return true;
+            var weapon=owner.Installed(left?1:0);
+            rockets=weapon==ArmWeapon.Rockets;
+            return sequence switch{
+                Sequence.Cassette=>weapon==ArmWeapon.Lumberer,
+                Sequence.Can or Sequence.BothCans=>weapon==ArmWeapon.Torch,
+                _=>weapon<ArmWeapon.Lumberer
+            };
         }
         internal sbyte Extension=>ServiceLength==Walker.Loader.Duration&&Serving(out bool left,out _)?Walker.Loader.Stroke(ticksLeftThisToil,left):(sbyte)0;
     }

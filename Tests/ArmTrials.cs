@@ -12,7 +12,7 @@ using Verse.AI;
 namespace RetrofitProof {
     internal static partial class Program {
         static bool ArmTrial=>mode is "acarms" or "acresume" or "atarms" or "atresume" or "laserarms" or "laserresume" or "mixedarms" or "armtargets" or "armauto" or "armshow" or "steamview" or "braceview"
-            or "lumbererright" or "lumbererleft" or "atcontrol" or "heavyload" or "heavyswap";
+            or "lumbererright" or "lumbererleft" or "atcontrol" or "heavyload" or "heavyswap" or "lumberswap";
         static readonly List<int>[] launchTicks={new(),new()};
         static readonly int[] traces=new int[2],explosions=new int[2];
         static readonly HashSet<int> hitThings=new();
@@ -54,7 +54,8 @@ namespace RetrofitProof {
         static int ServiceTicks(ArmWeapon kind)=>kind==ArmWeapon.AntiTank?704:672;
         static string Round(ArmWeapon kind)=>kind switch{
             ArmWeapon.Autocannon=>"SEAF_EXO45_ACShot",
-            ArmWeapon.AntiTank or ArmWeapon.Lumberer=>"SEAF_EXO45_ATShot",
+            ArmWeapon.AntiTank=>"SEAF_EXO45_ATShot",
+            ArmWeapon.Lumberer=>"SEAF_EXO45_LumbererShot",
             ArmWeapon.GatlingLaser=>"SEAF_EXO45_LaserShot",
             ArmWeapon.Gun=>"SEAF_EXO45_Round",
             ArmWeapon.Rockets=>"SEAF_EXO45_Rocket",

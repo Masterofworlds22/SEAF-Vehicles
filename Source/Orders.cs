@@ -122,7 +122,7 @@ namespace Patriot {
             if(kind==ArmWeapon.Shield)return ShieldCommand(unit,i);
             string label=kind switch{
                 ArmWeapon.Gun=>"Burst",ArmWeapon.Rockets=>"Rocket",ArmWeapon.Autocannon=>"Twin AC",
-                ArmWeapon.AntiTank or ArmWeapon.Lumberer=>"AT",ArmWeapon.Flak=>"Flak",ArmWeapon.Torch=>"Flame",_=>"Laser"
+                ArmWeapon.AntiTank=>"120 mm",ArmWeapon.Lumberer=>"75 mm",ArmWeapon.Flak=>"Flak",ArmWeapon.Torch=>"Flame",_=>"Laser"
             };
             var cmd=new Command_Action {
                 groupable=false,
@@ -131,7 +131,8 @@ namespace Patriot {
                     ArmWeapon.Gun=>"Fire eight rounds at the tracked target.",
                     ArmWeapon.GatlingLaser=>"Fire one pulse at the tracked target. Hold the trigger in Pilot mode to accelerate.",
                     ArmWeapon.Autocannon=>"Fire one shell from the next barrel of the twin autocannon.",
-                    ArmWeapon.AntiTank or ArmWeapon.Lumberer=>"Fire one anti-tank shell at the tracked target.",
+                    ArmWeapon.AntiTank=>"Fire one 120 mm anti-tank shell at the tracked target.",
+                    ArmWeapon.Lumberer=>"Fire one Lumberer 75 mm shell at the tracked target.",
                     ArmWeapon.Flak=>"Fire a spread of flak at the tracked target.",
                     ArmWeapon.Torch=>"Fire a burst of flame toward the tracked target, up to 10 cells.",
                     _=>"Launch a single explosive rocket at the tracked target."

@@ -40,8 +40,8 @@
     <kind>20002</kind>
     <inclusionCost>2500</inclusionCost>
     <category>Vehicles</category>
-    <role>A right-arm anti-tank cannon cracks heavy armor. A left-arm flamethrower clears close threats.</role>
-    <catalogueDetails>One delivery per hire. Throwing the beacon spends the charge. Crushes everyone and everything in the 3 × 3 landing zone, including friendlies. Overhead mountains block the drop. Carries 25 cannon shells and 500 units of flame fuel. E-710 is a Super Earth trade secret. Refueling, repairs and rearming each require a separate retrofit.</catalogueDetails>
+    <role>A right-arm 75 mm cannon cracks heavy armor. A left-arm flamethrower clears close threats.</role>
+    <catalogueDetails>One delivery per hire. Throwing the beacon spends the charge. Crushes everyone and everything in the 3 × 3 landing zone, including friendlies. Overhead mountains block the drop. Carries 25 rounds of 75 mm ammunition and 500 units of flame fuel. E-710 is a Super Earth trade secret. Refueling, repairs and rearming each require a separate retrofit.</catalogueDetails>
     <code>LDRURLU</code>
     <authoredCode>true</authoredCode>
     <iconPath>UI/Lumberer51</iconPath>

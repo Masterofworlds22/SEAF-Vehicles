@@ -58,8 +58,16 @@ namespace Patriot {
             _=>true
         };
         static int Frame(int age,int duration)=>age>=0&&age<duration?age+1:0;
-        internal FactoryFrame FactoryAt(ArmWeapon kind,int side,int tick,CabState cab){
-            if(kind==ArmWeapon.Lumberer)return new FactoryFrame(Shot:Frame(Cannons[side].HeavyAge(kind,tick),96));
+        internal FactoryFrame FactoryAt(ArmWeapon kind,int side,int tick,CabState cab,VehicleTurret mount){
+            if(kind is ArmWeapon.Lumberer or ArmWeapon.Torch){
+                int progress=0,incoming=0;
+                Service?.Progress(side,out progress,out incoming);
+                bool gun=kind==ArmWeapon.Lumberer;
+                int shot=gun?Frame(Cannons[side].HeavyAge(kind,tick),96):0;
+                // Only the last three shells change the visible feed.
+                int gaps=gun&&mount!=null?Math.Clamp(3-mount.shellCount,0,3):0;
+                return new FactoryFrame(Shot:shot,Reload:progress,EmptyCases:gaps,Incoming:incoming);
+            }
             if(kind==ArmWeapon.Flak){
                 int start=FeedStart(side);
                 return new FactoryFrame(Shot:Frame(tick-FlakFired(side),25),

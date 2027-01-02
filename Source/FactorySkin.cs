@@ -23,14 +23,18 @@ namespace Patriot.Walker {
         uint FactoryMark(int part,int tag,V p,uint color){
             const uint band=0xff31c6f5,vent=0xff22201e;
             int id=model.factoryIndex;
+            if(id is 0 or 1){
+                // Keep brass, fuel and locking marks independent of trim.
+                if(factoryPlated&&id==1&&part==1&&tag==1&&color==0xff282422u)return 0xff636f79u;
+                if(!factoryPlated&&tag==1&&ArmModel.FactoryTone(color)!=0&&Abs(p.Y+(id==0?.438f:.433f))<.069f)return band;
+                return color;
+            }
             float x=p.X,y=p.Y,z=p.Z;
             if(tag==1&&part==(id%2==0?2:1)){
-                float d=y-(id==0?-.423f:id==1?-.447f:id==2?.048f:.145f);
-                if(Abs(d)<.067f&&z>(id==0?2.91f:3.072f))color=band;
-                if(id==0&&x>1.74f&&y>-.23f&&y<.18f&&z>2.80f&&z<3.36f)return vent;
-                if(id!=0&&x>(id==2?1.68f:id==1?1.438f:1.57f)&&z>3.162f&&z<3.363f){
+                float d=y-(id==2?.048f:.145f);
+                if(Abs(d)<.067f&&z>3.072f)color=band;
+                if(x>(id==2?1.68f:1.57f)&&z>3.162f&&z<3.363f){
                     float groove=y+.302f+.25f*(z-3.275f);
-                    if(id==1)groove-=.396f;
                     if(Abs(groove)<.032f||Abs(groove-.134f)<.032f)return vent;
                 }
             }
@@ -53,7 +57,7 @@ namespace Patriot.Walker {
             }
             // Amber is also used for live rounds, fuel bands and the pilot
             // light. Only the barrel bands and the drum ring follow the trim.
-            if((id,part,tag) is (0,3,4) or (1,3,9) or (2,3,4) or (3,5,6)){
+            if((id,part,tag) is (2,3,4) or (3,5,6)){
                 if(color is 0xff58c3ff or 0xff319eed or 0xff1f77d0 or 0xff245399
                     or 0xff4bd6ff or 0xff2fc5fa or 0xff1eade3 or 0xff127ab1)return band;
             }

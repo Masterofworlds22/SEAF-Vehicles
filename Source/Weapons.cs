@@ -63,11 +63,12 @@ namespace Patriot {
     static partial class Scene {
         internal static ArmWeapon ProjectileKind(ThingDef def)=>def.defName switch{
             "SEAF_EXO45_Rocket"=>ArmWeapon.Rockets,"SEAF_EXO45_ACShot"=>ArmWeapon.Autocannon,
-            "SEAF_EXO45_ATShot"=>ArmWeapon.AntiTank,"SEAF_EXO45_LaserShot"=>ArmWeapon.GatlingLaser,_=>ArmWeapon.Gun
+            "SEAF_EXO45_ATShot"=>ArmWeapon.AntiTank,"SEAF_EXO45_LumbererShot"=>ArmWeapon.Lumberer,
+            "SEAF_EXO45_LaserShot"=>ArmWeapon.GatlingLaser,_=>ArmWeapon.Gun
         };
         internal static ThingDef Magazine(VehicleTurret t)=>TD(t.def.defName switch{
             "SEAF_EXO45_Pod"=>"Ammo_SEAF_EXO45_HEAT","SEAF_EXO45_Autocannon" or "SEAF_EXO45_Emancipator"=>"Ammo_SEAF_EXO45_AC",
-            "SEAF_EXO45_AntiTank" or "SEAF_EXO45_Lumberer"=>"Ammo_SEAF_EXO45_AT",
+            "SEAF_EXO45_AntiTank"=>"Ammo_SEAF_EXO45_AT","SEAF_EXO45_Lumberer"=>"Ammo_SEAF_EXO45_Lumberer",
             "SEAF_EXO45_Flak"=>"Ammo_SEAF_EXO45_Flak",_=>"Ammo_SEAF_EXO45_AP"
         });
         sealed class Shot {

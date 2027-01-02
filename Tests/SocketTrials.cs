@@ -216,7 +216,7 @@ namespace RetrofitProof {
                 if(id==45||id==49){
                     // Isolate each port while loading partial stacks of identical ammo.
                     var kind=id==45?ArmWeapon.Flak:ArmWeapon.Lumberer;
-                    var ammo=id==45?flak:Def("Ammo_SEAF_EXO45_AT");
+                    var ammo=id==45?flak:Def("Ammo_SEAF_EXO45_Lumberer");
                     for(int h=0;h<2;h++){
                         Fit(1-h,ArmWeapon.Shield);Fit(h,kind);
                         foreach(var f in SocketHaul(worker,h,ammo,2+h))yield return 0;

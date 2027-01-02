@@ -69,15 +69,27 @@
   </RecipeDef>
   <RecipeDef ParentName="SEAF_PatriotAmmunition">
     <defName>SEAF_LoadPatriotAntiTankShells</defName>
-    <label>make 2 Patriot anti-tank shells</label>
-    <description>Make 2 shells for a Patriot anti-tank cannon. Haulers load them while the suit is parked and undrafted.</description>
-    <jobString>Assembling Patriot anti-tank shells.</jobString>
+    <label>make 2 Patriot 120 mm anti-tank shells</label>
+    <description>Make two shells for a 120 mm anti-tank cannon. Haulers load them while the suit is parked and undrafted.</description>
+    <jobString>Assembling Patriot 120 mm anti-tank shells.</jobString>
     <workAmount>2600</workAmount>
     <ingredients>
       <li><filter><thingDefs><li>Steel</li></thingDefs></filter><count>24</count></li>
       <li><filter><thingDefs><li>Chemfuel</li></thingDefs></filter><count>8</count></li>
     </ingredients>
     <products><Ammo_SEAF_EXO45_AT>2</Ammo_SEAF_EXO45_AT></products>
+  </RecipeDef>
+  <RecipeDef ParentName="SEAF_PatriotAmmunition">
+    <defName>SEAF_LoadLumbererShells</defName>
+    <label>make 5 Lumberer 75 mm shells</label>
+    <description>Assemble five medium shells for a Lumberer cannon. Five batches fill one empty magazine.</description>
+    <jobString>Assembling Lumberer 75 mm shells.</jobString>
+    <workAmount>1800</workAmount>
+    <ingredients>
+      <li><filter><thingDefs><li>Steel</li></thingDefs></filter><count>15</count></li>
+      <li><filter><thingDefs><li>Chemfuel</li></thingDefs></filter><count>5</count></li>
+    </ingredients>
+    <products><Ammo_SEAF_EXO45_Lumberer>5</Ammo_SEAF_EXO45_Lumberer></products>
   </RecipeDef>
   <RecipeDef ParentName="SEAF_PatriotAmmunition">
     <defName>SEAF_LoadBreakthroughFlak</defName>
