@@ -1,5 +1,10 @@
 # SEAF Vehicles version history
 
+## 0.1.21.14 · Lumberer recoil
+
+- The 25-shell Lumberer cannon on either arm now fires while walking. The barrel still recoils and the breech cycles. The six-round anti-tank cannon keeps its one-second stagger.
+- Remember which cannon fired so a weapon swap during the 150-tick cooldown cannot transfer recoil to the replacement. Older saves use the fitted arm to interpret an active cooldown.
+
 ## 0.1.21.13 · Interchangeable factory arms and ship compatibility
 
 - Keep the Patriot at SD slot 45. Assign the Emancipator, Lumberer and Breakthrough to 20001, 20002 and 20003. Keep model IDs, codes, art, loadouts, paint, prices and one-use charges intact.

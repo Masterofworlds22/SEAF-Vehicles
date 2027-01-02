@@ -60,13 +60,9 @@ namespace Patriot.Walker
             spring+=.54f*((targetHeight-bind[0].Z)-spring);
             filtered+=.54f*(spring-filtered);
             center.Z=Mix(targetHeight,bind[0].Z+filtered,.55f);
-            // The firing arm sends the chassis backward over the planted
-            // shoes. Feed the lean into the existing joint and reach solver.
-            int Recoil(int hand)=>Kits[hand] switch{
-                ArmWeapon.AntiTank=>Arms[hand].frame.Recoil,
-                ArmWeapon.Lumberer when Arms[hand].Factory.Shot<=64=>Arms[hand].Factory.Shot,
-                _=>0
-            };
+            // Only the six-round anti-tank cannon rocks the chassis.
+            // The Lumberer absorbs its recoil within the weapon mount.
+            int Recoil(int hand)=>Kits[hand]==ArmWeapon.AntiTank?Arms[hand].frame.Recoil:0;
             rig.Brace(Recoil(0),Recoil(1),out var setback,out var shock);
             center+=Rot(setback,Yaw(Body));
             float block=HasShield?GuardCompression():0;

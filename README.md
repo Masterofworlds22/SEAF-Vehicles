@@ -1,6 +1,6 @@
 # SEAF Vehicles: Patriot
 
-**RimWorld 1.7** · **0.1.21.13 · Experimental armory** · **Vanilla and Combat Extended**
+**RimWorld 1.7** · **0.1.21.14 · Experimental armory** · **Vanilla and Combat Extended**
 
 Choose a factory loadout at the Galactic War Table, then change the paint or refit the suit in your colony. The package ID remains `mow.seafvehicles.patriot`. The [build record](build-info.json) identifies both assemblies and the matching local package.
 
@@ -17,7 +17,7 @@ All four count toward the same optional map limit. Each model keeps its name, st
 
 At 1280 × 720, the War Table fits at 112.5% effective interface scale. At 150%, the scrolling picker has room for only part of an icon and the details panel clips even the original Patriot's statistics. Check RimWorld's system scaling preference if you see this.
 
-- Hold an Emancipator trigger to alternate the two barrels on that arm. The Lumberer braces for each heavy shot. Hold its other trigger for a short-range stream of flame.
+- Hold an Emancipator trigger to alternate the two barrels on that arm. The Lumberer can fire its cannon while walking. Hold its other trigger for a short-range stream of flame.
 - The piloted Breakthrough diverts 80% of incoming physical damage from the forward 120° arc to its shield, up to the shield's remaining health. Left click to lunge and bash. The flak cannon feeds from reserve when empty. Use **Reload** to top up early.
 - Open **Customize → Paint** to recolor any model. Factory weapons can be swapped after Rearm. Choosing a paint preset leaves the weapons in place.
 
@@ -138,14 +138,14 @@ Install **Rearm** and choose either arm on the diagram. Each side accepts every 
 | Emancipator twin autocannon | Hold to alternate barrels every 30 ticks | 75 shells across the two helical magazines | 180 / 10 / 15 / 1 | 997 |
 | Anti-tank cannon | Click once per shot. The suit braces for 60 ticks and the gun cycles in 150 ticks | Six shells in the rear drum | 220 / 12 / 25 / 1 | 1,227 |
 | Gatling laser | Hold to accelerate from one pulse every 36 ticks to one every four ticks | At 75 heat the vents purge for 240 ticks | 140 / 14 / 40 / 2 | 1,474 |
-| Lumberer cannon | Fire and brace | 25 anti-tank shells | 220 / 12 / 25 / 1 | 1,227 |
+| Lumberer cannon | Fire on the move. The gun cycles in 150 ticks | 25 anti-tank shells | 220 / 12 / 25 / 1 | 1,227 |
 | Flamethrower | Hold to project flame | 500 units from 50 chemfuel | 125 / 7 / 10 / 0 | 551.5 |
 | Flak cannon | Fire one spread per shot | Six loaded and 64 in reserve | 180 / 10 / 20 / 1 | 1,042 |
 | Ballistic shield | Use that arm's trigger to bash | Guards a 120° arc | 200 / 5 / 20 / 0 | 720 |
 
 The four new conversion bills are provisional. Flak reserves stay with their sockets. Installing two shields gives each side its own damage pool. Only one shield intercepts each frontal hit and they share a single bash recovery.
 
-An anti-tank shot interrupts walking for one second at normal speed. The suit resumes its path or the current movement input after recoil. The laser's hot vents remain visible at night. On the far arm the hull hides the steam until it clears the silhouette.
+Only the six-round anti-tank cannon interrupts walking for one second at normal speed. The suit resumes its path or the current movement input after recoil. The laser's hot vents remain visible at night. On the far arm the hull hides the steam until it clears the silhouette.
 
 Steel changes the shoulder and receiver finish on each of these weapons. The welds follow panel edges. Seamless welds retain the steel color and panel outlines. This finish is independent of extra armor.
 
@@ -181,7 +181,7 @@ Use the Super Destroyer package with ID `mow.superdestroyer`. The earlier player
 
 ## Build the assemblies
 
-Use Python 3.11 or newer, a .NET SDK with C# 10 support and local copies of the game and dependencies. The test build used RimWorld 1.7.5041 rev1065, SDK 6.0.202, Harmony 3.0.5.0, Vehicle Framework 1.7.2537 and Vehicle Physics 1.3.7. Both backends compile against Super Destroyer 0.4.96.1. The same DLLs support 0.4.119. The CE build used Combat Extended 17.8.
+Use Python 3.11 or newer, a .NET SDK with C# 10 support and local copies of the game and dependencies. The test build used RimWorld 1.7.5041 rev1065, SDK 6.0.202, Harmony 3.0.5.0, Vehicle Framework 1.7.2537 and Vehicle Physics 1.3.8. Both backends compile against Super Destroyer 0.4.96.1. The same DLLs support 0.4.119. The CE build used Combat Extended 17.8.
 
 Run the following in PowerShell from the checkout. Enter the game directory containing `Assembly-CSharp.dll` and the Workshop directory for app 294100. Adjust individual variables if the mods are installed elsewhere. The script reads local references and writes only under `Build/`.
 
@@ -240,7 +240,7 @@ The optional range probe exercises the actual inspect tab at 720p and 1080p. Its
 
 [Paint checks](Tests/PaintChecks.cs) use `hangarpaint` or `hangarpaintwide` with a fresh fixture. Continue with `hangarpaintload` or `hangarpaintloadwide` from that run's save. These cover color links, previews, paused updates, weapon changes, shared rendering, fitted armor and hull damage. Use `hangarpaintlegacy` with a single Patriot saved before this version to check the original finish.
 
-[Arm trials](Tests/ArmTrials.cs) exercise single, paired and mixed arms, independent damage, rearm prerequisites, heat and save restoration. Run `acarms`, `atarms` and `laserarms` from a fresh fixture, then `acresume`, `atresume` and `laserresume` from their respective saves. Run `mixedarms`, `armtargets`, `armauto` and `hangararms` separately. [Arm range](Tests/ArmRange.cs) includes optional `armshow`, `braceview` and `steamview` recording fixtures. These check the service and firing sequence, recoil during pilot and route movement, and near and far vent visibility at night. They write large image sequences, so keep them out of routine runs.
+[Arm trials](Tests/ArmTrials.cs) exercise single, paired and mixed arms, independent damage, rearm prerequisites, heat and save restoration. Run `acarms`, `atarms` and `laserarms` from a fresh fixture, then `acresume`, `atresume` and `laserresume` from their respective saves. Run `mixedarms`, `armtargets`, `armauto` and `hangararms` separately. `lumbererright`, `lumbererleft` and `atcontrol` compare pilot and ordered movement during a shot. Load a mid-cycle save with `heavyload` and then `heavyswap` to verify that a refit preserves cooldown without transferring recoil. [Arm range](Tests/ArmRange.cs) includes optional `armshow`, `braceview` and `steamview` recording fixtures. These check the service and firing sequence, recoil during pilot and route movement, and near and far vent visibility at night. They write large image sequences, so keep them out of routine runs.
 
 [Plate checks](Tests/PlateChecks.cs) cover the six loadouts, live physics, material accounting, conversion, save restoration and removal. [Enemy trials](Tests/ArmorBattles.cs) order hostile pawns to attack a crewed suit with automatic fire disabled. The separate CE panel test applies a known round to a specified component. Neither fixture is loaded by the normal mod.
 

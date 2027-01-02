@@ -434,7 +434,7 @@
         <label>Left Lumberer cannon</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
         <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftMissiles</li><li>SEAF_LeftTorch</li><li>SEAF_LeftFlak</li><li>SEAF_LeftShield</li></replaces>
-        <description>Braces the suit to fire an anti-tank shell. Holds 25 shells. Haulers load the empty cannon while parked.</description>
+        <description>Fires on the move. Holds 25 anti-tank shells. Haulers load the empty cannon while parked.</description>
         <icon>UI/Patriot/Factory/Lumberer</icon>
         <work>3900</work>
         <gridCoordinate>(4, 39)</gridCoordinate>
@@ -520,7 +520,7 @@
         <label>Right Lumberer cannon</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
         <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightGatling</li><li>SEAF_RightTorch</li><li>SEAF_RightFlak</li><li>SEAF_RightShield</li></replaces>
-        <description>Braces the suit to fire an anti-tank shell. Holds 25 shells. Haulers load the empty cannon while parked.</description>
+        <description>Fires on the move. Holds 25 anti-tank shells. Haulers load the empty cannon while parked.</description>
         <icon>UI/Patriot/Factory/Lumberer</icon>
         <work>3900</work>
         <gridCoordinate>(4, 32)</gridCoordinate>

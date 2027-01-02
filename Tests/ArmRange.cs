@@ -232,11 +232,43 @@ namespace RetrofitProof {
         // A fresh fixture for real release, stop and recovery under each driver.
         // Read continuous VP position, since a cell-only assertion misses drift.
         static Vector3 ExoPosition()=>(Vector3)Get(Get(Driver(v),"Input"),"Center");
+        static bool ChassisHeld(){
+            var patch=typeof(PatriotMod).Assembly.GetType("Patriot.HeavyBrace");
+            return !(bool)HarmonyLib.AccessTools.Method(patch,"Prefix").Invoke(null,new object[]{v});
+        }
+        // Load 12 ticks into a real firing cycle. Swap the weapon without
+        // advancing time, then repeat the check in a new game process.
+        static IEnumerable<int> HeavyLoad(){
+            manual=true;
+            v=Fleet().Single();
+            int hand=Kit(v,0)==ArmWeapon.Empty?1:0;
+            var ledger=SideState(Tank(v),"Cannons",hand);
+            var shooter=(ArmWeapon)Get(ledger,"heavySource");
+            var installed=Kit(v,hand);
+            bool swapped=mode=="heavyswap";
+            int deadline=Cannon(hand,"atReady");
+            Require(deadline-Tick>90&&deadline-Tick<=150,"outside recovery window");
+            Require(shooter is ArmWeapon.Lumberer or ArmWeapon.AntiTank,"missing heavy shot");
+            Require((installed!=shooter)==swapped,"wrong shot attribution");
+            Require(ChassisHeld()==(!swapped&&shooter==ArmWeapon.AntiTank),"reloaded chassis hold");
+            LogLine($"Reload {hand} shot={shooter} fitted={installed} remaining={deadline-Tick} hold={ChassisHeld()}");
+            if(!swapped){
+                SetWeapon(hand,shooter==ArmWeapon.Lumberer?ArmWeapon.AntiTank:ArmWeapon.Lumberer);
+                Save();
+            }
+            var age=HarmonyLib.AccessTools.Method(ledger.GetType(),"HeavyAge");
+            Require((int)age.Invoke(ledger,new object[]{Kit(v,hand),Tick})==-1,"inherited recoil");
+            Require(!ChassisHeld()&&Cannon(hand,"atReady")==deadline,"hold or cooldown changed on swap");
+            yield break;
+        }
         static IEnumerable<int> BraceView(){
+            bool mobile=mode is "lumbererright" or "lumbererleft";
+            int hand=mode=="lumbererleft"?1:0;
+            var weapon=mobile?ArmWeapon.Lumberer:ArmWeapon.AntiTank;
             foreach(var f in NewCrew())yield return 0;
             foreach(var f in Step(148))yield return 0;
-            SetWeapon(1,ArmWeapon.Empty);SetWeapon(0,ArmWeapon.AntiTank);
-            Socket(v,0).shellCount=6;
+            SetWeapon(1-hand,ArmWeapon.Empty);SetWeapon(hand,weapon);
+            Socket(v,hand).shellCount=mobile?25:6;
             foreach(var f in Step(20))yield return 0;
             foreach(var f in SeatTrial("brace-pilot"))yield return 0;
             Focus(site,4.62f);
@@ -245,13 +277,19 @@ namespace RetrofitProof {
             foreach(var f in Wait(4))yield return 0;
             int firedAt=-1;
             Vector3 parked=default;
-            float minBob=100,maxPitch=0,maxSlip=0;
+            float minBob=100,maxPitch=0,maxSlip=0,barrel=0;
+            int moving=0;
+            var previous=start;
+            var joint=SideState(Get(Driver(v),"Pose"),"Arms",hand);
+            System.Numerics.Vector3 Lip()=>((System.Numerics.Matrix4x4[])Get(joint,"motion"))[3].Translation;
+            var rest=mobile?Lip():default;
             foreach(var f in Step(164,null,1)){
                 int t=Tick-fromTick;
-                if(t==33)Hold(0,true);
-                if(fires[0]>0&&firedAt<0){
-                    firedAt=launchTicks[0][0];parked=ExoPosition();
-                    Hold(0,false);
+                if(t==33)Hold(hand,true);
+                if(fires[hand]>0&&firedAt<0){
+                    firedAt=launchTicks[hand][0];previous=parked=ExoPosition();
+                    Hold(hand,false);
+                    Require(Cannon(hand,"atReady")==firedAt+150,"heavy cannon cycle");
                     LogLine($"Pilot launched at {firedAt} from {parked} initial {start}");
                     Require((parked-start).magnitude>.06f,"pilot never moving");
                 }
@@ -262,20 +300,29 @@ namespace RetrofitProof {
                     maxPitch=Math.Max(maxPitch,joints[1].M23);
                     minBob=Math.Min(minBob,bob);
                     maxSlip=Math.Max(maxSlip,(parked-ExoPosition()).magnitude);
+                    if(ExoPosition().z>previous.z+.0001f)moving++;
+                    previous=ExoPosition();
+                    if(mobile)barrel=Math.Max(barrel,(Lip()-rest).Length());
+                    Require(ChassisHeld()!=mobile,"wrong movement gate at "+(Tick-firedAt));
+                    if(mode!="braceview"&&Tick==firedAt+12)Save();
+                    if(mode!="braceview"&&Tick-firedAt is 2 or 12 or 57)
+                        ScreenCapture.CaptureScreenshot(Path.Combine(root,$"{mode}-{Tick-firedAt}.png"));
                 }
                 if(t==125)direction=0;
                 TraceFrame();
 #if SD_CE
-                if(t%2==0)ScreenCapture.CaptureScreenshot(Path.Combine(root,"brace-pilot-"+(t/2-1).ToString("D4")+".png"));
+                if(mode=="braceview"&&t%2==0)ScreenCapture.CaptureScreenshot(Path.Combine(root,"brace-pilot-"+(t/2-1).ToString("D4")+".png"));
 #endif
                 atFrame++;
                 yield return 0;
             }
             direction=0;
-            LogLine($"Pilot hold slip={maxSlip:F6} pitch={maxPitch:F3} bob={minBob:F3} recovered={ExoPosition()}");
-            Require(firedAt>=0&&fires[0]==1&&maxSlip<.001f&&maxPitch>.16f&&minBob<-.12f,"pilot recoil hold");
+            LogLine($"Pilot {weapon} {hand} travel={maxSlip:F6} advancing={moving}/59 pitch={maxPitch:F3} bob={minBob:F3} barrel={barrel:F4}");
+            Require(firedAt>=0&&fires[hand]==1&&!ChassisHeld(),"single shot and recovery");
+            if(mobile)Require(moving==59&&maxSlip>.3f&&maxPitch<.12f&&barrel>.01f,"Lumberer motion");
+            else Require(maxSlip<.001f&&maxPitch>.16f&&minBob<-.12f,"pilot recoil hold");
             Require(ExoPosition().z-parked.z>.09f,"held direction never resumed");
-            EndFire(1,0);
+            EndFire(hand==0?1:0,hand==1?1:0);
             Call("LeavePilot");autoTrial=true;controlledLane=false;
             foreach(var f in Step(64))yield return 0;
             var goal=At(0,-4);
@@ -285,22 +332,26 @@ namespace RetrofitProof {
             Require(Vector3.Distance(start,ExoPosition())>.12f,"path never moving");
             clip="brace-path";record=true;fromTick=Tick;
             var enemy=Hostile(At(6,-1));
-            var auto=Option("Auto AT gun");
+            var auto=Option(mobile?"Auto Lumberer":"Auto AT gun");
             auto.toggleAction();
-            foreach(var f in Step(172,()=>fires[0]>1||failure!=null,1))yield return 0;
+            foreach(var f in Step(172,()=>fires[hand]>1||failure!=null,1))yield return 0;
             auto.toggleAction();
-            Require(failure==null&&fires[0]==2&&v.vehiclePather.Moving,"route shot "+failure+" "+v.Position);
-            int release=launchTicks[0].Last();
-            var onPath=ExoPosition();maxSlip=0;
+            Require(failure==null&&fires[hand]==2&&v.vehiclePather.Moving,"route shot "+failure+" "+v.Position);
+            int release=launchTicks[hand].Last();
+            var onPath=ExoPosition();maxSlip=0;moving=0;previous=onPath;
             foreach(var f in Step(59,null,1)){
                 maxSlip=Math.Max(maxSlip,(onPath-ExoPosition()).magnitude);
+                if((previous-ExoPosition()).magnitude>.0001f)moving++;
+                previous=ExoPosition();
+                Require(ChassisHeld()!=mobile,"path hold");
                 Require(v.vehiclePather.Moving&&v.CurJob?.def==JobDefOf.Goto,"lost move order");
                 yield return 0;
             }
-            Require(Tick==release+59&&maxSlip<.001f,"route hold slip "+maxSlip);
+            LogLine($"Route {weapon} {hand} travel={maxSlip:F6} advancing={moving}/59");
+            Require(Tick==release+59&&(mobile?maxSlip>.3f&&moving==59:maxSlip<.001f),"route motion "+maxSlip);
             Require(v.vehiclePather.Destination.Cell==goal,"path destination changed during hold");
             foreach(var f in Step(540,()=>!v.vehiclePather.Moving,2))yield return 0;
-            LogLine($"Path hold slip={maxSlip:F6} tick={release} at {onPath}, resumed to {v.Position}, goal {goal}");
+            LogLine($"Path travel={maxSlip:F6} tick={release} at {onPath}, resumed to {v.Position}, goal {goal}");
             Require(v.OccupiedRect().Contains(goal)&&(onPath-ExoPosition()).magnitude>3f&&
                 !v.vehiclePather.Moving&&failure==null,"route never resumed "+failure+" "+ExoPosition());
             autoTrial=record=false;WriteData();

@@ -59,7 +59,7 @@ namespace Patriot {
         };
         static int Frame(int age,int duration)=>age>=0&&age<duration?age+1:0;
         internal FactoryFrame FactoryAt(ArmWeapon kind,int side,int tick,CabState cab){
-            if(kind==ArmWeapon.Lumberer)return new FactoryFrame(Shot:Frame(Cannons[side].HeavyAge(tick),96));
+            if(kind==ArmWeapon.Lumberer)return new FactoryFrame(Shot:Frame(Cannons[side].HeavyAge(kind,tick),96));
             if(kind==ArmWeapon.Flak){
                 int start=FeedStart(side);
                 return new FactoryFrame(Shot:Frame(tick-FlakFired(side),25),

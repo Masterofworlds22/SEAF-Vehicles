@@ -11,7 +11,8 @@ using Verse.AI;
 
 namespace RetrofitProof {
     internal static partial class Program {
-        static bool ArmTrial=>mode is "acarms" or "acresume" or "atarms" or "atresume" or "laserarms" or "laserresume" or "mixedarms" or "armtargets" or "armauto" or "armshow" or "steamview" or "braceview";
+        static bool ArmTrial=>mode is "acarms" or "acresume" or "atarms" or "atresume" or "laserarms" or "laserresume" or "mixedarms" or "armtargets" or "armauto" or "armshow" or "steamview" or "braceview"
+            or "lumbererright" or "lumbererleft" or "atcontrol" or "heavyload" or "heavyswap";
         static readonly List<int>[] launchTicks={new(),new()};
         static readonly int[] traces=new int[2],explosions=new int[2];
         static readonly HashSet<int> hitThings=new();
@@ -53,7 +54,7 @@ namespace RetrofitProof {
         static int ServiceTicks(ArmWeapon kind)=>kind==ArmWeapon.AntiTank?704:672;
         static string Round(ArmWeapon kind)=>kind switch{
             ArmWeapon.Autocannon=>"SEAF_EXO45_ACShot",
-            ArmWeapon.AntiTank=>"SEAF_EXO45_ATShot",
+            ArmWeapon.AntiTank or ArmWeapon.Lumberer=>"SEAF_EXO45_ATShot",
             ArmWeapon.GatlingLaser=>"SEAF_EXO45_LaserShot",
             ArmWeapon.Gun=>"SEAF_EXO45_Round",
             ArmWeapon.Rockets=>"SEAF_EXO45_Rocket",
@@ -255,7 +256,7 @@ namespace RetrofitProof {
                 }else if(fires[i]>0){
                     Require(impacts[i]>0,"missing impact "+clip+" "+i);
 #if SD_CE
-                    if(kind is ArmWeapon.Autocannon or ArmWeapon.AntiTank)
+                    if(kind is ArmWeapon.Autocannon or ArmWeapon.AntiTank or ArmWeapon.Lumberer)
                         Require(explosions[i]==fires[i],"missing explosion "+clip+" "+i);
 #endif
                 }
@@ -543,7 +544,9 @@ namespace RetrofitProof {
             "atresume"=>ResumeArm(ArmWeapon.AntiTank),
             "laserarms"=>LaserArms(),"laserresume"=>ResumeLaser(),"mixedarms"=>MixedArms(),
             "armtargets"=>ArmTargets(),"armauto"=>AutoCannons(),"armshow"=>ArmShow(),
-            "steamview"=>SteamView(),"braceview"=>BraceView(),
+            "steamview"=>SteamView(),
+            "braceview" or "atcontrol" or "lumbererright" or "lumbererleft"=>BraceView(),
+            "heavyload" or "heavyswap"=>HeavyLoad(),
             _=>throw new Exception("Unknown arm trial "+mode)
         };
     }

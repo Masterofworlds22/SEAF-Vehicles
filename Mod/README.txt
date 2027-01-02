@@ -1,4 +1,4 @@
-SEAF Vehicles: Patriot 0.1.21.13
+SEAF Vehicles: Patriot 0.1.21.14
 Factory exosuits for RimWorld 1.7
 Experimental retrofit build
 
@@ -132,7 +132,8 @@ or leave either socket empty. New ballistic arms arrive empty. Stowed
 guns retain ammunition or heat. Socket damage remains when changing arms.
 
 Lumberer cannon and flamethrower
-The cannon holds 25 anti-tank shells. Its recoil stops the suit briefly.
+The cannon holds 25 anti-tank shells and fires on the move. The barrel
+recoils and the breech cycles while the suit keeps walking.
 Each flamethrower has its own 500-unit reservoir, independent of the roof
 weapon and engine. Refuel it with chemfuel while parked.
 

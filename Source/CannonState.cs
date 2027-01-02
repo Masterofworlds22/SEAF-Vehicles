@@ -9,10 +9,13 @@ namespace Patriot {
     internal sealed class CannonState {
         internal int Autocannon,AntiTank,NextBore;
         internal const int Limit=75,LockLength=240,HeavyInterval=150,Recovery=59;
-        // Both firing backends set this only on projectile release. The
-        // saved per-arm deadline also carries a live brace across reload.
-        internal int HeavyAge(int tick)=>tick-(atReady-HeavyInterval);
-        internal bool Braced(int tick)=>atReady>0&&HeavyAge(tick) is >=0 and <=Recovery;
+        // Both heavy guns share a socket cooldown. Only the gun that fired
+        // owns the recoil, including after a refit during that cooldown.
+        ArmWeapon heavySource=ArmWeapon.Empty;
+        internal int HeavyAge(ArmWeapon kind,int tick)=>
+            atReady>0&&kind==heavySource?tick-(atReady-HeavyInterval):-1;
+        internal bool Braced(ArmWeapon fitted,int tick)=>
+            fitted==ArmWeapon.AntiTank&&HeavyAge(fitted,tick) is >=0 and <=Recovery;
         internal int Shots,LockUntil;
         internal int acReady,atReady,laserReady;
         int lastCannon=-100,lastPulse=-100,coolAt,opened=-1,station,period;
@@ -21,12 +24,13 @@ namespace Patriot {
             0=>36,1=>35,2=>33,3=>30,4=>26,5=>23,6=>20,7=>17,8=>14,9=>12,
             10=>10,11=>9,12=>8,13=>7,14=>6,15=>5,_=>4
         };
-        internal void Expose(string key){
+        internal void Expose(string key,ArmWeapon fitted){
             Scribe_Values.Look(ref Autocannon,key+"ReserveAC");
             Scribe_Values.Look(ref AntiTank,key+"ReserveAT");
             Scribe_Values.Look(ref NextBore,key+"NextBore");
             Scribe_Values.Look(ref acReady,key+"ACReady");
             Scribe_Values.Look(ref atReady,key+"ATReady");
+            Scribe_Values.Look(ref heavySource,key+"HeavySource",ArmWeapon.Empty);
             Scribe_Values.Look(ref Shots,key+"Heat");
             Scribe_Values.Look(ref LockUntil,key+"ThermalLock");
             Scribe_Values.Look(ref laserReady,key+"LaserReady");
@@ -36,6 +40,10 @@ namespace Patriot {
             Scribe_Values.Look(ref lastPulse,key+"RotorStart",-100);
             Scribe_Values.Look(ref period,key+"RotorPeriod");
             if(Scribe.mode==LoadSaveMode.LoadingVars){
+                // Older saves only stored the deadline. Use the saved arm
+                // before VF reapplies upgrades, never the chassis model.
+                if(heavySource==ArmWeapon.Empty&&atReady>0&&fitted is (ArmWeapon.AntiTank or ArmWeapon.Lumberer))
+                    heavySource=fitted;
                 NextBore&=1;
                 station=Math.Clamp(station,0,5);
                 period=Math.Clamp(period,0,36);
@@ -59,7 +67,10 @@ namespace Patriot {
             if(weapon==ArmWeapon.Autocannon){
                 NextBore^=1;
                 acReady=tick+30;
-            }else atReady=tick+HeavyInterval;
+            }else{
+                heavySource=weapon;
+                atReady=tick+HeavyInterval;
+            }
         }
         // Gameplay stays locked for the entire purge. Show the heat dropping
         // all the way through the last flap closure.
@@ -104,7 +115,7 @@ namespace Patriot {
             }
             if(kind<ArmWeapon.Autocannon||kind>=ArmWeapon.Lumberer)return default;
             bool ac=kind==ArmWeapon.Autocannon;
-            int age=ac?tick-lastCannon:HeavyAge(tick);
+            int age=ac?tick-lastCannon:HeavyAge(kind,tick);
             int recoil=age<0||age>=(ac?28:64)?0:age+1;
             int bore=ac&&recoil!=0?1-NextBore:ac?NextBore:0;
             int job=0,incoming=0;

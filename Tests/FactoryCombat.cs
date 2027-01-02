@@ -339,7 +339,8 @@ namespace RetrofitProof {
                     Hold(0,false);
                     foreach(var f in Step(3))yield return 0;
                     foreach(var f in Shot("lumberer-cannon"))yield return 0;
-                    Require(Cannon(0,"atReady")>Tick,"Lumberer recoil");
+                    Require(Cannon(0,"atReady")>Tick,"Lumberer cooldown");
+                    Require(!ChassisHeld(),"factory Lumberer stopped the chassis");
                     foreach(var f in Step(90))yield return 0;
                     LogLine($"EXO51 cannon fire={fires[0]} impact={impacts[0]} available={Rounds(0)}");
                     Require(fires[0]==1&&impacts[0]==1&&Rounds(0)==24,"Lumberer cannon");

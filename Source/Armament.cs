@@ -73,8 +73,8 @@ namespace Patriot {
             ExposeFactory();
             Scribe_Values.Look(ref right,"seafRightArm",ArmWeapon.Gun);
             Scribe_Values.Look(ref left,"seafLeftArm",ArmWeapon.Rockets);
-            Cannons[0].Expose("seafRight");
-            Cannons[1].Expose("seafLeft");
+            Cannons[0].Expose("seafRight",right);
+            Cannons[1].Expose("seafLeft",left);
             Scribe_Values.Look(ref rightGun,"seafParkedRightGun");
             Scribe_Values.Look(ref leftGun,"seafParkedLeftGun");
             Scribe_Values.Look(ref rightPod,"seafParkedRightPod");

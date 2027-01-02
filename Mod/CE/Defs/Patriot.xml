@@ -847,7 +847,7 @@
   <Vehicles.VehicleTurretDef ParentName="SEAF_StandardAntiTank">
     <defName>SEAF_EXO45_Lumberer</defName>
     <label>Lumberer anti-tank cannon</label>
-    <description>A heavy gun supplied by a 25-shell magazine. The suit braces for each shot.</description>
+    <description>A heavy gun with a 25-shell magazine. Its mount absorbs the recoil so the suit can keep walking.</description>
     <magazineCapacity>25</magazineCapacity>
   </Vehicles.VehicleTurretDef>
   <ThingDef ParentName="BaseBullet">

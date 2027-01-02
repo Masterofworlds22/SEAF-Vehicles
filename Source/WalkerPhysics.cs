@@ -188,7 +188,7 @@ namespace Patriot {
         static bool Prefix(VehiclePawn ___vehicle){
             if(!SealedTank.Orbital(___vehicle)||___vehicle.CompFueledTravel is not SealedTank tank)return true;
             int tick=Find.TickManager.TicksGame;
-            return !tank.Cannons[0].Braced(tick)&&!tank.Cannons[1].Braced(tick);
+            return !tank.Cannons[0].Braced(tank.Installed(0),tick)&&!tank.Cannons[1].Braced(tank.Installed(1),tick);
         }
     }
     [HarmonyPatch]
