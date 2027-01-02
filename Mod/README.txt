@@ -1,6 +1,16 @@
-SEAF Vehicles: Patriot 0.1.21.12
+SEAF Vehicles: Patriot 0.1.21.13
 Factory exosuits for RimWorld 1.7
 Experimental retrofit build
+
+Before updating
+Use a copy of your colony and keep the old save. Use either Super Destroyer
+0.4.96.1 or 0.4.119. Keep the combat backend unchanged. IsoRim is optional.
+The 0.1.21.12 factory build conflicts with Super Destroyer 0.4.119.
+Upgrade Vehicles before loading that pairing. Vehicles migrates identifiable
+old calls in memory. Save to a new slot after checking your colony.
+If a previous session already saved a vehicle as a named ship attack, use a
+backup from before that session. The original intent cannot be recovered
+from the shared number alone. Conflicting records stop the load.
 
 Super Destroyer call-ins
 Choose a suit under Supply. Each selected model costs 2,500 silver in
@@ -14,7 +24,7 @@ EXO-55 Breakthrough    LDRLRDU    Right flak (6 + 64), left shield
 
 In Pilot mode use the mouse button on the side of the weapon. Hold for
 sustained flame or alternating autocannon shots. The shield guards the
-front while piloted. Left click to bash forward. An empty flak cylinder
+front while piloted. Use the shield arm's button to bash forward. An empty flak cylinder
 feeds from reserve automatically. Use Reload to top up a partial cylinder.
 The rearm retrofit permits resupply from colony stores. A flamethrower
 takes chemfuel independently of the engine conversion.
@@ -114,12 +124,22 @@ repairs before they can accept ammunition.
 
 Arms and roof
 
-Rearm unlocks the retrofit choices. The original shield, flak cannon,
-Lumberer cannon and flamethrower stay specific to their factory sockets.
+Rearm unlocks every arm on every model, including the flak cannon,
+shield, Lumberer cannon and flamethrower. You can fit those on either side.
 Restoring a factory arm restores only its remaining ammunition. Select the left or right arm in Customize.
 Use the arrows for more options. Fit the same weapon twice, mix weapons
 or leave either socket empty. New ballistic arms arrive empty. Stowed
 guns retain ammunition or heat. Socket damage remains when changing arms.
+
+Lumberer cannon and flamethrower
+The cannon holds 25 anti-tank shells. Its recoil stops the suit briefly.
+Each flamethrower has its own 500-unit reservoir, independent of the roof
+weapon and engine. Refuel it with chemfuel while parked.
+
+Breakthrough flak cannon and shield
+Each cylinder holds six shots with a separate reserve of 64 per arm.
+Fit shields on either side. Two shields protect the same forward arc.
+One shield takes each incoming hit and only one bash can run at a time.
 
 Emancipator twin autocannon (+997 silver per arm)
 180 steel, 10 components, 15 plasteel and 1 advanced component.
@@ -235,18 +255,19 @@ The beacon still needs a clear path and a target in range at release.
 In pilot mode Escape backs out of targeting first, then cancels any queue,
 then exits pilot mode. The mouse is the aiming point.
 Each gauge matches its trigger. Empty sockets show an empty bar without a weapon icon or number. An unloaded ballistic weapon reads 0. A destroyed weapon displays --.
-A fresh suit has 14 rockets and 1,000 rounds.
-Throwing the EXO-45 beacon spends the hire's only charge. Canceling before
+A fresh EXO-45 has 14 rockets and 1,000 rounds.
+Throwing a vehicle beacon spends that model's only charge for the hire. Canceling before
 release or choosing an invalid target keeps it. Once the beacon is thrown,
 the command shows 0/1, even after the suit is lost or the save is reloaded.
-Another delivery requires a separate paid loadout with a Patriot.
+Each model has an independent charge. A repeat delivery of the same model
+requires a separate paid loadout with that model.
 
 Field limits
 The armored cockpit keeps incoming fire off the seated pilot. The hull still
 takes damage. Destruction and the Hellbomb can kill the pilot, and boarding
 does not stop bleeding or heal existing injuries.
 
-Factory arms carry the Gatling on the right and missiles on the left. After the rearm retrofit, fit an alternate weapon or leave either socket empty. New ballistic weapons start empty. Detached magazines are retained. A lost
+The EXO-45 carries the Gatling on the right and missiles on the left. After the rearm retrofit, fit an alternate weapon or leave either socket empty. New ballistic weapons start empty. Detached magazines are retained. A lost
 arm disables its weapon until a Steel retrofit allows a constructor to
 repair it. Its gauge shows --. The other arm and
 the beacon launcher keep working while the pilot can operate the suit.

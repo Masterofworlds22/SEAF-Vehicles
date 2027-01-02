@@ -2,7 +2,7 @@ using Patriot.Walker;
 
 namespace Patriot {
     // The delivery, the workshop and the landing share one source of factory
-    // fittings. These IDs also identify calls in existing SD contracts.
+    // fittings. Model numbers are independent of SD registration slots.
     internal static class Exosuits {
         internal static string Model(int id)=>id switch{
             49=>"Emancipator",51=>"Lumberer",55=>"Breakthrough",_=>"Patriot"

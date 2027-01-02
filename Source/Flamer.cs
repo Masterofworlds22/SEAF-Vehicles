@@ -22,7 +22,7 @@ namespace Patriot {
     }
 
     internal sealed partial class LiveDriver {
-        internal JetTrail armJet;
+        internal readonly JetTrail[] armJets=new JetTrail[2];
         Sustainer jetVoice;
         bool spraying;
         int retryJet;
@@ -33,7 +33,7 @@ namespace Patriot {
             spraying=false;
         }
         internal void UpdateJetSound(int tick){
-            if(!Scene.AudibleMap||Roof.jet?.Open(tick)!=true&&armJet?.Open(tick)!=true){
+            if(!Scene.AudibleMap||Roof.jet?.Open(tick)!=true&&armJets[0]?.Open(tick)!=true&&armJets[1]?.Open(tick)!=true){
                 if(spraying)StopJet(true);
                 return;
             }
@@ -197,9 +197,9 @@ namespace Patriot {
             return true;
         }
         static bool LaunchJet(LiveDriver d,Vector3 ground,Vector3 target,Pawn mark)=>
-            LaunchStream(d,ground,target,mark,false);
-        static bool LaunchStream(LiveDriver d,Vector3 ground,Vector3 target,LocalTargetInfo mark,bool arm){
-            var tip=arm?d.Pose.Muzzles[1]:d.Pose.RoofTip;
+            LaunchStream(d,ground,target,mark,-1);
+        static bool LaunchStream(LiveDriver d,Vector3 ground,Vector3 target,LocalTargetInfo mark,int side){
+            var tip=side>=0?d.Pose.Muzzles[side]:d.Pose.RoofTip;
             var hull=d.Input.Vehicle;
             var path=(target-ground).Yto0();
             float length=path.magnitude;
@@ -221,7 +221,7 @@ namespace Patriot {
 #else
             stream.StartFlight(hull,ground,target,mark);
 #endif
-            var trail=arm?(d.armJet??=new JetTrail()):(d.Roof.jet??=new JetTrail());
+            var trail=side>=0?(d.armJets[side]??=new JetTrail()):(d.Roof.jet??=new JetTrail());
             stream.Prime(ground,length,trail.Start(stream.thingIDNumber,d.Project(tip),ground,length,Now));
             JetLaunch(d,stream,mark.Thing as Pawn);
             return true;

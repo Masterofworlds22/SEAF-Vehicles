@@ -100,7 +100,7 @@ namespace Patriot {
             }
             if(Playing&&Launcher.Seated){
                 yield return PilotCommand();
-                if(input.Kind(0)==ArmWeapon.Flak)yield return FlakCommand(unit);
+                for(int i=0;i<2;i++)if(input.Kind(i)==ArmWeapon.Flak)yield return FlakCommand(unit,i);
                 if(unit.Fire.orders.Station!=Walker.RoofKit.Empty)yield return RoofCommand(unit);
                 if(!Piloting){
                     if(input.Armed)yield return AimCommand();
@@ -119,7 +119,7 @@ namespace Patriot {
         static Command_Action ArmCommand(int i){
             var arm=input.Socket(i);
             var kind=input.Kind(i);
-            if(kind==ArmWeapon.Shield)return ShieldCommand(unit);
+            if(kind==ArmWeapon.Shield)return ShieldCommand(unit,i);
             string label=kind switch{
                 ArmWeapon.Gun=>"Burst",ArmWeapon.Rockets=>"Rocket",ArmWeapon.Autocannon=>"Twin AC",
                 ArmWeapon.AntiTank or ArmWeapon.Lumberer=>"AT",ArmWeapon.Flak=>"Flak",ArmWeapon.Torch=>"Flame",_=>"Laser"

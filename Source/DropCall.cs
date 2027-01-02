@@ -15,9 +15,8 @@ namespace Patriot {
     // each contract's stock. Never alias a future built-in stratagem.
     [HarmonyPatch]
     static class PatriotCall {
-        internal const K Kind=(K)45;
-        internal static readonly K[] Family={Kind,(K)49,(K)51,(K)55};
-        internal static bool Is(K k)=>(int)k is 45 or 49 or 51 or 55;
+        static readonly K[] Family=VehicleStratagems.Entries.Select(e=>e.Slot).ToArray();
+        internal static bool Is(K k)=>VehicleStratagems.TryModel(k,out _);
         internal static bool Label(string text){
             foreach(var k in Family)if(string.Equals(text,StratagemDef.For(k)?.label,StringComparison.OrdinalIgnoreCase))return true;
             return false;
@@ -26,9 +25,7 @@ namespace Patriot {
         static IReadOnlyList<K> extended;
         public static IReadOnlyList<K> AvailableKinds(){
             if(extended==null){
-                foreach(var k in Family)
-                    if(Enum.IsDefined(typeof(K),k)||SDService.SupportedKinds.Contains(k))
-                        throw new InvalidOperationException($"SD slot {(int)k} already in use.");
+                VehicleStratagems.Verify();
                 extended=Array.AsReadOnly(SDService.SupportedKinds.Concat(Family).ToArray());
             }
             return extended;
@@ -62,7 +59,7 @@ namespace Patriot {
     }
     [HarmonyPatch(typeof(SDCommands),nameof(SDCommands.ShortLabel))]
     static class CallSign {
-        static void Postfix(K __0,ref string __result){if(PatriotCall.Is(__0))__result=Exosuits.Model((int)__0);}
+        static void Postfix(K __0,ref string __result){if(PatriotCall.Is(__0))__result=Exosuits.Model(VehicleStratagems.Model(__0));}
     }
     [HarmonyPatch(typeof(SDCommands),nameof(SDCommands.IconFrameColor))]
     static class DropTile {

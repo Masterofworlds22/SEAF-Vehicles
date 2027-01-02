@@ -15,10 +15,22 @@ namespace RetrofitProof {
     // Only the isolated range loads this assembly. No direct vehicle spawning or
     // SD contract injection. Pay at the table, activate a ship and release balls.
     internal static partial class Program {
-        static readonly K[] factoryKinds={(K)45,(K)49,(K)51,(K)55};
+        static readonly K[] factoryKinds={(K)45,(K)20001,(K)20002,(K)20003};
+        static readonly int[] factoryIds={45,49,51,55};
+        static int FactoryNumber(K k){
+            Require(ExosuitAPI.TryGetFactoryId(k,out int id)&&id==factoryIds[Array.IndexOf(factoryKinds,k)],"factory registry "+k);
+            return id;
+        }
         static readonly string[] factoryIcons={"Patriot45","Emancipator49","Lumberer51","Breakthrough55"};
         static IntVec3 FactoryCell(IntVec3 middle,int index)=>middle+new IntVec3(index*6-9,0,0);
         static void FactoryCatalogue(){
+            if(mode=="factorybare"){
+                Require(!ModsConfig.IsActive("mow.seafweapons.lite"),"unexpected Lite");
+                LogLine("Minimal active packages "+string.Join(", ",LoadedModManager.RunningModsListForReading.Select(m=>m.PackageId)));
+            }
+            NativeCatalogue();
+            RegistryChecks();
+            foreach(int old in factoryIds.Skip(1))Require(!ExosuitAPI.TryGetFactoryId((K)old,out _),"retired ID "+old);
             var codes=new[]{"LDRULDD","LDRULDU","LDRURLU","LDRLRDU"};
             var supply=Dialog_SDContract.EligibleKinds(SDLoadoutCategory.Supply);
             var textures=new HashSet<Texture>();
@@ -28,6 +40,7 @@ namespace RetrofitProof {
                 var defs=DefDatabase<StratagemDef>.AllDefsListForReading;
                 Require(defs.Count(entry=>entry.kind==k)==1,"kind collision "+k);
                 var d=StratagemDef.For(k);
+                Require(d.defName=="SEAF_EXO"+FactoryNumber(k)+"_Deployment","definition mapping "+k);
                 Require(d.authoredCode&&d.code==codes[i]&&defs.Count(x=>x.code==d.code)==1,"distinct code "+k+" "+d.code);
                 Require(d.inclusionCost==2500&&d.callInTicks==96&&d.effectTicks==144&&d.cooldownTicks==0,"terms "+k);
                 Require(SDService.UsesStoredCooldown(k)&&!EquipmentCatalogue.IsWeapon(k),"independent charge "+k);
@@ -52,7 +65,9 @@ namespace RetrofitProof {
             Require(!SDService.TryQuote(new[]{factoryKinds[0],factoryKinds[0]},out _,out _),"duplicate rejected");
         }
 
-        static IEnumerable<int> BuyFactoryContract(){
+        static IEnumerable<int> BuyFactoryContract(K[] kinds=null){
+            kinds??=factoryKinds;
+            Require(SDService.TryQuote(kinds,out int price,out var reason),"quote "+reason);
             var terminal=map.listerThings.AllThings.Single(t=>t.def.defName=="SD_GalacticWarTable");
             Require(SDService.ContractTablePowered(terminal),"powered Galactic War Table");
             var buyer=map.mapPawns.FreeColonistsSpawned.Where(p=>p is not VehiclePawn&&GameComponent_SD.ConsoleReady(p,terminal)
@@ -69,55 +84,64 @@ namespace RetrofitProof {
             // The supplied start has about 6,000 silver. Add loose silver only
             // in this disposable map. SD must still validate and debit it.
             int Available()=>GameComponent_SD.AvailableSilver(buyer).Sum(t=>t.stackCount);
-            for(int n=0;n<30&&Available()<11000;n++)Supply(buyer,ThingDefOf.Silver,ThingDefOf.Silver.stackLimit);
+            for(int n=0;n<80&&Available()<price;n++)Supply(buyer,ThingDefOf.Silver,ThingDefOf.Silver.stackLimit);
             int before=Available();
-            Require(before>=11000,"reachable test funds "+before);
+            Require(before>=price,"reachable test funds "+before);
             Require(panel.OpenPicker(0,0),"open picker");
-            panel.SetPickerCategory(SDLoadoutCategory.Supply);
-            foreach(var f in Wait(6))yield return 0;
-            var l=panel.LastLayout;
-            Require(l!=null&&factoryKinds.All(k=>l.PickerIcons.ContainsKey(k)),"all four picker icons");
-            var scroll=l.PickerScroll;
-            float row=factoryKinds.Average(k=>l.PickerIcons[k].center.y);
-            scroll.y=Mathf.Clamp(scroll.y+row-l.PickerGrid.center.y,l.CategoryStarts[SDLoadoutCategory.Supply],l.PickerContentHeight-l.PickerGrid.height);
-            AccessTools.Field(typeof(Dialog_SDContract),"pickerScroll").SetValue(panel,scroll);
-            foreach(var f in Wait(5))yield return 0;
-            l=panel.LastLayout;
-            LogLine($"War Table {Screen.width}x{Screen.height} scale={Prefs.UIScale} viewport={l.PickerGrid} scroll={l.PickerScroll}");
-            foreach(var f in Shot("factory-supply"))yield return 0;
-            foreach(var k in factoryKinds){
-                // A scrollable picker can show fewer rows than the family
-                // occupies at 720p with the larger in-game UI scale.
-                l=panel.LastLayout;
-                var icon=l.PickerIcons[k];
-                if(icon.yMin<l.PickerGrid.yMin||icon.yMax+20>l.PickerGrid.yMax){
-                    scroll=l.PickerScroll;
-                    float extra=Mathf.Clamp(l.PickerGrid.height-icon.height,0,20);
-                    scroll.y=Mathf.Clamp(scroll.y+icon.center.y+extra/2-l.PickerGrid.center.y,0,l.PickerContentHeight-l.PickerGrid.height);
-                    AccessTools.Field(typeof(Dialog_SDContract),"pickerScroll").SetValue(panel,scroll);
+            if(kinds!=factoryKinds){
+                foreach(var k in kinds){
+                    panel.SetPickerCategory(Dialog_SDContract.CategoryFor(k));
                     foreach(var f in Wait(4))yield return 0;
-                    l=panel.LastLayout;
-                    icon=l.PickerIcons[k];
+                    Require(panel.TryChoose(k,out var why),"native pick "+k+" "+why);
+                    foreach(var f in Wait(4))yield return 0;
                 }
-                LogLine($"Pointer area {k} {icon} within {l.PickerGrid}");
-                Require(l.PickerGrid.Contains(icon.center),"picker cannot reach "+k);
-                Require(panel.TryChoose(k,out var why),"pick "+k+" "+why);
-                foreach(var f in Wait(4))yield return 0;
-                var layout=panel.LastLayout;
-                Require(panel.DetailsKind==k,"wrong details "+k);
-                LogLine($"Picker {k} {layout.PickerIcons[k]} details={panel.DetailsKind} description={layout.DescriptionFits} stats={layout.StatisticsFits}");
-                if(k!=factoryKinds[0]||!layout.DescriptionFits||!layout.StatisticsFits)
-                    foreach(var f in Shot("factory-detail-"+(int)k))yield return 0;
-                Require(layout.DescriptionFits&&layout.StatisticsFits,"catalogue text clipped "+k);
-                Require(layout.StatisticsText.Contains("1 delivery per hire")&&layout.StatisticsText.Contains(((int)k switch{49=>"100 rounds",51=>"25 shells",55=>"64 in reserve",_=>"14 rockets"})),"wrong ammo stats "+k);
+            }else{
+                panel.SetPickerCategory(SDLoadoutCategory.Supply);
+                foreach(var f in Wait(6))yield return 0;
+                var l=panel.LastLayout;
+                Require(l!=null&&factoryKinds.All(k=>l.PickerIcons.ContainsKey(k)),"all four picker icons");
+                var scroll=l.PickerScroll;
+                float row=factoryKinds.Average(k=>l.PickerIcons[k].center.y);
+                scroll.y=Mathf.Clamp(scroll.y+row-l.PickerGrid.center.y,l.CategoryStarts[SDLoadoutCategory.Supply],l.PickerContentHeight-l.PickerGrid.height);
+                AccessTools.Field(typeof(Dialog_SDContract),"pickerScroll").SetValue(panel,scroll);
+                foreach(var f in Wait(5))yield return 0;
+                l=panel.LastLayout;
+                LogLine($"War Table {Screen.width}x{Screen.height} scale={Prefs.UIScale} viewport={l.PickerGrid} scroll={l.PickerScroll}");
+                foreach(var f in Shot("factory-supply"))yield return 0;
+                foreach(var k in factoryKinds){
+                    // A scrollable picker can show fewer rows than the family
+                    // occupies at 720p with the larger in-game UI scale.
+                    l=panel.LastLayout;
+                    var icon=l.PickerIcons[k];
+                    if(icon.yMin<l.PickerGrid.yMin||icon.yMax+20>l.PickerGrid.yMax){
+                        scroll=l.PickerScroll;
+                        float extra=Mathf.Clamp(l.PickerGrid.height-icon.height,0,20);
+                        scroll.y=Mathf.Clamp(scroll.y+icon.center.y+extra/2-l.PickerGrid.center.y,0,l.PickerContentHeight-l.PickerGrid.height);
+                        AccessTools.Field(typeof(Dialog_SDContract),"pickerScroll").SetValue(panel,scroll);
+                        foreach(var f in Wait(4))yield return 0;
+                        l=panel.LastLayout;
+                        icon=l.PickerIcons[k];
+                    }
+                    LogLine($"Pointer area {k} {icon} within {l.PickerGrid}");
+                    Require(l.PickerGrid.Contains(icon.center),"picker cannot reach "+k);
+                    Require(panel.TryChoose(k,out var why),"pick "+k+" "+why);
+                    foreach(var f in Wait(4))yield return 0;
+                    var layout=panel.LastLayout;
+                    Require(panel.DetailsKind==k,"wrong details "+k);
+                    LogLine($"Picker {k} {layout.PickerIcons[k]} details={panel.DetailsKind} description={layout.DescriptionFits} stats={layout.StatisticsFits}");
+                    if(k!=factoryKinds[0]||!layout.DescriptionFits||!layout.StatisticsFits)
+                        foreach(var f in Shot("factory-detail-"+FactoryNumber(k)))yield return 0;
+                    Require(layout.DescriptionFits&&layout.StatisticsFits,"catalogue text clipped "+k);
+                    Require(layout.StatisticsText.Contains("1 delivery per hire")&&layout.StatisticsText.Contains((FactoryNumber(k) switch{49=>"100 rounds",51=>"25 shells",55=>"64 in reserve",_=>"14 rockets"})),"wrong ammo stats "+k);
+                }
             }
-            Require(panel.SelectedKinds.SequenceEqual(factoryKinds),"four different slots retained");
+            Require(panel.SelectedKinds.SequenceEqual(kinds),"selected slots retained");
             panel.BackToCards();
-            foreach(var f in Shot("factory-contract"))yield return 0;
-            Require(panel.Session.TryPreview(0,out int quote,out int balance,out string error)&&quote==11000&&balance==before,"checkout "+error);
+            foreach(var f in Shot(kinds==factoryKinds?"factory-contract":"native-contract"))yield return 0;
+            Require(panel.Session.TryPreview(0,out int quote,out int balance,out string error)&&quote==price&&balance==before,"checkout "+error);
             Require(panel.PayReady(0,out error),"pay "+error);
             var paid=SDService.Registry.Queued(buyer).Single();
-            Require(paid.paidValue==quote&&before-Available()==quote&&paid.loadout.SequenceEqual(factoryKinds),"actual payment "+paid.paidValue);
+            Require(paid.paidValue==quote&&before-Available()==quote&&paid.loadout.SequenceEqual(kinds),"actual payment "+paid.paidValue);
             LogLine($"Paid contract {paid.id} at {terminal.Position} for {buyer.ThingID} at {buyer.Position}. Silver {before} -> {Available()}");
             panel.Close();
             buyer.drafter.Drafted=true;
@@ -191,7 +215,7 @@ namespace RetrofitProof {
                 Require(suit!=null&&suit.Spawned&&suit.Map==map&&suit.Position==c.requested&&suit.AllPawnsAboard.Count==0,"landed hull "+k);
                 var tank=Tank(suit);
                 LogLine($"Name {suit.Name} label {suit.Label} short {suit.LabelShort}");
-                Require(Meter(suit,"factoryId")== (int)k&&!((bool)Get(tank,"rearm"))&&!((bool)Get(tank,"steel")),"factory state "+k);
+                Require(Meter(suit,"factoryId")== FactoryNumber(k)&&!((bool)Get(tank,"rearm"))&&!((bool)Get(tank,"steel")),"factory state "+k);
                 Require(Meter(suit,"rightGun")==0&&Meter(suit,"leftPod")==0,"no hidden factory magazines "+k);
                 Require(Meter(suit,"flakSpare")== (i==3?64:0),"reserve shells "+k);
                 for(int side=0;side<2;side++){
@@ -203,9 +227,14 @@ namespace RetrofitProof {
                         "correct magazine "+k+" side "+side);
                 }
                 Colors(Scheme(suit),chassis[i],-1,accent[i],-1,-1,-1,-1);
+                Require(ExosuitAPI.TryGetConfiguration(suit,out var config)&&config.FactoryId==factoryIds[i]&&
+                    config.RightArm==arms[i,0]&&config.LeftArm==arms[i,1]&&config.Roof=="Empty"&&config.Armor=="None"&&
+                    !config.Steel&&!config.Chemfuel&&!config.Rearm&&config.Chassis==chassis[i]&&config.Accent==accent[i]&&
+                    config.LeftColor==chassis[i]&&config.RightAccent==accent[i],"extension model snapshot "+k);
+                ExosuitAPI.RefreshVisualState(Driver(suit));
                 PaintFrame(suit);
                 var pose=Get(Driver(suit),"Pose");
-                Require((int)Get(pose,"FactoryId")== (int)k&&((ArmWeapon[])Get(pose,"Kits")).SequenceEqual(new[]{arms[i,0],arms[i,1]}),
+                Require((int)Get(pose,"FactoryId")== FactoryNumber(k)&&((ArmWeapon[])Get(pose,"Kits")).SequenceEqual(new[]{arms[i,0],arms[i,1]}),
                     "rendered factory loadout "+k);
                 Require(!SDService.Registry.TryReserve(hire.owner,hire,k,out _)&&!SDSequencer.CanQueue(hire.owner,hire,k,out _),"spent "+k);
                 Require(!SDService.Registry.CommitRelease(hire.owner,hire,k,c.beacon,c.heading,out var replay,out _)&&replay==null,"no replay "+k);
@@ -226,11 +255,12 @@ namespace RetrofitProof {
         static IEnumerable<int> FactoryCalls(){
             manual=true;
             Find.TickManager.CurTimeSpeed=TimeSpeed.Normal;
-            bool resume=mode=="factoryresume",landed=mode=="factorylanded",direct=mode=="factorydirect";
+            bool resume=mode is "factoryresume" or "factorymigration",landed=mode=="factorylanded",direct=mode=="factorydirect";
+            bool queued=mode=="factoryqueue",flight=mode=="factoryflight";
             var reg=SDService.Registry;
             CloseRangeLog();
             FactoryCatalogue();
-            if(!resume&&!landed){
+            if(!resume&&!landed&&!queued&&!flight){
                 Require(Fleet().Count==0,"empty range");
                 foreach(var f in Step(12))yield return 0;
                 foreach(var f in BuyFactoryContract())yield return 0;
@@ -238,7 +268,7 @@ namespace RetrofitProof {
             var hire=reg.contracts.Single(h=>h.loadout!=null&&h.loadout.SequenceEqual(factoryKinds));
             var caller=hire.owner;
             IntVec3 mid;
-            if(!resume&&!landed){
+            if(!resume&&!landed&&!queued&&!flight){
                 if(caller.Position.Roofed(map)){
                     var outside=GenRadial.RadialCellsAround(caller.Position,22,true).First(p=>p.InBounds(map)&&p.Standable(map)&&
                         !p.Roofed(map)&&!p.Fogged(map)&&caller.CanReach(p,PathEndMode.OnCell,Danger.Some));
@@ -289,8 +319,25 @@ namespace RetrofitProof {
                 }
             }else{
                 var saved=FactoryRecords(hire);
-                Require(saved.Length==4,"four saved calls");
+                Require(saved.Length==(queued?1:4),"saved call count "+saved.Length);
                 mid=saved[0].requested+new IntVec3(9,0,0);
+                if(queued){
+                    var head=SDSequencer.Inspect(caller);var job=caller.CurJob;
+                    Require(head.Count==3&&head.Kind==factoryKinds[1]&&head.ContractId==hire.id&&hire.reservation&&
+                        hire.preparedKind==head.Kind&&job?.def.defName=="SD_EnterCode"&&job.count==hire.id&&
+                        job.targetB.Cell.x==(int)head.Kind&&SDSequencer.OwnsHoldJob(caller,job),"restored code, queue and hold job");
+                    Require(saved[0].kind==factoryKinds[0],"first signal");
+                    LogLine($"Restored {head.Count} orders, active {head.Kind} at {head.EntryElapsed}/{head.EntryTicks}, job {job.targetB}.");
+                    Save();
+                    foreach(var f in Step(3800,()=>SDSequencer.Inspect(caller).Count==0,8))yield return 0;
+                    var list=FactoryRecords(hire);
+                    Require(list.Length==4&&list.Select(c=>c.committedTick).Distinct().Count()==4,"resumed queue "+list.Length);
+                }
+                if(flight){
+                    Require(saved.All(c=>c.phase==CallPhase.Flight),"four active thrown beacons");
+                    Save();
+                    foreach(var f in Step(620,()=>saved.All(c=>c.phase==CallPhase.Effect&&Tick-c.startTick>=63),4))yield return 0;
+                }
             }
             var calls=FactoryRecords(hire);
             Require(reg.Active(caller)==hire&&hire.paidValue==11000&&hire.state==ContractState.Operational,"retained contract");
@@ -301,7 +348,7 @@ namespace RetrofitProof {
                 Require(c.map==map&&c.requested==FactoryCell(mid,i)&&hire.sentryReadyTicks[c.kind]==c.committedTick,"stock and target "+c.kind);
             }
             CloseRangeLog();
-            if(!landed&&!direct){
+            if(!landed&&!direct&&!queued){
                 Require(Fleet().Count==0,"no early arrival");
                 foreach(var c in calls){
                     Require(c.phase==CallPhase.Effect&&c.emissionCursor==1&&Tick-c.startTick>=60&&Tick-c.startTick<144&&
@@ -310,7 +357,7 @@ namespace RetrofitProof {
                     Require(state.Phase==SDStratagemPhase.Inbound&&state.CallId==c.id,"inbound indicator "+c.kind+" "+state.Phase);
                 }
                 FactoryStock(hire,4);
-                if(!resume)Save();
+                if(!resume&&!flight)Save();
                 foreach(var f in Step(100,()=>calls.Max(c=>Tick-c.startTick)>=122,2))yield return 0;
                 var centers=calls.Select(c=>(Vector3)Call("FlightAt",c,(float)(Tick-c.startTick),Vector3.zero,0f)).ToArray();
                 var center=centers.Aggregate(Vector3.zero,(a,b)=>a+b)/centers.Length;

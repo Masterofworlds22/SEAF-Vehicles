@@ -191,7 +191,7 @@ namespace RetrofitProof {
         }
         static IEnumerable<int> SeatTrial(string name,bool dry=false){
             clip=name;
-            target=mode=="factorycombat"?At(5,-4).ToVector3Shifted():At(6,-1).ToVector3Shifted();
+            target=FactoryPilot?At(5,-4).ToVector3Shifted():At(6,-1).ToVector3Shifted();
             operatorPawn.drafter.Drafted=true;
             Require(v.TryAddPawn(operatorPawn,v.GetHandler("pilot")),"seat "+clip);
             v.ignition.Drafted=true;
@@ -202,7 +202,7 @@ namespace RetrofitProof {
             Pilot();
             foreach(var f in Step(118,null,4))yield return 0;
             Require(Piloting&&v.Drafted&&v.AllPawnsAboard.Contains(operatorPawn),"lost pilot "+clip);
-            if(mode=="factorycombat"){
+            if(FactoryPilot){
                 var pointer=UI.MapToUIPosition(target);
                 var info=Get(Driver(v),"Input");
                 LogLine($"Aim pointer={pointer} onMap={Call("PointerOnMap",pointer)} live={Is("LiveInput")} target={target} targeted={Get(info,"Targeted")} heading={Heading()} canSee={GenSight.LineOfSight(site,target.ToIntVec3(),map,true)}");

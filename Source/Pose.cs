@@ -62,13 +62,12 @@ namespace Patriot.Walker
             center.Z=Mix(targetHeight,bind[0].Z+filtered,.55f);
             // The firing arm sends the chassis backward over the planted
             // shoes. Feed the lean into the existing joint and reach solver.
-            int right=Kits[0] switch{
-                ArmWeapon.AntiTank=>Arms[0].frame.Recoil,
-                ArmWeapon.Lumberer when Arms[0].Factory.Shot<=64=>Arms[0].Factory.Shot,
+            int Recoil(int hand)=>Kits[hand] switch{
+                ArmWeapon.AntiTank=>Arms[hand].frame.Recoil,
+                ArmWeapon.Lumberer when Arms[hand].Factory.Shot<=64=>Arms[hand].Factory.Shot,
                 _=>0
             };
-            int left=Kits[1]==ArmWeapon.AntiTank?Arms[1].frame.Recoil:0;
-            rig.Brace(right,left,out var setback,out var shock);
+            rig.Brace(Recoil(0),Recoil(1),out var setback,out var shock);
             center+=Rot(setback,Yaw(Body));
             float block=HasShield?GuardCompression():0;
             var pitch=Q.CreateFromAxisAngle(V.UnitX,(Cabin.Pitch+1.17f*block)*Rad);

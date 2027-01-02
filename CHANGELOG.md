@@ -1,5 +1,12 @@
 # SEAF Vehicles version history
 
+## 0.1.21.13 · Interchangeable factory arms and ship compatibility
+
+- Keep the Patriot at SD slot 45. Assign the Emancipator, Lumberer and Breakthrough to 20001, 20002 and 20003. Keep model IDs, codes, art, loadouts, paint, prices and one-use charges intact.
+- Check the ship roster and loaded definitions before resuming existing calls. Migrate identifiable 0.1.21.12 contracts, queued orders, SD code-entry jobs and inbound calls in memory. Refuse ambiguous ownership and retain the ship's named attacks.
+- Allow any chassis with Rearm to fit a Lumberer cannon, flamethrower, flak cannon or shield on either arm. Keep magazines, fuel, reserve shells, active reloads and controls separate. Two shields share a bash recovery and intercept a hit once.
+- Expose model lookup, a read-only loadout and paint snapshot, and paused appearance refresh for optional renderers.
+
 ## 0.1.21.12 · Factory exosuit stratagems
 
 - Added the EXO-49 Emancipator, EXO-51 Lumberer and EXO-55 Breakthrough in **Supply** beside the Patriot. Each has its own code, icons, purchase and single use per hire.

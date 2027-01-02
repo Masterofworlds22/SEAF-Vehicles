@@ -102,14 +102,14 @@ namespace Patriot {
         }
         static bool CanPull(int arm) {
             var turret=arm==0?input.Gun:input.Pod;
-            if(input.Kind(arm)==ArmWeapon.Shield)return BashReady(unit);
-            return unit.Fire.orders.FactoryReady(input.Kind(arm),Now)&&unit.Fire.orders.Cannons[arm].Ready(input.Kind(arm),Now,2)&&!Winding(arm)&&Playing&&Launcher.Seated&&input.Working(arm)&&!turret.TurretDisabled&&!turret.queuedToFire&&permits[arm]==0&&Locked(unit,arm)&&turret.HasAmmo&&turret.IsManned&&
+            if(input.Kind(arm)==ArmWeapon.Shield)return BashReady(unit,arm);
+            return unit.Fire.orders.FactoryReady(input.Kind(arm),arm,Now)&&unit.Fire.orders.Cannons[arm].Ready(input.Kind(arm),Now,2)&&!Winding(arm)&&Playing&&Launcher.Seated&&input.Working(arm)&&!turret.TurretDisabled&&!turret.queuedToFire&&permits[arm]==0&&Locked(unit,arm)&&turret.HasAmmo&&turret.IsManned&&
                 turret.ReadyToFire&&!turret.OnCooldown&&!SupportBusy;
         }
         static bool Pull(int arm){
             if(!CanPull(arm))return false;
             RelinquishAuto(unit,keepAim:true);
-            if(input.Kind(arm)==ArmWeapon.Shield)return BeginBash(unit);
+            if(input.Kind(arm)==ArmWeapon.Shield)return BeginBash(unit,arm);
             if(input.Kind(arm) is ArmWeapon.Flak or ArmWeapon.Torch)return FireFactory(unit,arm);
             if(input.Kind(arm)==ArmWeapon.GatlingLaser)return PulseArm(unit,arm);
             if(input.Kind(arm)==ArmWeapon.Gun&&RequestSpin(arm))return true;

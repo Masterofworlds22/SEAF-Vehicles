@@ -160,6 +160,8 @@ namespace Patriot {
                 permits[i]=0;pending[i]=-1;
                 held[i]=false;ReleaseGun(i,true);
             }
+            d.armJets[i]?.Close();
+            d.Fire.orders.ResetFactoryMotion(i);
             d.Fire.arms[i]=new ArmAction();
             d.Cab.heat[i]=default;
             var comp=a.Vehicle.CompVehicleTurrets;

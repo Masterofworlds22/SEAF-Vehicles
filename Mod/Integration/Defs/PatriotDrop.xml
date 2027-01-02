@@ -20,7 +20,7 @@
   <SuperDestroyer.StratagemDef>
     <defName>SEAF_EXO49_Deployment</defName>
     <label>EXO-49 Emancipator Exosuit</label>
-    <kind>49</kind>
+    <kind>20001</kind>
     <inclusionCost>2500</inclusionCost>
     <category>Vehicles</category>
     <role>Two twin autocannons alternate barrels on each arm for sustained explosive fire.</role>
@@ -37,7 +37,7 @@
   <SuperDestroyer.StratagemDef>
     <defName>SEAF_EXO51_Deployment</defName>
     <label>EXO-51 Lumberer Exosuit</label>
-    <kind>51</kind>
+    <kind>20002</kind>
     <inclusionCost>2500</inclusionCost>
     <category>Vehicles</category>
     <role>A right-arm anti-tank cannon cracks heavy armor. A left-arm flamethrower clears close threats.</role>
@@ -54,7 +54,7 @@
   <SuperDestroyer.StratagemDef>
     <defName>SEAF_EXO55_Deployment</defName>
     <label>EXO-55 Breakthrough Exosuit</label>
-    <kind>55</kind>
+    <kind>20003</kind>
     <inclusionCost>2500</inclusionCost>
     <category>Vehicles</category>
     <role>A six-shot flak cannon tears through close formations. The left shield guards the cockpit and strikes enemies in front of the suit.</role>

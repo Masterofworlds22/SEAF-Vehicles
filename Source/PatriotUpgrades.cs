@@ -311,7 +311,7 @@ namespace Patriot {
                 reading=fuel.Installed(left?1:0) switch{
                     ArmWeapon.Empty=>"No weapon",
                     ArmWeapon.Shield=>"Ballistic shield",
-                    ArmWeapon.Flak=>$"Loaded  {turret.shellCount} / 6    Reserve  {fuel.flakSpare}",
+                    ArmWeapon.Flak=>$"Loaded  {turret.shellCount} / 6    Reserve  {fuel.FlakSpare(left?1:0)}",
                     ArmWeapon.Torch=>$"Fuel  {turret.shellCount} / 500",
                     ArmWeapon.GatlingLaser=>turret.shellCount>0?$"Heat  {CannonState.Limit-turret.shellCount} / {CannonState.Limit}":"Cooling",
                     _=>$"Ammo  {turret.shellCount:N0} / {turret.def.magazineCapacity:N0}"

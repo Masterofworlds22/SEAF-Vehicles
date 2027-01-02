@@ -51,7 +51,7 @@ namespace Patriot {
             return Launcher.Ready(kind,out var reason)?null:reason??"Stratagem unavailable.";
         }
         static string BeaconHelp(StratagemKind kind)=>PatriotCall.Is(kind)?
-            Exosuits.Name((int)kind)+". One delivery per hire. Throwing the beacon spends the charge. Crushes everything in the 3 × 3 landing zone, including friendlies. Right-click to cancel.":
+            Exosuits.Name(VehicleStratagems.Model(kind))+". One delivery per hire. Throwing the beacon spends the charge. Crushes everything in the 3 × 3 landing zone, including friendlies. Right-click to cancel.":
             SDCommands.ShortLabel(kind)+". Left-click a cell to queue this call. Right-click to cancel targeting.";
         // Match the stock readout on SD's on-foot buttons. The mounted EXO
         // call also has a single, non-replenishing charge per contract.

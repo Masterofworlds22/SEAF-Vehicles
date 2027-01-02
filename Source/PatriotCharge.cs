@@ -12,7 +12,7 @@ namespace Patriot {
     // cleanup and save/load, even for a suit that has since been destroyed.
     [HarmonyPatch(typeof(SDService),nameof(SDService.UsesStoredCooldown))]
     static class PatriotCharge {
-        internal static string SpentReason(K kind)=>Exosuits.Name((int)kind)+" has already been delivered for this hire.";
+        internal static string SpentReason(K kind)=>Exosuits.Name(VehicleStratagems.Model(kind))+" has already been delivered for this hire.";
         internal static bool Spent(ContractRecord contract,K kind)=>
             contract?.sentryReadyTicks?.ContainsKey(kind)==true;
         internal static string Stock(ContractRecord contract,K kind)=>Spent(contract,kind)?"0/1":"1/1";
@@ -46,7 +46,7 @@ namespace Patriot {
     static class PatriotTerms {
         static void Postfix(StratagemDef __0,ref string __result){
             if(!PatriotCall.Is(__0.kind))return;
-            string load=(int)__0.kind switch{
+            string load=VehicleStratagems.Model(__0.kind) switch{
                 49=>"100 rounds per arm",
                 51=>"25 shells, 500 flame fuel",
                 55=>"6 loaded, 64 in reserve",

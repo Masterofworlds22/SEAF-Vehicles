@@ -107,7 +107,8 @@ namespace Patriot {
                 defaultLabel="Auto "+ShortName(kind),
                 icon=WeaponIcon(kind),
                 defaultDesc="Allow the pilot to fire the "+WeaponName(kind)+" at visible hostiles."+
-                    (rocket?" Holds fire near friendlies. Explosive rounds can still miss.":"")+
+                    (kind==ArmWeapon.Flak?" Holds fire near friendlies. Fragments can hit beyond the target.":
+                     rocket?" Holds fire near friendlies. Explosive rounds can still miss.":"")+
                     "\n\nRequires a drafted suit. Pilot mode and manual aim take priority. Cancel aim to resume automatic fire.",
                 isActive=()=>options.Automatic(kind),
                 toggleAction=()=>{
@@ -197,7 +198,7 @@ namespace Patriot {
                 if(!AutomaticSocket(d,i)||mount.queuedToFire||!mount.ReadyToFire||mount.OnCooldown||
                    !f.orders.Cannons[i].Ready(a.Kind(i),Now,2))continue;
                 if(a.Kind(i)==ArmWeapon.Flak){
-                    if(f.orders.FactoryReady(a.Kind(i),Now)&&ClearShot(d,i))FireFactory(d,i);
+                    if(f.orders.FactoryReady(a.Kind(i),i,Now)&&ClearShot(d,i))FireFactory(d,i);
                     continue;
                 }
                 if(a.Kind(i)==ArmWeapon.GatlingLaser){

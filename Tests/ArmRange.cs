@@ -59,7 +59,8 @@ namespace RetrofitProof {
             Require(Kit(v,hand)==prior,"changed before paid job "+kind);
             foreach(var f in Labor(v,node))yield return 0;
             VerifyPrice(value,node.key);
-            Profile(hand,kind,kind==ArmWeapon.GatlingLaser?75:0);
+            if(socketOptions.Contains(kind))SocketCount(hand,kind,0);
+            else Profile(hand,kind,kind==ArmWeapon.GatlingLaser?75:0);
             foreach(var f in Shot("fitted-"+kind))yield return 0;
         }
         static bool autoTrial;

@@ -93,7 +93,8 @@ def source_files():
 
 
 def probe_files():
-    return [ROOT / "Tests" / name for name in ("Probe.cs", "PlateChecks.cs", "ArmorBattles.cs", "ArmTrials.cs", "ArmRange.cs", "PaintChecks.cs", "FactoryCalls.cs", "FactoryCombat.cs")]
+    return [ROOT / "Tests" / name for name in ("Probe.cs", "PlateChecks.cs", "ArmorBattles.cs", "ArmTrials.cs", "ArmRange.cs", "PaintChecks.cs", "FactoryCalls.cs", "FactoryCombat.cs",
+        "SocketTrials.cs", "NativeStratagems.cs", "RegistryChecks.cs", "ShipScenarios.cs")]
 
 
 def compile_backend(csc, backend, sources, refs, verify, probe):

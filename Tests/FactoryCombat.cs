@@ -29,9 +29,9 @@ namespace RetrofitProof {
         static void FactoryShard(Thing __0){if(record&&__0.def.defName=="SEAF_EXO45_FlakShard")shards++;}
         static VehiclePawn Variant(int id)=>Fleet().Single(s=>Meter(s,"factoryId")==id);
         static float Heading()=>(float)Get(Get(Driver(v),"Pose"),"<ModelHeading>k__BackingField");
-        static void CheckGuard(){
+        static void CheckGuard(int hand=1){
             var hull=v.statHandler.GetComponent("Hull");
-            var shield=Mount(v,1);
+            var shield=Mount(v,hand);
             float before=shield.Health,core=hull.Health;
             void Attack(float angle){
                 var dinfo=new DamageInfo(DamageDefOf.Bullet,50f,500f,Mathf.Repeat(angle,360),weapon:Def("Gun_AssaultRifle"));
@@ -80,7 +80,7 @@ namespace RetrofitProof {
         }
         static void CheckFlakLanes(){
             var fire=Get(Driver(v),"Fire");
-            bool Lane(Vector3 from,Vector3 to)=>(bool)Call("ClearFlak",fire,from,to);
+            bool Lane(Vector3 from,Vector3 to)=>(bool)Call("ClearFlak",fire,from,to,0);
             var mid=GenRadial.RadialCellsAround(map.Center,40,true).First(c=>{
                 var last=c+new IntVec3(40,0,0);
                 var near=c+new IntVec3(22,0,-3);
@@ -189,6 +189,104 @@ namespace RetrofitProof {
                 Require(Scheme(v).Equals(original),"refit changed colors");
                 LogLine($"Restored {id} factory sockets, conserved ammunition and hauled actual service loads.");
             }
+        }
+        static bool FactoryPilot=>mode is "factorycombat" or "factorymirror";
+        // Start with the four real, hauler-supplied conversions from SocketTrial.
+        static IEnumerable<int> MirrorCombat(){
+            manual=true;CloseRangeLog();
+            Find.TickManager.CurTimeSpeed=TimeSpeed.Normal;
+            foreach(var f in Step(12))yield return 0;
+            operatorPawn=map.mapPawns.FreeColonistsSpawned.First(p=>p is not VehiclePawn&&(bool)Call("Fit",p)&&
+                Variant(45).GetHandler("pilot").CanOperateRole(p));
+            foreach(int id in new[]{49,51,55,45}){
+                v=Variant(id);site=v.Position;
+                Focus(At(1,-1),7.95f);
+                foreach(var f in SeatTrial("refit-"+id))yield return 0;
+                LogLine($"Converted EXO-{id} R={Kit(v,0)} L={Kit(v,1)} {Rounds(0)}/{Rounds(1)}");
+                Require(ExosuitAPI.TryGetConfiguration(v,out var cfg)&&cfg.FactoryId==id&&cfg.Rearm&&
+                    cfg.RightArm==Kit(v,0)&&cfg.LeftArm==Kit(v,1),"configuration after refit");
+                var pose=Get(Driver(v),"Pose");
+                ExosuitAPI.RefreshVisualState(Driver(v));
+                Require(((ArmWeapon[])Get(pose,"Kits")).SequenceEqual(new[]{cfg.RightArm,cfg.LeftArm}),"mirrored kits");
+                foreach(var f in Shot("sockets-"+id))yield return 0;
+                if(id==49){
+                    SocketCount(0,ArmWeapon.Lumberer,2);SocketCount(1,ArmWeapon.Lumberer,3);
+                    Hold(1,true);
+                    foreach(var f in Step(40,()=>Rounds(1)==2,1))yield return 0;
+                    Hold(1,false);
+                    foreach(var f in Shot("left-cannon"))yield return 0;
+                    foreach(var f in Step(175))yield return 0;
+                    Require(Rounds(0)==2&&Rounds(1)==2&&fires[1]==1&&impacts[1]==1,"independent left cannon");
+                    Hold(0,true);
+                    foreach(var f in Step(40,()=>Rounds(0)==1,1))yield return 0;
+                    Hold(0,false);
+                    foreach(var f in Step(85))yield return 0;
+                    Require(Rounds(0)==1&&Rounds(1)==2&&fires[0]==1&&impacts[0]==1,"independent right cannon");
+                }else if(id==51){
+                    SocketCount(0,ArmWeapon.Torch,20);SocketCount(1,ArmWeapon.Torch,500);
+                    Hold(0,true);Hold(1,true);
+                    foreach(var f in Step(40,null,2))yield return 0;
+                    foreach(var f in Shot("dual-torch"))yield return 0;
+                    Hold(0,false);Hold(1,false);
+                    foreach(var f in Step(65))yield return 0;
+                    Require(streams>=8&&deposits>0&&Rounds(0)<20&&Rounds(1)<500&&
+                        Rounds(0)+Rounds(1)==520-streams,"independent torch fuel");
+                }else{
+                    foreach(var f in Step(280))yield return 0;
+                    int left=id==55?4:3;
+                    SocketReserves(id==55?64:2,0);
+                    SocketCount(1,ArmWeapon.Flak,left);
+                    if(id==45)CheckGuard(0);
+                    int prior=shards;
+                    Hold(1,true);
+                    foreach(var f in Step(48,()=>Rounds(1)==left-1,1))yield return 0;
+                    Hold(1,false);
+                    foreach(var f in Shot("left-flak-"+id))yield return 0;
+                    foreach(var f in Step(58))yield return 0;
+                    Require(Rounds(1)==left-1&&shards>prior,"independent left fan");
+                    if(id==55){
+                        SocketCount(0,ArmWeapon.Flak,6);
+                        DamageSocket(v,1);
+                        foreach(var f in Step(12))yield return 0;
+                        Hold(0,true);Hold(1,true);
+                        foreach(var f in Step(35,()=>Rounds(0)<6,1))yield return 0;
+                        Hold(0,false);Hold(1,false);
+                        Require(Rounds(0)==5&&Rounds(1)==left-1&&Pod(v).ComponentDisabled,"right survives broken left");
+                    }else{
+                        target=At(0,-5).ToVector3Shifted();
+                        foreach(var f in Step(116))yield return 0;
+                        Hold(0,true);Hold(0,false);
+                        Require(Meter(v,"bashStart")>=0&&Meter(v,"bashHand")==0,"right bash");
+                        foreach(var f in Step(68,null,2))yield return 0;
+                        foreach(var f in Shot("right-bash"))yield return 0;
+                        Require((bool)Get(Tank(v),"contacted"),"right shield contact tick");
+                        foreach(var f in Step(92))yield return 0;
+                    }
+                }
+                Require(failure==null&&dials.All(x=>x>0),"pilot gauges "+failure);
+                LogLine($"EXO-{id} fired R/L={fires[0]}/{fires[1]} remaining={Rounds(0)}/{Rounds(1)} gauges={dials[0]}/{dials[1]} streams={streams} shards={shards}");
+                record=false;
+                foreach(var f in ParkTrial())yield return 0;
+            }
+            ChooseSocket(1,ArmWeapon.Rockets,ArmWeapon.Shield);
+            foreach(var f in SeatTrial("twin-shields",true))yield return 0;
+            foreach(var f in Shot("dual-shield"))yield return 0;
+            var hull=v.statHandler.GetComponent("Hull");
+            foreach(float angle in new[]{-20f,20f}){
+                int side=angle>0?0:1;
+                float right=Mount(v,0).Health,left=Mount(v,1).Health;
+                var hit=new DamageInfo(DamageDefOf.Bullet,50,500,Mathf.Repeat(Heading()+180+angle,360),weapon:Def("Gun_AssaultRifle"));
+                Equal((float)Call("Guard",hull,hit,50f),10f,"single frontal reduction");
+                Equal(right-Mount(v,0).Health,side==0?40:0,"right share");
+                Equal(left-Mount(v,1).Health,side==1?40:0,"left share");
+            }
+            Hold(1,true);Hold(1,false);Hold(0,true);Hold(0,false);
+            Require(Meter(v,"bashStart")>=0&&Meter(v,"bashHand")==1,"two shields share one bash");
+            foreach(var f in Step(140))yield return 0;
+            Require(failure==null&&dials.All(x=>x>0),"twin shield HUD "+failure);
+            LogLine("Dual shield frontal hits charged one plate each. Shared bash and both gauges verified.");
+            record=false;
+            foreach(var f in ParkTrial())yield return 0;
         }
         static IEnumerable<int> FactoryCombat(){
             manual=true;CloseRangeLog();

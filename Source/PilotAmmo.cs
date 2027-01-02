@@ -67,7 +67,7 @@ namespace Patriot {
                 Color.Lerp(hot,new Color(1f,.105f,.065f,1),(u-.64f)/.36f);
         }
         static int Instrument(int hand)=>input.Kind(hand)==ArmWeapon.Shield?
-            Mathf.CeilToInt(100f*input.Vehicle.statHandler.GetComponent("ArmLeft").HealthPercent):
+            Mathf.CeilToInt(100f*input.Vehicle.statHandler.GetComponent(hand==0?"ArmRight":"ArmLeft").HealthPercent):
             input.Kind(hand)==ArmWeapon.GatlingLaser?
             unit.Fire.orders.Cannons[hand].DisplayHeat(Now):input.Socket(hand).shellCount;
         static void Gauge(float x,float y,int arm,int count){
@@ -97,7 +97,7 @@ namespace Patriot {
             WeaponMark(icon+1,y+38,kind,GaugeShade);
             WeaponMark(icon,y+37,kind,tone);
             var number=gone?"--":Counts[Mathf.Clamp(count,0,Counts.Length-1)];
-            if(!gone&&kind==ArmWeapon.Flak)number+="+"+Counts[unit.Fire.orders.flakSpare];
+            if(!gone&&kind==ArmWeapon.Flak)number+="+"+Counts[unit.Fire.orders.FlakSpare(arm)];
             if(!gone&&kind==ArmWeapon.Shield)number+="%";
             var label=new Rect(X(x-28),Y(y+length+1),56,22);
             GUI.color=new Color(.02f,.02f,.03f,.88f);

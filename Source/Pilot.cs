@@ -125,7 +125,9 @@ namespace Patriot {
                     ArmWeapon.AntiTank or ArmWeapon.Lumberer=>"fires one anti-tank shell per press.",
                     ArmWeapon.Torch=>"sprays flame up to 10 cells. Hold to sustain.",
                     ArmWeapon.Flak=>"fires a fan of flak. The cylinder reloads from reserve when empty.",
-                    ArmWeapon.Shield=>"bashes forward. The shield automatically guards the front while occupied.",
+                    ArmWeapon.Shield=>input.Kind(1-i)==ArmWeapon.Shield?
+                        "bashes forward. Both shields share bash recovery. Only one intercepts each hit.":
+                        "bashes forward. The shield automatically guards the front while occupied.",
                     ArmWeapon.GatlingLaser=>"fires the Gatling laser. Hold to accelerate. At 75 pulses the gun cools for four seconds.",
                     _=>"fires one missile."
                 })+" ";

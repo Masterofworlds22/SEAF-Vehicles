@@ -98,10 +98,10 @@ namespace Patriot {
             int now=Now;
             foreach(var d in fleet.Values){
                 var v=d.Input.Vehicle;
-                if(d.Roof.jet==null&&d.armJet==null)continue;
+                if(d.Roof.jet==null&&d.armJets[0]==null&&d.armJets[1]==null)continue;
                 if(!v.Spawned||v.Map!=Map||v.Position.Fogged(Map)||!view.ExpandedBy(11).Contains(v.Position))continue;
                 DrawStream(d.Roof.jet,d.Pose.Roof==RoofKit.Flamer,d.Project(d.Pose.RoofTip));
-                DrawStream(d.armJet,d.Input.Kind(1)==ArmWeapon.Torch,d.Project(d.Pose.Muzzles[1]));
+                for(int i=0;i<2;i++)DrawStream(d.armJets[i],d.Input.Kind(i)==ArmWeapon.Torch&&d.Input.Working(i),d.Project(d.Pose.Muzzles[i]));
             }
             void DrawStream(JetTrail stream,bool fitted,Vector3 nozzle){
                 if(stream==null||now-stream.last>48)return;

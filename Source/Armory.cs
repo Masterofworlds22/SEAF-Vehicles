@@ -119,10 +119,10 @@ namespace Patriot {
                 ArmWeapon.Gun=>(10,"Gatling","Hold the right button to fire. The factory belt carries 1,000 rounds."),
                 ArmWeapon.Rockets=>(20,"Missiles","Left click fires one of 14 rockets."),
                 ArmWeapon.Autocannon=>(30,"Twin AC","Alternating barrels feed from 100 shells per arm. Hold the trigger for repeated fire."),
-                ArmWeapon.Lumberer=>(5,"Cannon","The factory gun carries 25 anti-tank shells. Each shot braces the suit."),
-                ArmWeapon.Torch=>(5,"Flamer","Hold to project a stream of burning fuel. The separate 500-unit tank can ignite allies and terrain."),
-                ArmWeapon.Flak=>(5,"Flak","Six shots with 64 in reserve. The pilot reloads one shell at a time when empty."),
-                ArmWeapon.Shield=>(5,"Shield","Guards the front while piloted. Left click to bash with the shield."),
+                ArmWeapon.Lumberer=>(60,"Cannon","The factory gun carries 25 anti-tank shells. Each shot braces the suit."),
+                ArmWeapon.Torch=>(70,"Flamer","Hold to project a stream of burning fuel. The separate 500-unit tank can ignite allies and terrain."),
+                ArmWeapon.Flak=>(80,"Flak","Six shots with 64 in reserve. The pilot reloads one shell at a time when empty."),
+                ArmWeapon.Shield=>(90,"Shield","Guards the front while piloted. Left click to bash with the shield."),
                 _=>throw new ArgumentOutOfRangeException()
             };
             var title=(side==0?"Right ":"Left ")+Scene.WeaponName(arm);
@@ -142,8 +142,8 @@ namespace Patriot {
                 if(n.hidden)continue;
                 // Restoring the original weapon removes the installed node.
                 // Never offer it a second time as a paid conversion.
-                if(factoryId==45&&n.key is "SEAF_RightGatling" or "SEAF_LeftMissiles")continue;
-                if(factoryId==49&&n.key is "SEAF_LeftAutocannon" or "SEAF_RightAutocannon")continue;
+                if(n.upgrades is { Count:1 }&&n.upgrades[0] is ArmFit fit&&
+                    fit.weapon==Exosuits.Arm(factoryId,fit.side))continue;
                 Add(new Fitting(n));
             }
             foreach(var options in slots.Values)options.Sort((a,b)=>a.order.CompareTo(b.order));

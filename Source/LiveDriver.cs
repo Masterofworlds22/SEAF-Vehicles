@@ -199,7 +199,7 @@ namespace Patriot
             Pose.Tick(p.x,p.z,Input.Heading,(Input.Targeted||free)?new P(t.x,t.z):null,
                 Stride.Wrap(g.TurretRotation-g.TurretRotationTargeted),Stride.Wrap(r.TurretRotation-r.TurretRotationTargeted),
                 Input.Targeted?Stride.PlateHeight:Stride.Height,Input.Moving,beacon);
-            if(Pose.FactoryId==55)Cab.shieldFacing=Mathf.Repeat(Pose.ModelHeading,360);
+            if(Input.Has(ArmWeapon.Shield))Cab.shieldFacing=Mathf.Repeat(Pose.ModelHeading,360);
             GaitSpeed.Update(Input.Vehicle,Pose);
             Steam(0,tick);Steam(1,tick);
             // Cross-check the actual ordered point against VF's current rotation
@@ -225,9 +225,7 @@ namespace Patriot
             var d=foot.World-Pose.Position;
             return Input.Center+new Vector3(d.X*Stride.Unit,0,d.Y*Stride.Unit*Stride.Depth);
         }
-        // Publish before submitting the quad. The matrix key intentionally
-        // excludes world position so a group can reuse one articulated pose.
-        bool NeedsPaint(){
+        internal void RefreshVisualState(){
             // Seats and upgrades can change while paused. Sample the vehicle
             // here before the revision shortcut, away from the raster workers.
             var tank=Input.Vehicle.CompFueledTravel as SealedTank;
@@ -248,6 +246,11 @@ namespace Patriot
             if(Pose.SetRoof(tank?.Station??RoofKit.Empty))revision++;
             var lamps=Pose.LightsFor(Scene.LampsPowered(Input.Vehicle));
             if(lamps!=Pose.Lamps){Pose.Lamps=lamps;revision++;}
+        }
+        // Publish before submitting the quad. The matrix key intentionally
+        // excludes world position so a group can reuse one articulated pose.
+        bool NeedsPaint(){
+            RefreshVisualState();
             int pixels=SpritePixels;
             if(frame?.pixels==pixels){
                 if(painted==revision)return false;

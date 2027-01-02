@@ -18,6 +18,10 @@
 !/Tests/PaintChecks.cs
 !/Tests/FactoryCalls.cs
 !/Tests/FactoryCombat.cs
+!/Tests/SocketTrials.cs
+!/Tests/NativeStratagems.cs
+!/Tests/RegistryChecks.cs
+!/Tests/ShipScenarios.cs
 !/Tools/
 /Tools/*
 !/Tools/rearm_audio.py

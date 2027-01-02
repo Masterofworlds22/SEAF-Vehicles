@@ -26,12 +26,15 @@ namespace Patriot {
         ArmWeapon right=ArmWeapon.Gun,left=ArmWeapon.Rockets;
         // VF owns the installed magazine. A detached magazine belongs to one
         // weapon on one socket. Never copy it into a second active weapon.
-        int rightGun,rightPod,leftGun,leftPod,rightFactory,leftFactory;
-        internal int factoryId=45,flakSpare;
+        int rightGun,rightPod,leftGun,leftPod;
+        internal int factoryId=45;
+        readonly int[] heavy=new int[2],fuelCells=new int[2],flak=new int[2];
         internal readonly CannonState[] Cannons={new(),new()};
         internal ArmWeapon Installed(int side)=>side==0?right:left;
         ref int Stowed(int side,ArmWeapon weapon){
-            if(weapon>=ArmWeapon.Lumberer)return ref (side==0?ref rightFactory:ref leftFactory);
+            if(weapon==ArmWeapon.Lumberer)return ref heavy[side];
+            if(weapon==ArmWeapon.Torch)return ref fuelCells[side];
+            if(weapon==ArmWeapon.Flak)return ref flak[side];
             if(weapon==ArmWeapon.Autocannon)return ref Cannons[side].Autocannon;
             if(weapon==ArmWeapon.AntiTank)return ref Cannons[side].AntiTank;
             if(side==0)return ref (weapon==ArmWeapon.Gun?ref rightGun:ref rightPod);
@@ -57,9 +60,16 @@ namespace Patriot {
                 Array.Clear(remainingShots);Array.Clear(shotDelay);
             }
             Scribe_Values.Look(ref factoryId,"seafFactoryId",45);
-            Scribe_Values.Look(ref flakSpare,"seafFlakSpare");
-            Scribe_Values.Look(ref rightFactory,"seafFactoryRightReserve");
-            Scribe_Values.Look(ref leftFactory,"seafFactoryLeftReserve");
+            for(int i=0;i<2;i++){
+                // .12 parked only the factory weapon on each side. Retain its
+                // original save key and keep every other load strictly separate.
+                var stock=Exosuits.Arm(factoryId,i);
+                string hand=i==0?"Right":"Left";
+                string Key(ArmWeapon w)=>stock==w?"seafFactory"+hand+"Reserve":"seafParked"+hand+w;
+                Scribe_Values.Look(ref heavy[i],Key(ArmWeapon.Lumberer));
+                Scribe_Values.Look(ref fuelCells[i],Key(ArmWeapon.Torch));
+                Scribe_Values.Look(ref flak[i],Key(ArmWeapon.Flak));
+            }
             ExposeFactory();
             Scribe_Values.Look(ref right,"seafRightArm",ArmWeapon.Gun);
             Scribe_Values.Look(ref left,"seafLeftArm",ArmWeapon.Rockets);
@@ -84,12 +94,11 @@ namespace Patriot {
                 FitWeapon(i,w,true);
                 if(w!=ArmWeapon.Shield)t.shellCount=t.def.magazineCapacity;
             }
-            if(id==55)flakSpare=64;
+            if(id==55)FlakSpare(0)=FlakReserve;
         }
         internal void FitWeapon(int side,ArmWeapon next,bool loading){
             if((uint)side>1||next>ArmWeapon.Shield)throw new ArgumentOutOfRangeException();
             var original=Exosuits.Arm(factoryId,side);
-            if(next>=ArmWeapon.Lumberer&&next!=original)throw new InvalidOperationException("This arm belongs to a different factory assembly.");
             // On load VF replays prerequisites and children in arbitrary order.
             if(!loading&&next!=original&&!rearm)return;
             var current=Installed(side);
@@ -99,8 +108,9 @@ namespace Patriot {
             bool change=current!=next;
             if(change){
                 if(!loading)Scene.DisarmSocket(Vehicle,mount,side);
-                if(current is not (ArmWeapon.Empty or ArmWeapon.GatlingLaser))Stowed(side,current)=mount.shellCount;
+                if(current is not (ArmWeapon.Empty or ArmWeapon.GatlingLaser or ArmWeapon.Shield))Stowed(side,current)=mount.shellCount;
                 Cannons[side].ResetMotion();
+                ResetFactoryMotion(side);
                 if(side==0)right=next;else left=next;
             }
             // Keep a valid inert VF entry for a blank. Losing the key would
@@ -141,6 +151,7 @@ namespace Patriot {
                 d.Fire.arms[side]=new ArmAction();
                 d.Cab.heat[side]=default;
                 d.ClearKick(side);
+                d.armJets[side]?.Close();
             }
             var comp=v.CompVehicleTurrets;
             var queue=NativeQueue(comp);

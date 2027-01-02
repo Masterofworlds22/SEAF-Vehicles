@@ -112,7 +112,7 @@ namespace RetrofitProof {
                 yield return 0;
             }
         }
-        static bool Hide()=>mode=="ui"||HangarTest||mode.StartsWith("factory");
+        static bool Hide()=>mode=="ui"||HangarTest||mode.StartsWith("factory")||mode.StartsWith("shipgroup");
         static object Get(object obj,string name)=>AccessTools.Field(obj.GetType(),name).GetValue(obj);
         static object Driver(VehiclePawn v)=>((System.Collections.IDictionary)AccessTools.Field(Scene,"fleet").GetValue(null))[v];
         static (object frame,byte[] bytes) Paint(VehiclePawn v,int mask,int pixels){
@@ -237,7 +237,7 @@ const string Reload="SEAF_RearmPatriot";
             h.Patch(AccessTools.Method(Scene,"Fired"),postfix:P(ArmTrial?nameof(TrialLaunch):nameof(Arm)));
             h.Patch(AccessTools.Method(Scene,"Impact"),prefix:P(nameof(OnHit)));
             h.Patch(AccessTools.Method(Scene,"Gauge"),prefix:P(nameof(ReadGauge)));
-            if(mode=="factorycombat")FactoryHooks(h);
+            if(FactoryPilot)FactoryHooks(h);
             if(ArmTrial)ArmHooks(h);
             else h.Patch(AccessTools.Method(Scene,"Cartridge"),prefix:P(nameof(ReadIcon)));
         }
@@ -319,7 +319,7 @@ const string Reload="SEAF_RearmPatriot";
             if(!ReferenceEquals(active,t))Fault("unscoped "+__0+" socket="+i);
             bool gun=Kit(v,i)==ArmWeapon.Gun;
             if(Kit(v,i)==ArmWeapon.Empty||Mount(v,i).Health<=0||t.ComponentDisabled)Fault("disabled fired");
-            if(mode!="factorycombat"&&__0.def.defName!=(gun?"SEAF_EXO45_Round":"SEAF_EXO45_Rocket"))Fault("wrong round "+__0.def+" on "+i);
+            if(!FactoryPilot&&__0.def.defName!=(gun?"SEAF_EXO45_Round":"SEAF_EXO45_Rocket"))Fault("wrong round "+__0.def+" on "+i);
             var pos=(Vector3)Call("ExitFor",v,i,Vector3.zero);
             var opposite=(Vector3)Call("ExitFor",v,1-i,Vector3.zero);
             if((pos-__4).sqrMagnitude>.00001f||(opposite-__4).sqrMagnitude<.20f)Fault("projectile exit "+i+" ground="+__4+" native="+pos+" other="+opposite);
@@ -1126,7 +1126,8 @@ const string Reload="SEAF_RearmPatriot";
 
         // Only this assembly, under the private -NoWindow guard, supplies
         // deterministic IMGUI events to the game. No OS input is synthesized.
-        static bool HangarTest=>mode.StartsWith("hangar")||mode.StartsWith("plates")||mode=="factoryworkshop";
+        static bool FactoryTab=>mode=="factoryworkshop"||mode=="factoryinstall";
+        static bool HangarTest=>mode.StartsWith("hangar")||mode.StartsWith("plates")||FactoryTab;
         static Vector2 cursor14=new(1160,524);
         static int press14;
         static string received;
@@ -1158,7 +1159,7 @@ const string Reload="SEAF_RearmPatriot";
                 // The 1080p inspect pane can move by a header row between
                 // the layout and input passes. Measure the local cursor error
                 // in this window before dispatching a simulated click.
-                controls[__1]=mode=="factoryworkshop"?
+                controls[__1]=FactoryTab?
                     cursor14+(__0.center-Event.current.mousePosition)*Prefs.UIScale:
                     GUIUtility.GUIToScreenPoint(__0.center);
             }
@@ -1191,7 +1192,7 @@ const string Reload="SEAF_RearmPatriot";
                 }
                 if(best==0)continue;
                 var point=__0.position+new Vector2((index%w+.5f)/w*__0.width,(index/w+.5f)/h*__0.height);
-                surfaces[(ExoSlot)i]=mode=="factoryworkshop"?cursor14+(point-Event.current.mousePosition)*Prefs.UIScale:GUIUtility.GUIToScreenPoint(point);
+                surfaces[(ExoSlot)i]=FactoryTab?cursor14+(point-Event.current.mousePosition)*Prefs.UIScale:GUIUtility.GUIToScreenPoint(point);
                 LogLine($"Hit area {(ExoSlot)i} pixels={counts[i]} point={surfaces[(ExoSlot)i]} margin={best}");
             }
         }
@@ -1208,7 +1209,7 @@ const string Reload="SEAF_RearmPatriot";
             var pos=slot==ExoSlot.None?controls[id]:surfaces[slot];
             Require(pos.x>0&&pos.y>0&&pos.x<Screen.width&&pos.y<Screen.height,"outside display "+pos);
             cursor14=pos;received=null;responses=0;
-            if(mode=="factoryworkshop"&&slot==ExoSlot.None){
+            if(FactoryTab&&slot==ExoSlot.None){
                 yield return 0;yield return 0;
                 cursor14=pos=controls[id];
             }
@@ -1321,7 +1322,7 @@ const string Reload="SEAF_RearmPatriot";
             bool carried=false,built=false,progress=false;
             var workers=Constructors();
             int start=Tick;
-            foreach(var f in Step(n.work>=6000?54000:24000,()=>!tree.Upgrading,mode.StartsWith("plates")||mode=="hangararms"?80:16)){
+            foreach(var f in Step(n.work>=6000?54000:24000,()=>!tree.Upgrading,mode.StartsWith("plates")||mode=="hangararms"||mode=="factoryinstall"?80:16)){
                 foreach(var pawn in workers){
                     string job=pawn.CurJobDef?.defName;
                     if(job!="UpgradeVehicle"&&job!="LoadUpgradeMaterials")continue;
@@ -1497,9 +1498,16 @@ const string Reload="SEAF_RearmPatriot";
             Require(!suit.CompUpgradeTree.Upgrading&&Mount(suit,0).Health==0&&Gun(suit).shellCount==13,"inspecting mutated old fit");
         }
         static IEnumerable<int> Run()=>mode switch{
+            _ when mode.StartsWith("shipgroup")=>ShipGroup(),
+            "factoryinstall"=>InstallPair(),
             "factoryworkshop"=>FactoryWorkshop(),
+            "factorysockets" or "factorysocketsload"=>SocketTrial(),
+            "factorymirror"=>MirrorCombat(),
+            "factorycustom"=>CustomLegacy(),
+            "factorymix" or "factorymixload" or "factorymixair" or "factorymixairload"=>MixedHire(),
+            "factorynative" or "factorynativeload"=>NativeFire(),
             "factorycombat" or "factorycombatload"=>FactoryCombat(),
-            "factorycalls" or "factoryresume" or "factorylanded" or "factorydirect"=>FactoryCalls(),
+            "factorycalls" or "factoryresume" or "factorymigration" or "factorylanded" or "factorydirect" or "factoryqueue" or "factoryflight" or "factorybare"=>FactoryCalls(),
             _ when mode.StartsWith("hangarpaint")=>PaintChecks(),
             _ when ArmTrial=>ArmTrials(),
             _ when mode.StartsWith("battle")=>ArmorBattles(),

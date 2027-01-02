@@ -38,7 +38,7 @@ namespace Patriot {
             return true;
         }
         static void DeclineDelivery(CallRecord c,string reason){
-            c.phase=CallPhase.Cancelled;c.result=Exosuits.Name((int)c.kind)+" landing blocked. "+reason;
+            c.phase=CallPhase.Cancelled;c.result=Exosuits.Name(VehicleStratagems.Model(c.kind))+" landing blocked. "+reason;
             // This is a post-release failure. The ship has already committed its suit.
             c.result+=" The delivery charge was spent.";
             if(c.map==Find.CurrentMap)Messages.Message(c.result,MessageTypeDefOf.RejectInput,false);
@@ -127,7 +127,7 @@ namespace Patriot {
                 Play("Impact",c.beacon);
             }
             SentrySupport.Cue("SD_SentryDropImpact",map,c.position);
-            if(map==Find.CurrentMap)Messages.Message(Exosuits.Name((int)c.kind)+" landed. Select a pilot to board.",hull,MessageTypeDefOf.PositiveEvent,false);
+            if(map==Find.CurrentMap)Messages.Message(Exosuits.Name(VehicleStratagems.Model(c.kind))+" landed. Select a pilot to board.",hull,MessageTypeDefOf.PositiveEvent,false);
         }
         static VehiclePawn NewPatriot(IntVec3 where,Map map,Rot4 rotation,bool pilot){
             var def=DefDatabase<VehicleDef>.GetNamed("SEAF_EXO45_Patriot");
@@ -217,7 +217,8 @@ namespace Patriot {
             void Queue(CallRecord call,int tick,Airframe frame,int side){
                 var work=slots[n]??=new FlightSlot();
                 work.canvas=LiveDriver.AirCanvas(data,n,side);
-                if(work.rig?.Pose.FactoryId!=(int)call.kind)work.rig=new FlightRig(data,(int)call.kind);
+                int model=VehicleStratagems.Model(call.kind);
+                if(work.rig?.Pose.FactoryId!=model)work.rig=new FlightRig(data,model);
                 work.age=tick;work.body=frame;
                 var pose=PathFor(call).Attitude(Mathf.Clamp01(tick/(float)PatriotCall.Descent),PatriotCall.Descent-tick);
                 work.rig.Apply(pose);

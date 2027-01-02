@@ -1,6 +1,6 @@
 # SEAF Vehicles: Patriot
 
-**RimWorld 1.7** · **0.1.21.12 · Experimental factory exosuits** · **Vanilla and Combat Extended**
+**RimWorld 1.7** · **0.1.21.13 · Experimental armory** · **Vanilla and Combat Extended**
 
 Choose a factory loadout at the Galactic War Table, then change the paint or refit the suit in your colony. The package ID remains `mow.seafvehicles.patriot`. The [build record](build-info.json) identifies both assemblies and the matching local package.
 
@@ -26,6 +26,27 @@ At 1280 × 720, the War Table fits at 112.5% effective interface scale. At 150%,
 - Manage a sealed supply of E-710 and the ammunition for your loadout. A disabled arm loses its weapon. A destroyed leg makes the suit limp. A factory suit stays sealed until you install the corresponding retrofit.
 - Arm the Hellbomb with one click and start its ten-second countdown with a second. The pilot stays aboard until ordered out. Destroying an armed suit detonates it immediately.
 
+## Super Destroyer compatibility
+
+Use **0.4.96.1** (stable) or **0.4.119** (unstable). Upgrade Vehicles before opening a 0.1.21.12 colony with the unstable ship. Keep a backup, load a copy and save to a new slot. Remain on the same combat backend.
+
+| Vehicle | Persistent SD slot | Older experimental slot |
+| --- | ---: | ---: |
+| EXO-45 | 45 | 45 |
+| EXO-49 | 20001 | 49 |
+| EXO-51 | 20002 | 51 |
+| EXO-55 | 20003 | 55 |
+
+[VehicleStratagems.cs](Source/VehicleStratagems.cs) owns these explicit assignments. The deployment defs mirror the allocation. Vehicles checks the loaded definitions and native roster before catalogue access and before resuming saved calls. The Super Destroyer maintainer has agreed to keep 45 and 20000–20999 clear for this integration. The two pinned ship builds predate a formal reservation API.
+
+Super Destroyer 0.4.120 documents these slots in its [extension API](https://github.com/Masterofworlds22/Super-Destroyer/blob/b7f3efb6b5141d1358f6a216482cfa6d4dfe8d16/STRATAGEM_API.md). Separate ship-side tests with Vehicles 0.1.21.13 passed four deliveries, the three native strikes and a queued 0.4.119 → 0.4.120 ship upgrade in Vanilla and CE. Vehicles still supports the older ships without a V1 dependency.
+
+[VehicleSave.cs](Source/VehicleSave.cs) inspects the original XML tokens in memory before enum conversion. A decimal legacy slot requires the matching experimental package ID and name, plus an owning contract loadout. The migration follows that contract through its prepared order, cooldown keys, queued orders, live calls and code-entry jobs. It leaves deployed model IDs, equipment, paint, charge timestamps and unrelated coordinates alone. New saves carry a registry version. Missing ownership, conflicting slot evidence or an unsupported registry revision stops the load with a diagnostic. The source save stays untouched.
+
+Unstable's named `OrbitalGas`, `EagleNapalm` and `SentryMortarGas` belong to the ship. If a previous session with the incompatible pair already rewrote a vehicle token to one of these names, restore an earlier backup. A name alone cannot identify the former vehicle. Downgrading the ship on saves containing its newer orders is unsupported.
+
+Optional renderers can call [ExosuitAPI](Source/ExosuitAPI.cs) on the game thread. Use `TryGetFactoryId` for a stratagem, `TryGetConfiguration` for a live vehicle and `RefreshVisualState` before reading a driver's pose, including on pause. A snapshot distinguishes right and left mounts from the pilot's perspective. Paint is resolved RGB with −1 for the source material and a seven-bit mask for explicit overrides. The mod has no IsoRim dependency.
+
 ## Testing the retrofits
 
 Use a copy of a colony. This experimental build replaces the regular Patriot for the duration of the test and shares its package ID. To return to production, restore the normal mod and the pre-test save. Avoid opening an experimental save with an older build.
@@ -36,7 +57,7 @@ Park the suit, undraft it and have the pilot disembark. Select the suit and open
 | --- | --- |
 | Chassis → Core refits | Steel, Chemfuel and Rearm can be fitted in any order. Seamless Welds requires Steel. |
 | Chassis → Armor | No extra plates, Bolted or Welded. Both kits fit either hull material. |
-| Left arm or Right arm | No arm, Gatling, Missiles, Autocannon, Anti-tank or Laser. Every change from the factory fit requires Rearm. |
+| Left arm or Right arm | No arm, Gatling, Missiles, Autocannon, Anti-tank, Laser, Cannon, Flamer, Flak or Shield. Every change from the factory fit requires Rearm. |
 | Roof | None, Machine gun, Laser or Flamer. The stratagem launcher keeps its own mount. |
 | Legs | Current condition of each leg. Motor upgrades are reserved for later. |
 
@@ -61,7 +82,7 @@ If you load a save from 0.1.21.1, completed retrofits stay installed. For unfini
 
 - Steel enables repairs, including destroyed limbs. It adds 440 kg and reduces sharp and blunt armor by 20%. Existing damage remains.
 - Chemfuel enables refueling. The new tank starts empty. Acceleration drops by 20%. Top speed falls from 3.70 to 2.96 cells per second before movement modifiers.
-- Rearm enables ammunition deliveries to working arms and eligible roof weapons while parked. It also unlocks individual arm choices. Use the arrows to see the second page.
+- Rearm enables ammunition deliveries to working arms and eligible roof weapons while parked. It also unlocks individual arm choices. Use the arrows to move between all three pages.
 
 Removing the chemfuel system restores the exact sealed E-710 reserve. Drain any remaining chemfuel before removing the system to avoid losing it. The fuel gauge controls the refueling target.
 
@@ -110,13 +131,19 @@ Under CE 17.8 a fresh welded titanium hull stops an ordinary .50 BMG FMJ hit wit
 
 ## Arm and roof choices
 
-Install **Rearm** and choose either arm on the diagram. Each side accepts every weapon below, the factory Gatling or missile pod, or an empty socket. Matching pairs and mixed pairs both work. The Lumberer's cannon and flamethrower stay on their original sockets, as do the Breakthrough's flak cannon and shield. You can swap them out and restore them later. Their factory geometry has no extra shoulder plates. Armor bonuses still apply. New ballistic arms arrive empty. Stowing a weapon keeps its ammunition or heat with that weapon on the same side. Changing guns preserves damage to the socket.
+Install **Rearm** and choose either arm on the diagram. Each side accepts every weapon below, the factory Gatling or missile pod, or an empty socket. Matching pairs and mixed pairs both work. All four models accept the Lumberer cannon, flamethrower, flak cannon and shield on either side. These four weapons retain their factory geometry without extra shoulder plates. Armor bonuses still apply. New ballistic arms arrive empty. Stowing a weapon keeps its ammunition or heat with that weapon on the same side. Changing guns preserves damage to the socket.
 
 | New weapon per arm | Operation in Pilot mode | Service | Steel / components / plasteel / advanced components | Added value |
 | --- | --- | --- | ---: | ---: |
 | Emancipator twin autocannon | Hold to alternate barrels every 30 ticks | 75 shells across the two helical magazines | 180 / 10 / 15 / 1 | 997 |
 | Anti-tank cannon | Click once per shot. The suit braces for 60 ticks and the gun cycles in 150 ticks | Six shells in the rear drum | 220 / 12 / 25 / 1 | 1,227 |
 | Gatling laser | Hold to accelerate from one pulse every 36 ticks to one every four ticks | At 75 heat the vents purge for 240 ticks | 140 / 14 / 40 / 2 | 1,474 |
+| Lumberer cannon | Fire and brace | 25 anti-tank shells | 220 / 12 / 25 / 1 | 1,227 |
+| Flamethrower | Hold to project flame | 500 units from 50 chemfuel | 125 / 7 / 10 / 0 | 551.5 |
+| Flak cannon | Fire one spread per shot | Six loaded and 64 in reserve | 180 / 10 / 20 / 1 | 1,042 |
+| Ballistic shield | Use that arm's trigger to bash | Guards a 120° arc | 200 / 5 / 20 / 0 | 720 |
+
+The four new conversion bills are provisional. Flak reserves stay with their sockets. Installing two shields gives each side its own damage pool. Only one shield intercepts each frontal hit and they share a single bash recovery.
 
 An anti-tank shot interrupts walking for one second at normal speed. The suit resumes its path or the current movement input after recoil. The laser's hot vents remain visible at night. On the far arm the hull hides the steam until it clears the silhouette.
 
@@ -154,7 +181,7 @@ Use the Super Destroyer package with ID `mow.superdestroyer`. The earlier player
 
 ## Build the assemblies
 
-Use Python 3.11 or newer, a .NET SDK with C# 10 support and local copies of the game and dependencies. The test build used RimWorld 1.7.5041 rev1065, SDK 6.0.202, Harmony 3.0.5.0, Vehicle Framework 1.7.2537 and Vehicle Physics 1.3.7. Both backends used Super Destroyer 0.4.96.1. The CE build used Combat Extended 17.8.
+Use Python 3.11 or newer, a .NET SDK with C# 10 support and local copies of the game and dependencies. The test build used RimWorld 1.7.5041 rev1065, SDK 6.0.202, Harmony 3.0.5.0, Vehicle Framework 1.7.2537 and Vehicle Physics 1.3.7. Both backends compile against Super Destroyer 0.4.96.1. The same DLLs support 0.4.119. The CE build used Combat Extended 17.8.
 
 Run the following in PowerShell from the checkout. Enter the game directory containing `Assembly-CSharp.dll` and the Workshop directory for app 294100. Adjust individual variables if the mods are installed elsewhere. The script reads local references and writes only under `Build/`.
 
@@ -206,6 +233,10 @@ The first visible Armor or Legs node replaces its preview. Four choices fit on e
 The optional range probe exercises the actual inspect tab at 720p and 1080p. Its input hooks exist only in the separate test assembly, inside a private headless game with an explicitly selected test profile. `hangar` and `hangarfull` cover navigation, prerequisites, ordering and cancellation. `hangarjob` and `hangarresume` exercise materials, construction, reload and arm changes. `hangarsets` covers a Steel-equipped fixture, roof changes and switching vehicles. `hangarlegacy` checks an earlier Armory 13 save.
 
 [Deployment checks](Tests/FactoryCalls.cs) use `factorycalls` on a fresh fixture, `factoryresume` on its in-flight save and `factorylanded` on the resulting save. Use `factorydirect` separately to exercise the order queue. Run [factory combat and workshop checks](Tests/FactoryCombat.cs) with `factorycombat` and `factoryworkshop` on the `factoryresume` save. Load the combat save using `factorycombatload` to verify the partially reloaded cylinder and remaining ammunition.
+
+[Socket checks](Tests/SocketTrials.cs) cycle the four additional weapon choices on both sides of each chassis. Use `factorysockets` from a landed fleet and `factorysocketsload` and `factorymirror` from that save. These check market value, ammunition, hauler jobs, repeated swaps, pilot controls, damage and shield interception. From a landed fleet, `factoryinstall` selects both arms through the tab and follows the colony's material hauling and construction jobs. `factorycustom` uses a prior experimental fixture with partially used, stowed magazines and custom paint.
+
+[Registry checks](Tests/RegistryChecks.cs) exercise raw XML tokens and ambiguous input separately from gameplay. On the unstable ship, [native orders](Tests/NativeStratagems.cs) use `factorynative` and `factorynativeload` to check all three former conflicts. The `factorymix` and `factorymixair` cases put the corresponding vehicle and ship orders on the same contract. Append `load` to recheck each saved queue. [Ship scenarios](Tests/ShipScenarios.cs) cover regular orders in groups 1–3, unstable additions in 4–8, the fleet in 9, optional equipment in 10–13 and Pelican arrival in 14. CE group 15 uses the ship's manifest helper to simulate the retired combined allowance on a paid MG-43 hire.
 
 [Paint checks](Tests/PaintChecks.cs) use `hangarpaint` or `hangarpaintwide` with a fresh fixture. Continue with `hangarpaintload` or `hangarpaintloadwide` from that run's save. These cover color links, previews, paused updates, weapon changes, shared rendering, fitted armor and hull damage. Use `hangarpaintlegacy` with a single Patriot saved before this version to check the original finish.
 

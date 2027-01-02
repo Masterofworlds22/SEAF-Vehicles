@@ -143,7 +143,7 @@
         <slot>LeftArm</slot><caption>Gatling</caption><order>10</order>
         <label>Left Gatling</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftMissiles</li></replaces>
+        <replaces><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftMissiles</li><li>SEAF_LeftLumberer</li><li>SEAF_LeftTorch</li><li>SEAF_LeftFlak</li><li>SEAF_LeftShield</li></replaces>
         <description>Mount a Gatling on the left. New weapons arrive empty. Haulers load them while parked. Stowed weapons keep their ammunition. Changing the loadout leaves socket damage in place.</description>
         <icon>Things/Item/Equipment/WeaponRanged/Minigun</icon>
         <work>2100</work>
@@ -159,7 +159,7 @@
         <slot>RightArm</slot><caption>Missiles</caption><order>20</order>
         <label>Right missile pod</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightGatling</li></replaces>
+        <replaces><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightGatling</li><li>SEAF_RightLumberer</li><li>SEAF_RightTorch</li><li>SEAF_RightFlak</li><li>SEAF_RightShield</li></replaces>
         <description>Mount a missile pod on the right. New weapons arrive empty. Haulers load them while parked. Stowed weapons keep their ammunition. Changing the loadout leaves socket damage in place.</description>
         <icon>Things/Item/Equipment/WeaponRanged/RocketLauncher</icon>
         <work>2100</work>
@@ -175,7 +175,7 @@
         <slot>LeftArm</slot><caption>No arm</caption><order>0</order>
         <label>Empty left socket</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftMissiles</li></replaces>
+        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftMissiles</li><li>SEAF_LeftLumberer</li><li>SEAF_LeftTorch</li><li>SEAF_LeftFlak</li><li>SEAF_LeftShield</li></replaces>
         <description>Leave the left socket empty. Stowed weapons keep their ammunition. Changing the loadout leaves socket damage in place.</description>
         <icon>UI/Designators/Deconstruct</icon>
         <work>2100</work>
@@ -191,7 +191,7 @@
         <slot>RightArm</slot><caption>No arm</caption><order>0</order>
         <label>Empty right socket</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightGatling</li></replaces>
+        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightGatling</li><li>SEAF_RightLumberer</li><li>SEAF_RightTorch</li><li>SEAF_RightFlak</li><li>SEAF_RightShield</li></replaces>
         <description>Leave the right socket empty. Stowed weapons keep their ammunition. Changing the loadout leaves socket damage in place.</description>
         <icon>UI/Designators/Deconstruct</icon>
         <work>2100</work>
@@ -207,7 +207,7 @@
         <slot>LeftArm</slot><caption>Autocannon</caption><order>30</order>
         <label>Left twin autocannon</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftMissiles</li></replaces>
+        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftMissiles</li><li>SEAF_LeftLumberer</li><li>SEAF_LeftTorch</li><li>SEAF_LeftFlak</li><li>SEAF_LeftShield</li></replaces>
         <description>The barrels alternate for two shots per second. Haulers load the empty 75-round magazine with Patriot autocannon shells. Explosions can injure allies.</description>
         <icon>UI/Patriot/Arms/Autocannon</icon>
         <work>3400</work>
@@ -229,7 +229,7 @@
         <slot>RightArm</slot><caption>Autocannon</caption><order>30</order>
         <label>Right twin autocannon</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightGatling</li></replaces>
+        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightGatling</li><li>SEAF_RightLumberer</li><li>SEAF_RightTorch</li><li>SEAF_RightFlak</li><li>SEAF_RightShield</li></replaces>
         <description>The barrels alternate for two shots per second. Haulers load the empty 75-round magazine with Patriot autocannon shells. Explosions can injure allies.</description>
         <icon>UI/Patriot/Arms/Autocannon</icon>
         <work>3400</work>
@@ -251,7 +251,7 @@
         <slot>LeftArm</slot><caption>Anti-tank</caption><order>40</order>
         <label>Left anti-tank cannon</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftMissiles</li></replaces>
+        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftMissiles</li><li>SEAF_LeftLumberer</li><li>SEAF_LeftTorch</li><li>SEAF_LeftFlak</li><li>SEAF_LeftShield</li></replaces>
         <description>Fires one armor-piercing shell every 2.5 seconds. Each shot stops the suit for a second. Haulers reload the six-round drum. Explosions can injure allies.</description>
         <icon>UI/Patriot/Arms/AntiTank</icon>
         <work>3900</work>
@@ -273,7 +273,7 @@
         <slot>RightArm</slot><caption>Anti-tank</caption><order>40</order>
         <label>Right anti-tank cannon</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightGatling</li></replaces>
+        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightGatling</li><li>SEAF_RightLumberer</li><li>SEAF_RightTorch</li><li>SEAF_RightFlak</li><li>SEAF_RightShield</li></replaces>
         <description>Fires one armor-piercing shell every 2.5 seconds. Each shot stops the suit for a second. Haulers reload the six-round drum. Explosions can injure allies.</description>
         <icon>UI/Patriot/Arms/AntiTank</icon>
         <work>3900</work>
@@ -295,7 +295,7 @@
         <slot>LeftArm</slot><caption>Laser</caption><order>50</order>
         <label>Left Gatling laser</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftMissiles</li></replaces>
+        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftMissiles</li><li>SEAF_LeftLumberer</li><li>SEAF_LeftTorch</li><li>SEAF_LeftFlak</li><li>SEAF_LeftShield</li></replaces>
         <description>Fires one beam at a time and accelerates to 15 pulses per second. After 75 pulses, the heat sink needs four seconds to cool. Uses no ammunition.</description>
         <icon>UI/Patriot/Arms/GatlingLaser</icon>
         <work>4400</work>
@@ -317,7 +317,7 @@
         <slot>RightArm</slot><caption>Laser</caption><order>50</order>
         <label>Right Gatling laser</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatling</li></replaces>
+        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatling</li><li>SEAF_RightLumberer</li><li>SEAF_RightTorch</li><li>SEAF_RightFlak</li><li>SEAF_RightShield</li></replaces>
         <description>Fires one beam at a time and accelerates to 15 pulses per second. After 75 pulses, the heat sink needs four seconds to cool. Uses no ammunition.</description>
         <icon>UI/Patriot/Arms/GatlingLaser</icon>
         <work>4400</work>
@@ -401,7 +401,7 @@
         <slot>LeftArm</slot><caption>Missiles</caption><order>20</order>
         <label>Left missile pod</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li></replaces>
+        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftLumberer</li><li>SEAF_LeftTorch</li><li>SEAF_LeftFlak</li><li>SEAF_LeftShield</li></replaces>
         <description>Mount a missile pod on the left. New weapons arrive empty. Haulers load them while parked. Stowed weapons keep their ammunition. Changing the loadout leaves socket damage in place.</description>
         <icon>Things/Item/Equipment/WeaponRanged/RocketLauncher</icon>
         <work>2100</work>
@@ -417,7 +417,7 @@
         <slot>RightArm</slot><caption>Gatling</caption><order>10</order>
         <label>Right Gatling</label>
         <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
-        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li></replaces>
+        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightLumberer</li><li>SEAF_RightTorch</li><li>SEAF_RightFlak</li><li>SEAF_RightShield</li></replaces>
         <description>Mount a Gatling on the right. New weapons arrive empty. Haulers load them while parked. Stowed weapons keep their ammunition. Changing the loadout leaves socket damage in place.</description>
         <icon>Things/Item/Equipment/WeaponRanged/Minigun</icon>
         <work>2100</work>
@@ -427,6 +427,178 @@
         <upgrades>
           <li Class="Patriot.ArmFit"><side>0</side><weapon>Gun</weapon></li>
         </upgrades>
+      </li>
+      <li Class="Patriot.ExoNode">
+        <key>SEAF_LeftLumberer</key>
+        <slot>LeftArm</slot><caption>Cannon</caption><order>60</order>
+        <label>Left Lumberer cannon</label>
+        <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
+        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftMissiles</li><li>SEAF_LeftTorch</li><li>SEAF_LeftFlak</li><li>SEAF_LeftShield</li></replaces>
+        <description>Braces the suit to fire an anti-tank shell. Holds 25 shells. Haulers load the empty cannon while parked.</description>
+        <icon>UI/Patriot/Factory/Lumberer</icon>
+        <work>3900</work>
+        <gridCoordinate>(4, 39)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.ArmFit"><side>1</side><weapon>Lumberer</weapon></li>
+        </upgrades>
+        <ingredients>
+          <Steel>220</Steel>
+          <ComponentIndustrial>12</ComponentIndustrial>
+          <Plasteel>25</Plasteel>
+          <ComponentSpacer>1</ComponentSpacer>
+        </ingredients>
+      </li>
+      <li Class="Patriot.ExoNode">
+        <key>SEAF_LeftTorch</key>
+        <slot>LeftArm</slot><caption>Flamer</caption><order>70</order>
+        <label>Left flamethrower</label>
+        <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
+        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftMissiles</li><li>SEAF_LeftLumberer</li><li>SEAF_LeftFlak</li><li>SEAF_LeftShield</li></replaces>
+        <description>Hold the trigger to project burning fuel. A separate reservoir holds 500 units. Haulers supply 10 units per chemfuel. Watch for friendly fire.</description>
+        <icon>UI/Patriot/Factory/Torch</icon>
+        <work>2400</work>
+        <gridCoordinate>(12, 39)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.ArmFit"><side>1</side><weapon>Torch</weapon></li>
+        </upgrades>
+        <ingredients>
+          <Steel>125</Steel>
+          <ComponentIndustrial>7</ComponentIndustrial>
+          <Plasteel>10</Plasteel>
+        </ingredients>
+      </li>
+      <li Class="Patriot.ExoNode">
+        <key>SEAF_LeftFlak</key>
+        <slot>LeftArm</slot><caption>Flak</caption><order>80</order>
+        <label>Left flak cannon</label>
+        <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
+        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftMissiles</li><li>SEAF_LeftLumberer</li><li>SEAF_LeftTorch</li><li>SEAF_LeftShield</li></replaces>
+        <description>Each shell fires a fan of armor-piercing fragments. The pilot feeds a six-shell magazine from a separate 64-shell reserve. Haulers supply the reserve while parked.</description>
+        <icon>UI/Patriot/Factory/Flak</icon>
+        <work>3300</work>
+        <gridCoordinate>(20, 39)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.ArmFit"><side>1</side><weapon>Flak</weapon></li>
+        </upgrades>
+        <ingredients>
+          <Steel>180</Steel>
+          <ComponentIndustrial>10</ComponentIndustrial>
+          <Plasteel>20</Plasteel>
+          <ComponentSpacer>1</ComponentSpacer>
+        </ingredients>
+      </li>
+      <li Class="Patriot.ExoNode">
+        <key>SEAF_LeftShield</key>
+        <slot>LeftArm</slot><caption>Shield</caption><order>90</order>
+        <label>Left ballistic shield</label>
+        <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
+        <replaces><li>SEAF_LeftGatling</li><li>SEAF_LeftBlank</li><li>SEAF_LeftAutocannon</li><li>SEAF_LeftAntiTank</li><li>SEAF_LeftGatlingLaser</li><li>SEAF_LeftMissiles</li><li>SEAF_LeftLumberer</li><li>SEAF_LeftTorch</li><li>SEAF_LeftFlak</li></replaces>
+        <description>Guards the front while piloted. Use the trigger for this arm to bash. Two shields share one bash and only one intercepts each hit.</description>
+        <icon>UI/Patriot/Factory/Shield</icon>
+        <work>2100</work>
+        <gridCoordinate>(28, 39)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.ArmFit"><side>1</side><weapon>Shield</weapon></li>
+        </upgrades>
+        <ingredients>
+          <Steel>200</Steel>
+          <ComponentIndustrial>5</ComponentIndustrial>
+          <Plasteel>20</Plasteel>
+        </ingredients>
+      </li>
+      <li Class="Patriot.ExoNode">
+        <key>SEAF_RightLumberer</key>
+        <slot>RightArm</slot><caption>Cannon</caption><order>60</order>
+        <label>Right Lumberer cannon</label>
+        <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
+        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightGatling</li><li>SEAF_RightTorch</li><li>SEAF_RightFlak</li><li>SEAF_RightShield</li></replaces>
+        <description>Braces the suit to fire an anti-tank shell. Holds 25 shells. Haulers load the empty cannon while parked.</description>
+        <icon>UI/Patriot/Factory/Lumberer</icon>
+        <work>3900</work>
+        <gridCoordinate>(4, 32)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.ArmFit"><side>0</side><weapon>Lumberer</weapon></li>
+        </upgrades>
+        <ingredients>
+          <Steel>220</Steel>
+          <ComponentIndustrial>12</ComponentIndustrial>
+          <Plasteel>25</Plasteel>
+          <ComponentSpacer>1</ComponentSpacer>
+        </ingredients>
+      </li>
+      <li Class="Patriot.ExoNode">
+        <key>SEAF_RightTorch</key>
+        <slot>RightArm</slot><caption>Flamer</caption><order>70</order>
+        <label>Right flamethrower</label>
+        <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
+        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightGatling</li><li>SEAF_RightLumberer</li><li>SEAF_RightFlak</li><li>SEAF_RightShield</li></replaces>
+        <description>Hold the trigger to project burning fuel. A separate reservoir holds 500 units. Haulers supply 10 units per chemfuel. Watch for friendly fire.</description>
+        <icon>UI/Patriot/Factory/Torch</icon>
+        <work>2400</work>
+        <gridCoordinate>(12, 32)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.ArmFit"><side>0</side><weapon>Torch</weapon></li>
+        </upgrades>
+        <ingredients>
+          <Steel>125</Steel>
+          <ComponentIndustrial>7</ComponentIndustrial>
+          <Plasteel>10</Plasteel>
+        </ingredients>
+      </li>
+      <li Class="Patriot.ExoNode">
+        <key>SEAF_RightFlak</key>
+        <slot>RightArm</slot><caption>Flak</caption><order>80</order>
+        <label>Right flak cannon</label>
+        <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
+        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightGatling</li><li>SEAF_RightLumberer</li><li>SEAF_RightTorch</li><li>SEAF_RightShield</li></replaces>
+        <description>Each shell fires a fan of armor-piercing fragments. The pilot feeds a six-shell magazine from a separate 64-shell reserve. Haulers supply the reserve while parked.</description>
+        <icon>UI/Patriot/Factory/Flak</icon>
+        <work>3300</work>
+        <gridCoordinate>(20, 32)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.ArmFit"><side>0</side><weapon>Flak</weapon></li>
+        </upgrades>
+        <ingredients>
+          <Steel>180</Steel>
+          <ComponentIndustrial>10</ComponentIndustrial>
+          <Plasteel>20</Plasteel>
+          <ComponentSpacer>1</ComponentSpacer>
+        </ingredients>
+      </li>
+      <li Class="Patriot.ExoNode">
+        <key>SEAF_RightShield</key>
+        <slot>RightArm</slot><caption>Shield</caption><order>90</order>
+        <label>Right ballistic shield</label>
+        <prerequisiteNodes><li>SEAF_Rearm</li></prerequisiteNodes>
+        <replaces><li>SEAF_RightMissiles</li><li>SEAF_RightBlank</li><li>SEAF_RightAutocannon</li><li>SEAF_RightAntiTank</li><li>SEAF_RightGatlingLaser</li><li>SEAF_RightGatling</li><li>SEAF_RightLumberer</li><li>SEAF_RightTorch</li><li>SEAF_RightFlak</li></replaces>
+        <description>Guards the front while piloted. Use the trigger for this arm to bash. Two shields share one bash and only one intercepts each hit.</description>
+        <icon>UI/Patriot/Factory/Shield</icon>
+        <work>2100</work>
+        <gridCoordinate>(28, 32)</gridCoordinate>
+        <drawSize>(80, 80)</drawSize>
+        <displayLabel>true</displayLabel>
+        <upgrades>
+          <li Class="Patriot.ArmFit"><side>0</side><weapon>Shield</weapon></li>
+        </upgrades>
+        <ingredients>
+          <Steel>200</Steel>
+          <ComponentIndustrial>5</ComponentIndustrial>
+          <Plasteel>20</Plasteel>
+        </ingredients>
       </li>
     </nodes>
   </Vehicles.UpgradeTreeDef>
