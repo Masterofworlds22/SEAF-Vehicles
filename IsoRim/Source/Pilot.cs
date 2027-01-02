@@ -32,7 +32,7 @@ namespace SEAF.PatriotIsoRim
                 if (move.sqrMagnitude == 0f) return;
                 Wish.SetValue(null, Rotate(move, Api.ViewYaw));
             }
-            catch (Exception e) { Bridge.Fallback(e); }
+            catch (Exception e) { Bridge.Disable("controls", e); }
         }
 
         internal static Vector2 Rotate(Vector2 move, float yaw)
@@ -95,21 +95,21 @@ namespace SEAF.PatriotIsoRim
                 __result = last.ToIntVec3();
                 Point.SetValue(null, last);
             }
-            catch (Exception e) { Bridge.Fallback(e); }
+            catch (Exception e) { Bridge.Disable("controls", e); }
         }
 
         internal static bool Hover(ref Pawn __result)
         {
             if (!Bridge.CameraActive || !Piloting(null)) return true;
             try { __result = Pick() as Pawn; return false; }
-            catch (Exception e) { Bridge.Fallback(e); return true; }
+            catch (Exception e) { Bridge.Disable("controls", e); return true; }
         }
 
         internal static bool UnderPointer(LocalTargetInfo __0, ref bool __result)
         {
             if (!Bridge.CameraActive || !Piloting(null) || __0.Thing is not Pawn pawn) return true;
             try { __result = Pick() == pawn; return false; }
-            catch (Exception e) { Bridge.Fallback(e); return true; }
+            catch (Exception e) { Bridge.Disable("controls", e); return true; }
         }
     }
 }

@@ -1,5 +1,12 @@
 # SEAF Vehicles version history
 
+## IsoRim bridge 0.2.0 · Experimental · 2027-01-02
+
+- Added one optional 3D bridge for production Patriot 0.1.22 and factory exosuits 0.1.21.13. Supports Super Destroyer 0.4.96.1 and Unstable 0.4.119 and 0.4.120. The factory package supplies the stratagem mapping.
+- Added the Emancipator, Lumberer and Breakthrough alongside the Patriot. The installed Patriot supplies each suit’s rig, armor, paint, equipment, damage state and flight model. Selection uses the same articulated surfaces seen by the camera.
+- Updated arm and roof weapon effects, shield swings, signal launches, landing and the optional Cinematic Combat Effects Hellbomb cloud. Isolated optional hooks so an obsolete effect binding can no longer disable all rendering.
+- Added a multi-version build check, an offline binding test and [updated player instructions](IsoRim/README.md). The add-on retains its package ID and adds no save state.
+
 ## IsoRim bridge 0.1.0 · Experimental · 2026-12-29
 
 - Added a separate RimWorld 1.7 add-on, `mow.seafvehicles.patriot.isorim`, for IsoRim Waylith and Patriot 0.1.15. It shares one articulated model and paint atlas across active, parked and descending Patriots.

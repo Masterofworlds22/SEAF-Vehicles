@@ -8,28 +8,35 @@ namespace SEAF.PatriotIsoRim
 {
     internal sealed partial class Effects
     {
-        private static readonly Type Burst = Stock.TypeOf("PartBreak");
-        private readonly Func<object, int> seed = Stock.Read<int>(Burst, "seed");
-        private readonly Func<object, Vector3> projected = Stock.Read<Vector3>(Burst, "point");
-        private readonly Func<object, Vector3> outward = Stock.Read<Vector3>(Burst, "axis");
-        private readonly Func<object, float> lift = Stock.Read<float>(Burst, "rise");
-        private readonly Func<object, byte> loss = Stock.Read<byte>(Burst, "part");
-        private static readonly Type Contact = Stock.TypeOf("GroundImpact");
-        private readonly Func<object, int> landed = Stock.Read<int>(Contact, "tick");
-        private readonly Func<object, int> delivery = Stock.Read<int>(Contact, "id");
-        private readonly Func<object, IntVec3> site = Stock.Read<IntVec3>(Contact, "cell");
+        private static class Breakage
+        {
+            private static readonly Type Burst = Stock.TypeOf("PartBreak");
+            internal static readonly Func<object, int> seed = Stock.Read<int>(Burst, "seed");
+            internal static readonly Func<object, Vector3> projected = Stock.Read<Vector3>(Burst, "point");
+            internal static readonly Func<object, Vector3> outward = Stock.Read<Vector3>(Burst, "axis");
+            internal static readonly Func<object, float> lift = Stock.Read<float>(Burst, "rise");
+            internal static readonly Func<object, byte> loss = Stock.Read<byte>(Burst, "part");
+        }
+
+        private static class Landing
+        {
+            private static readonly Type Contact = Stock.TypeOf("GroundImpact");
+            internal static readonly Func<object, int> landed = Stock.Read<int>(Contact, "tick");
+            internal static readonly Func<object, int> delivery = Stock.Read<int>(Contact, "id");
+            internal static readonly Func<object, IntVec3> site = Stock.Read<IntVec3>(Contact, "cell");
+        }
 
         // Keep the SD ground mark and pressure ring. Only lift short-lived
         // dust and chips at the outside of the footprint.
         internal void Touchdown(Map map, object impact)
         {
-            int age = SDService.Tick - landed(impact);
+            int age = SDService.Tick - Landing.landed(impact);
             if ((uint)age >= 49) return;
-            var cell = site(impact);
+            var cell = Landing.site(impact);
             if (!cell.InBounds(map) || cell.Fogged(map) ||
                 !Find.CameraDriver.CurrentViewRect.ExpandedBy(5).Contains(cell)) return;
             var center = cell.ToVector3Shifted();
-            int id = delivery(impact);
+            int id = Landing.delivery(impact);
             var dust = new Color(.73f, .64f, .52f) * Color.Lerp(SDMapLighting.AmbientTintFor(map), Color.white, .35f);
             for (int i = 0; i < 14; i++)
             {
@@ -55,13 +62,13 @@ namespace SEAF.PatriotIsoRim
         internal void Shatter(object burst, int age)
         {
             if ((uint)age >= 46) return;
-            var p = projected(burst);
-            float height = lift(burst);
+            var p = Breakage.projected(burst);
+            float height = Breakage.lift(burst);
             p.z -= height;
             p.y = height / rise;
-            var normal = outward(burst);
-            float scale = loss(burst) >= 16 ? 1.2f : 1f;
-            float spin = (seed(burst) & 1023) * .006136f;
+            var normal = Breakage.outward(burst);
+            float scale = Breakage.loss(burst) >= 16 ? 1.2f : 1f;
+            float spin = (Breakage.seed(burst) & 1023) * .006136f;
             float t = age + .5f;
             if (age < 11)
             {

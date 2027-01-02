@@ -1,0 +1,63 @@
+{
+  "addon": "0.2.0",
+  "isoRim": {
+    "packageId": "Peren.IsoRim17",
+    "workshopId": "3819577715",
+    "api": 82,
+    "assemblySha256": "11d114d4dd89f02c079d1f69540d47daa2bfbc4a3ecd658033d527165b750eef"
+  },
+  "patriot": {
+    "0.1.22": {
+      "archive": "mow.seafvehicles.patriot-0.1.22-RW1.7.zip",
+      "archiveSha256": "be7bae6e2b4f94f3a722741f617422bceca062d56dda45431b819d67a96ff566",
+      "assemblies": {
+        "Vanilla": "8e2ae0dc0181906867fa0e507b46e3b5c61b948cfbefdf908b641db42e8aa026",
+        "CE": "c53d584f4b8f13df8a1dbd42271339063aefa56b0ef7c13ae11c0fd0f87c9a69"
+      }
+    },
+    "0.1.21.13": {
+      "archive": "mow.seafvehicles.patriot-0.1.21.13-armory-RW1.7.zip",
+      "archiveSha256": "80119b694243c297dab6aa6274af2028fed9f257464cf26ed236c866ceb958d5",
+      "assemblies": {
+        "Vanilla": "60b34112370eecd838780cc5eecacac5faf5862855c3f2a505c655011c66e476",
+        "CE": "96c926e747dd4bf9f7892364b1309f0b1db30a39a6d07493919a43d41b3193dc"
+      }
+    }
+  },
+  "superDestroyer": {
+    "0.4.96.1": {
+      "archive": "mow.superdestroyer-0.4.96.1-RW1.7.zip",
+      "archiveSha256": "a9a3afdb06177e12775e839deb3804b15cc0b37819f8df29c7d733f4d75cdfb5",
+      "assemblies": {
+        "Vanilla": "728100fc579e06f87d12a4670a166244d0cb401468600f4eee710a96538bd706",
+        "CE": "fa3c93fef574355f18f7b82e0391a92ef19120ffedc8fcfebd9a338827e6ef4d"
+      }
+    },
+    "0.4.119": {
+      "archive": "mow.superdestroyer-0.4.119-RW1.7.zip",
+      "archiveSha256": "e2de75b5b2ee3223b8a3bc0e067de37a2406b7a902b0d74712d63123cccad150",
+      "assemblies": {
+        "Vanilla": "be1631871581b56863dc802fc4f7f9d97bbb23aa6d1fe25df16f9472dffd5894",
+        "CE": "5d9539255e13e6013b5c603f893ee66555c5732d3bb20bcc3e3df4224f051d14"
+      }
+    },
+    "0.4.120": {
+      "archive": "mow.superdestroyer-0.4.120-RW1.7.zip",
+      "archiveSha256": "4eb1c4ceba110a17a189cc8dbea844e187fd6fa756d31fbf01cf81077dbe514d",
+      "assemblies": {
+        "Vanilla": "5cd008b43ac3bc57eb2c793e86ced04e040de1d91f2d003e4db565ab56de29e3",
+        "CE": "c69fbdb0bd78fb09ef24c7fd48daaface4455abbbd1bf4eaa9c27ae95dd710de"
+      }
+    }
+  },
+  "optionalCinematicCombatEffects": {
+    "1.0.0": {
+      "archive": "mow.fieldeffects-1.0.0-rc.4-RW1.7.zip",
+      "archiveSha256": "5a9ef3106b28e8dbdab895e7d58e0d4a8edcba9640a040ff63ee113cd0dd6072",
+      "assemblies": {
+        "Vanilla": "4eec5506c798bd7d1f11b2a40174224bdc012426beda8109f0e15c5bec6119d5",
+        "CE": "5234b090d8e11df73773d082bf92188736305e3835e6c60d51e24e813f0abd56"
+      }
+    }
+  }
+}

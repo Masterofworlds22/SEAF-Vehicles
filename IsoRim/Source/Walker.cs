@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using IsoRim;
 using UnityEngine;
 using Verse;
@@ -10,133 +11,73 @@ namespace SEAF.PatriotIsoRim
 {
     internal sealed partial class Walker
     {
-        private readonly struct Section
+        private static readonly Matrix Flip = Matrix.CreateScale(-1, 1, 1);
+        private readonly object source;
+        private readonly Assembly body;
+        private readonly Dictionary<(object layout, int slot), Assembly> fittings = new();
+        private readonly ConditionalWeakTable<object, View> displayed = new();
+
+        // Use the exact same articulation for picking as was submitted to IsoRim.
+        // Views own neither a vehicle nor a mesh, and disappear with their pose.
+        private sealed class View
         {
-            internal readonly int joint;
-            internal readonly byte mask;
-            internal readonly bool torn;
-            internal readonly ModelHandle handle;
-            internal readonly Surface surface;
-            internal Section(int joint, byte mask, bool torn, ModelHandle handle, Vector3[] vertices)
-            {
-                this.joint = joint; this.mask = mask; this.torn = torn; this.handle = handle;
-                surface = new Surface(vertices);
-            }
-            internal bool Visible(byte damage) => ((damage & mask) != 0) == torn;
+            internal int frame = -1;
+            internal readonly List<(Section section, Matrix4x4 matrix, Skins skins, Skins.Look paint)> parts = new(128);
         }
-        private readonly Section[] parts;
 
-        private sealed class Batch
+        private sealed class Section
         {
-            internal readonly List<Vector3> points = new();
-            internal readonly List<Vector2> uv = new();
-            internal readonly List<Color> colors = new();
+            internal object range;
+            internal int joint, mirror, supply = -1;
+            internal bool isCap, shoulder, reflect;
+            internal byte mask;
+            internal bool torn;
+            internal ModelHandle handle;
+            internal Surface surface;
 
-            internal void Add(PaintAtlas atlas, int joint, byte detail, V a, V b, V c)
+            internal bool BodyVisible(object pose, byte damage, bool loader)
             {
-                if (V.Cross(b - a, c - a).LengthSquared() < 1e-16f) return;
-                // Swapping Z-up to Y-up changes handedness. Restore the face winding.
-                var color = atlas.Chart(joint, detail, a, c, b, out var x, out var y, out var z);
-                points.Add(new Vector3(a.X, a.Z, a.Y));
-                points.Add(new Vector3(c.X, c.Z, c.Y));
-                points.Add(new Vector3(b.X, b.Z, b.Y));
-                uv.Add(x); uv.Add(y); uv.Add(z);
-                colors.Add(color); colors.Add(color); colors.Add(color);
+                if (range == null) return ((damage & mask) != 0) == torn;
+                if (supply >= 0 && loader != (supply != 0)) return false;
+                if (shoulder && Fittings.Cap(range, pose, mirror)) return isCap;
+                return !isCap && Fittings.Show(range, pose, mirror, out _);
             }
+        }
 
-            internal ModelHandle Create(Texture2D texture, Vector3[] positions)
+        private sealed class Assembly
+        {
+            internal readonly Section[] parts;
+            internal readonly Skins skins;
+            internal readonly int triangles;
+            internal Assembly(PaintAtlas atlas, IEnumerable<Batch> batches)
             {
-                var coords = uv.ToArray();
-                for (int i = 0; i < coords.Length; i++)
-                    coords[i] = new Vector2(coords[i].x / texture.width, coords[i].y / texture.height);
-                return Api.CreateModel(new ModelData
+                skins = atlas.Upload();
+                var ready = new List<Section>();
+                foreach (var batch in batches)
                 {
-                    Positions = positions, Colours = colors.ToArray(), UVs = coords,
-                    Material = new int[points.Count],
-                    Materials = new[] { new ModelDataMaterial { Name = "Patriot", Texture = texture } }
-                });
+                    if (batch.points.Count == 0) continue;
+                    var section = batch.section;
+                    var positions = batch.points.ToArray();
+                    section.handle = batch.Create(skins.original, positions);
+                    section.surface = new Surface(positions);
+                    ready.Add(section);
+                    triangles += positions.Length / 3;
+                }
+                if (ready.Count == 0) throw new InvalidOperationException("Empty Patriot mesh");
+                parts = ready.ToArray();
             }
         }
 
         internal Walker(object mesh)
         {
             var timer = System.Diagnostics.Stopwatch.StartNew();
-            var type = mesh.GetType();
-            var vertices = (Array)Stock.Field(type, "Vertices").GetValue(mesh);
-            var indices = (int[])Stock.Field(type, "Indices").GetValue(mesh);
-            var sections = (Array)Stock.Field(type, "Sections").GetValue(mesh);
-            var vt = vertices.GetType().GetElementType();
-            var pos = Stock.Read<V>(vt, "P");
-            var bone = Stock.Read<int>(vt, "Joint");
-            var detail = Stock.Read<byte>(vt, "Detail");
-            var st = sections.GetType().GetElementType();
-            var from = Stock.Read<int>(st, "index");
-            var until = Stock.Read<int>(st, "end");
-            var region = Stock.Read<byte>(st, "region");
-            var damaged = Stock.Read<bool>(st, "damaged");
-            var bind = new (V p, int bone, byte detail)[vertices.Length];
-            for (int i = 0; i < bind.Length; i++)
-            {
-                var v = vertices.GetValue(i);
-                bind[i] = (pos(v), bone(v), detail(v));
-            }
-            var atlas = new PaintAtlas();
-            var batches = new Dictionary<(int joint, byte mask, bool torn), Batch>();
-            Batch For(int joint, byte mask, bool torn)
-            {
-                var key = (joint, mask, torn);
-                if (!batches.TryGetValue(key, out var value)) batches.Add(key, value = new Batch());
-                return value;
-            }
-            foreach (var section in sections)
-            {
-                var mask = region(section);
-                var torn = damaged(section);
-                int end = until(section);
-                for (int i = from(section); i < end; i += 3)
-                {
-                    var a = bind[indices[i]];
-                    var b = bind[indices[i + 1]];
-                    var c = bind[indices[i + 2]];
-                    if (a.bone != b.bone || a.bone != c.bone || (uint)a.bone >= 28)
-                        throw new InvalidOperationException("Unexpected Patriot articulation");
-                    For(a.bone, mask, torn).Add(atlas, a.bone, a.detail, a.p, b.p, c.p);
-                }
-            }
-            // The last two points are a single non-triangulated aerial in 0.1.15.
-            var foot = bind[^2].p;
-            var top = bind[^1].p;
-            if (bind[^2].bone != 1 || bind[^1].bone != 1 || top.Z <= foot.Z)
-                throw new InvalidOperationException("Unrecognized Patriot aerial");
-            var antenna = For(1, 0, false);
-            V Ring(int i) => new V(MathF.Cos(i * MathF.PI / 3), MathF.Sin(i * MathF.PI / 3), 0) * .018f;
-            for (int i = 0; i < 6; i++)
-            {
-                var a = Ring(i); var b = Ring(i + 1);
-                antenna.Add(atlas, 1, 12, foot + a, foot + b, top + a);
-                antenna.Add(atlas, 1, 12, top + a, foot + b, top + b);
-                antenna.Add(atlas, 1, 12, top, top + a, top + b);
-            }
-            var texture = atlas.Upload();
-            var ready = new List<Section>();
-            int triangles = 0;
-            foreach (var pair in batches)
-            {
-                if (pair.Value.points.Count == 0) continue;
-                var key = pair.Key;
-                var points = pair.Value.points.ToArray();
-                ready.Add(new Section(key.joint, key.mask, key.torn, pair.Value.Create(texture, points), points));
-                triangles += pair.Value.points.Count / 3;
-            }
-            if (ready.Count == 0) throw new InvalidOperationException("Empty Patriot mesh");
-            parts = ready.ToArray();
-            Log.Message($"[Patriot IsoRim] Cached {parts.Length} sections, {triangles} triangles, " +
+            source = mesh;
+            body = Hull(mesh);
+            var texture = body.skins.original;
+            Log.Message($"[Patriot IsoRim] Cached {body.parts.Length} sections, {body.triangles} triangles, " +
                 $"{texture.width}x{texture.height} paint in {timer.ElapsedMilliseconds} ms.");
         }
 
-        // The Patriot solves row-vector matrices in metres (east, north, up).
-        // Apply its north-axis conversion to preserve planted feet and shot
-        // origins. IsoRim is responsible for apparent height, pitch and yaw.
         internal static Matrix4x4 Local(in Matrix b, float unit)
         {
             float north = unit * Stock.Depth;
@@ -149,15 +90,91 @@ namespace SEAF.PatriotIsoRim
             };
         }
 
-        internal void Draw(object pose, Vector3 center)
+        private int nextSweep;
+        internal void Trim(bool all)
         {
+            int frame = Time.frameCount;
+            if (!all && frame < nextSweep) return;
+            nextSweep = frame + 120;
+            body.skins.Trim(frame, all);
+            foreach (var group in fittings.Values) group.skins.Trim(frame, all);
+        }
+
+        internal void Draw(object pose, Vector3 center, ref bool submitted)
+        {
+            if (Stock.Factory) Trim(false);
+            var view = displayed.GetOrCreateValue(pose);
+            view.frame = Time.frameCount;
+            view.parts.Clear();
             var bones = Stock.Bones(pose);
             byte damage = Stock.Damage(pose);
             float unit = Stock.Unit();
-            foreach (ref readonly var part in parts.AsSpan())
+            var finish = Stock.Factory ? new Finish(pose) : default;
+            bool loader = Stock.Factory && Fittings.Supply(pose).installed;
+            bool lid = Stock.Factory && Fittings.Tank(pose);
+
+            void Prepare(Assembly group, int slot, object arm)
             {
-                if (!part.Visible(damage)) continue;
-                Api.DrawModel(part.handle, center, 0, Local(in bones[part.joint], unit), Color.white);
+                var skin = group.skins.Choose(finish);
+                foreach (var part in group.parts)
+                {
+                    int joint = part.joint;
+                    Matrix matrix;
+                    if (slot < 0)
+                    {
+                        if (!part.BodyVisible(pose, damage, loader)) continue;
+                        if (Stock.Factory && joint == Fittings.Lid && !lid) joint = 1;
+                        matrix = bones[joint];
+                    }
+                    else if (slot == 0)
+                    {
+                        if (!Fittings.Worn(part.range, pose)) continue;
+                        matrix = bones[joint];
+                    }
+                    else
+                    {
+                        bool cap = (slot & 1) == 0;
+                        if (!cap && !Fittings.Visible(arm, joint)) continue;
+                        matrix = Fittings.Part(arm, joint, pose, cap);
+                    }
+                    // Reflection was baked into these vertices and their winding.
+                    // Remove the corresponding reflection from the solved bone.
+                    if (part.reflect) matrix = Flip * matrix;
+                    var local = Local(in matrix, unit);
+                    view.parts.Add((part, local, group.skins, skin));
+                }
+            }
+
+            void Extra(object layout, int slot, object arm, object model)
+            {
+                if (layout == null) return;
+                var key = (layout, slot);
+                if (!fittings.TryGetValue(key, out var group))
+                    fittings.Add(key, group = Module(layout, slot, model));
+                Prepare(group, slot, arm);
+            }
+
+            Prepare(body, -1, null);
+            if (Stock.Factory)
+            {
+                int armor = Fittings.Plates(pose);
+                Extra(Fittings.Armor(source, armor), 0, null, null);
+                var arms = Fittings.Arms(pose);
+                for (int side = 0; side < 2; side++)
+                {
+                    if ((damage & (1 << side)) != 0 || Fittings.Kit(pose, side) < Fittings.FirstModule) continue;
+                    var arm = arms[side];
+                    var model = Fittings.Installed(arm);
+                    Extra(Fittings.Body(model), 1 + 2 * side, arm, model);
+                    Extra(Fittings.Cover(model, armor), 2 + 2 * side, arm, model);
+                }
+            }
+            // Resolve the complete loadout before the first draw. Do not put a
+            // second flat hull over an already submitted 3D one on an error.
+            foreach (var part in view.parts)
+            {
+                part.skins.Draw(part.section.handle, part.paint, center, part.matrix);
+                submitted = true;
             }
         }
     }

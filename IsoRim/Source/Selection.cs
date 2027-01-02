@@ -18,12 +18,12 @@ namespace SEAF.PatriotIsoRim
 
         internal static void Pick(Vector3 __0, TargetingParameters __2, List<Thing> __result)
         {
-            if (!Bridge.Active || Bridge.Cached == null || __result == null) return;
+            if (!Bridge.Active || !Bridge.Supports("selection") || Bridge.Cached == null || __result == null) return;
             try
             {
                 var fleet = Fleet(null);
                 if (fleet.Count == 0) return;
-                var self = Pilot.Controlled;
+                var self = Bridge.CameraActive ? Pilot.Controlled : null;
                 if (self != null && fleet.Count == 1) return;
                 var mouse = UI.MousePositionOnUI * Prefs.UIScale;
                 if ((Api.ScreenToMap(mouse) - __0).Yto0().sqrMagnitude > .01f) return;
@@ -53,7 +53,7 @@ namespace SEAF.PatriotIsoRim
                     var offset = start - center;
                     var toCore = Vector3.up * 1.9f - offset;
                     float along = Mathf.Clamp(Vector3.Dot(toCore, axis), 0, nearest);
-                    if ((toCore - axis * along).sqrMagnitude > 9f) continue;
+                    if ((toCore - axis * along).sqrMagnitude > 25f) continue;
                     float distance = nearest;
                     if (!Bridge.Cached.Hit(Stock.Pose(driver), offset, axis, ref distance)) continue;
                     if (__2 != null && !__2.CanTarget(new TargetInfo(suit))) continue;
@@ -72,7 +72,7 @@ namespace SEAF.PatriotIsoRim
                 }
                 __result.Insert(at, pick);
             }
-            catch (Exception e) { Bridge.Fallback(e); }
+            catch (Exception e) { Bridge.Disable("selection", e); }
         }
     }
 
@@ -135,14 +135,11 @@ namespace SEAF.PatriotIsoRim
         internal bool Hit(object pose, Vector3 start, Vector3 direction, ref float nearest)
         {
             float before = nearest;
-            var bones = Stock.Bones(pose);
-            byte damage = Stock.Damage(pose);
-            float unit = Stock.Unit();
-            foreach (ref readonly var part in parts.AsSpan())
+            if (!displayed.TryGetValue(pose, out var view) || Time.frameCount - view.frame > 1) return false;
+            foreach (var part in view.parts)
             {
-                if (!part.Visible(damage)) continue;
-                var inverse = Local(in bones[part.joint], unit).inverse;
-                part.surface.Intersect(inverse.MultiplyPoint3x4(start), inverse.MultiplyVector(direction), ref nearest);
+                var inverse = part.matrix.inverse;
+                part.section.surface.Intersect(inverse.MultiplyPoint3x4(start), inverse.MultiplyVector(direction), ref nearest);
             }
             return nearest < before;
         }

@@ -11,8 +11,11 @@ namespace SEAF.PatriotIsoRim
     internal sealed class Cards
     {
         private readonly MaterialPropertyBlock colors = new();
-        private static Material Get(string name) =>
-            (Material)Stock.Field(Stock.TypeOf("AirEffects"), name).GetValue(null);
+        private static Material Get(string name)
+        {
+            try { return (Material)Stock.Field(Stock.TypeOf("AirEffects"), name).GetValue(null); }
+            catch (Exception e) { Bridge.Disable("material " + name, e); return null; }
+        }
         internal readonly Material flame = Get("fire"), glow = Get("glow"), smoke = Get("smoke"),
             ash = Get("ash"), coal = Get("coal"), shock = Get("shock"), shard = Get("slab"),
             spark = Get("tracer"), chip = Get("chip"),
@@ -56,7 +59,7 @@ namespace SEAF.PatriotIsoRim
         internal void Stamp(Material material, Vector3 pos, Vector3 along, float width, float length,
             Color color, float alpha, Vector3 face = default)
         {
-            if (alpha < .007f || width <= 0 || length <= 0 || !Api.FloorShown(pos)) return;
+            if (material == null || alpha < .007f || width <= 0 || length <= 0 || !Api.FloorShown(pos)) return;
             var toEye = -Look;
             if (face == Vector3.zero) face = toEye;
             if (along.sqrMagnitude < 1e-7f) along = Vector3.up;

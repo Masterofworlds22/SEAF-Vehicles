@@ -1,8 +1,12 @@
 # SEAF Vehicles: Patriot
 
-**RimWorld 1.7** · **0.1.15** · **Vanilla and Combat Extended**
+> **IsoRim Waylith add-on 0.2.0** · [Installation, controls and build instructions](IsoRim/README.md) for the optional 3D bridge on RimWorld 1.7. Install either Patriot 0.1.22 or the factory experiment 0.1.21.13 separately. Build this add-on with `IsoRim/build.py`. See the [current compatibility targets](IsoRim/targets.json).
+>
+> The base source and instructions below are the historical 0.1.15 snapshot. For current production source see [main](https://github.com/Masterofworlds22/SEAF-Vehicles/tree/main).
 
-> **IsoRim experiment** · This branch adds an optional [IsoRim Waylith bridge 0.1.0](IsoRim/README.md) for the production Patriot. Use `IsoRim/build.py` to build the add-on. The base mod, its build and its package ID stay at 0.1.15. The steel refit lives on a separate branch.
+## Historical base mod
+
+**RimWorld 1.7** · **0.1.15** · **Vanilla and Combat Extended**
 
 [SEAF Vehicles](https://github.com/Masterofworlds22/SEAF-Vehicles) by **Masterofworlds22** adds the EXO-45 Patriot to Super Destroyer's Galactic War Table. Hire a destroyer, reserve a Patriot in a colonist's loadout and mark an outdoor landing site. One beacon delivers one single-seat exosuit. Keep the entire 3 × 3 landing area clear.
 

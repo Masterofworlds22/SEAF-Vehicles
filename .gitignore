@@ -14,6 +14,10 @@
 !/IsoRim/README.md
 !/IsoRim/build.py
 !/IsoRim/build-info.json
+!/IsoRim/targets.json
+!/IsoRim/Tests/
+/IsoRim/Tests/*
+!/IsoRim/Tests/Verify-Contracts.ps1
 !/IsoRim/LoadFolders.xml
 !/IsoRim/About/
 /IsoRim/About/*

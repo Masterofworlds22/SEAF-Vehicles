@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Reflection.Emit;
+using RimWorld.Planet;
 using HarmonyLib;
 using IsoRim;
 using UnityEngine;
@@ -15,41 +17,90 @@ namespace SEAF.PatriotIsoRim
         // the saved deadline, localized text, UI visibility and order intact.
         internal static IEnumerable<CodeInstruction> Label(IEnumerable<CodeInstruction> code)
         {
-            int found = 0;
-            foreach (var op in code)
+            var map = typeof(UI).GetMethod(nameof(UI.MapToUIPosition), new[] { typeof(Vector3) });
+            var list = new List<CodeInstruction>(code);
+            if (map == null || list.FindAll(i => i.Calls(map)).Count != 1)
             {
-                if (op.operand is MethodInfo method && method.DeclaringType == typeof(UI) &&
-                    method.Name == nameof(UI.MapToUIPosition) && method.GetParameters().Length == 1 &&
-                    method.GetParameters()[0].ParameterType == typeof(Vector3))
-                {
-                    op.operand = Stock.Method(typeof(Detonation), nameof(Project));
-                    found++;
-                }
-                yield return op;
+                Bridge.Disable("countdown", new MissingMethodException("Patriot's countdown projection changed"));
+                return list;
             }
-            if (found != 1) throw new InvalidOperationException("Review Patriot fuse label projection");
+            list.Find(i => i.Calls(map)).operand = Stock.Method(typeof(Detonation), nameof(Project));
+            return list;
         }
 
         private static Vector2 Project(Vector3 flat)
         {
-            if (!Bridge.Active) return UI.MapToUIPosition(flat);
-            var pivot = (flat - 3.5f * Vector3.forward).WithY(4.34f);
-            var px = Api.WorldToScreen(pivot) / Prefs.UIScale;
-            return new Vector2(px.x, UI.screenHeight - px.y);
+            if (Bridge.Active && Bridge.Supports("countdown"))
+            {
+                try
+                {
+                    var pivot = (flat - 3.5f * Vector3.forward).WithY(4.34f);
+                    var px = Api.WorldToScreen(pivot) / Prefs.UIScale;
+                    return new Vector2(px.x, UI.screenHeight - px.y);
+                }
+                catch (Exception e) { Bridge.Disable("countdown", e); }
+            }
+            return UI.MapToUIPosition(flat);
         }
 
-        internal static bool Draw(Vector3 __0, float __1, int __2, float __3)
+        // Only Patriot decides whether the optional CCE cloud is available.
+        // Leave the ordinary explosion, camera shake and no-CCE flash untouched.
+        internal static IEnumerable<CodeInstruction> Cloud(IEnumerable<CodeInstruction> instructions)
         {
-            if (!Bridge.Active) return true;
-            try { Bridge.FX.Blast(__0, __1, __2, __3); return false; }
-            catch (Exception e) { Bridge.Fallback(e); return true; }
+            var hook = Stock.Method(typeof(Detonation), nameof(Present));
+            var invoke = Stock.Optional("HellbombEffects+Renderer")?.GetMethod("Invoke",
+                new[] { typeof(Map), typeof(IntVec3), typeof(int), typeof(int), typeof(float) });
+            var list = new List<CodeInstruction>(instructions);
+            if (invoke?.ReturnType != typeof(void) || list.FindAll(i => i.Calls(invoke)).Count != 1)
+            {
+                Bridge.Disable("cloud", new MissingMethodException("Patriot's cloud contract changed"));
+                return list;
+            }
+            var site = list.Find(i => i.Calls(invoke));
+            site.opcode = OpCodes.Call;
+            site.operand = hook;
+            return list;
+        }
+
+        private static Delegate source;
+        private static Action<Map, IntVec3, int, int, float> flat;
+
+        private static void Present(Delegate original, Map map, IntVec3 cell, int age, int seed, float radius)
+        {
+            if (Bridge.Active && Bridge.Supports("cloud"))
+            {
+                try
+                {
+                    if (map == null || map != Find.CurrentMap || !WorldRendererUtility.DrawingMap ||
+                        !cell.InBounds(map) || cell.Fogged(map) || cell.y != 0 || (uint)age >= 272 ||
+                        !float.IsFinite(radius) || radius <= 0f || radius > 50f) return;
+                    Bridge.FX.Blast(cell.ToVector3Shifted(), age, seed, radius);
+                    return;
+                }
+                catch (Exception e) { Bridge.Disable("cloud", e); }
+            }
+            if (!ReferenceEquals(source, original))
+            {
+                flat = original.Target == null
+                    ? original.Method.CreateDelegate<Action<Map, IntVec3, int, int, float>>()
+                    : original.Method.CreateDelegate<Action<Map, IntVec3, int, int, float>>(original.Target);
+                source = original;
+            }
+            flat(map, cell, age, seed, radius);
         }
     }
 
     internal sealed partial class Effects
     {
-        private readonly Func<int, float> grain = Stock.Method(Stock.TypeOf("AirEffects"), "Grain")
-            .CreateDelegate<Func<int, float>>();
+        // Stateless variation preserves the paused and reloaded pose without consuming Rand.
+        private static float grain(int seed)
+        {
+            uint x = unchecked((uint)seed);
+            x ^= x >> 16; x = unchecked(x * 0x7feb352du);
+            x ^= x >> 15; x = unchecked(x * 0x846ca68bu);
+            x ^= x >> 16;
+            return (x & 65535) / 65535f;
+        }
         private static Vector3 Radial(float a) => new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
         private static float Expand(float t) => 1 - Mathf.Exp(-Mathf.Max(0, t));
 
